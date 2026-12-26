@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Alazani Γραμματέας</title>
+<meta name="description" content="AI γραμματέας για το Restaurant Alazani — κρατήσεις, εγκρίσεις και ζωντανή πληρότητα." />
+<!-- PWA: εγκαταστάσιμο σαν εφαρμογή (Add to Home Screen → standalone, πλήρης οθόνη) -->
+<meta name="theme-color" content="#0b100e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Alazani Γραμματέας" />
+<meta name="application-name" content="Alazani Γραμματέας" />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA2MDgwNyIsImNhdGVnb3JpZXMiOlsiYnVzaW5lc3MiLCJwcm9kdWN0aXZpdHkiXSwiZGVzY3JpcHRpb24iOiJBSSDOs8+BzrHOvM68zrHPhM6tzrHPgiDOs865zrEgz4TOvyBSZXN0YXVyYW50IEFsYXphbmkg4oCUIM66z4HOsc+Ezq7Pg861zrnPgiwgzrXOs866z4HOr8+DzrXOuc+CIM66zrHOuSDOts+Jzr3PhM6xzr3OriDPgM67zrfPgc+Mz4TOt8+EzrEuIiwiZGlyIjoibHRyIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTkyeDE5MiIsInNyYyI6Imljb24tMTkyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoibWFza2FibGUiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLW1hc2thYmxlLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dLCJpZCI6Ii4uL2luZGV4Lmh0bWwiLCJsYW5nIjoiZWwiLCJuYW1lIjoiQWxhemFuaSDOk8+BzrHOvM68zrHPhM6tzrHPgiIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBbGF6YW5pIM6Tz4HOsc68zrzOsc+Ezq3Osc+CIiwic3RhcnRfdXJsIjoiLi4vaW5kZXguaHRtbCIsInRoZW1lX2NvbG9yIjoiIzBiMTAwZSJ9" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style1.css"><link rel="stylesheet" href="style2.css">
+</head>
+<body data-mode="owner">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 5.5A7.5 7.5 0 1 0 18.5 18.5M3.5 9.5h8M3.5 14.5h7"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M22 21v-2a4 4 0 0 0-3-3.87"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 17V9M13 17V5M18 17v-7"/></symbol><symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-alarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2.5 5.5M19 3l2.5 2.5"/></symbol><symbol id="i-user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11l2 2 4-4"/></symbol><symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 14 9-14 9z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c2.5 2.6 3.8 6 3.8 10s-1.3 7.4-3.8 10c-2.5-2.6-3.8-6-3.8-10S9.5 4.6 12 2z"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></symbol><symbol id="i-train" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 11h16M8.5 20 6 22M15.5 20 18 22M9 13.5h.01M15 13.5h.01"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20l-2-1.5L15 22l-2-1.5L11 22l-2-1.5L7 22l-2-1.5z"/><path d="M9 7h6M9 11h6"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="4" height="7" rx="2"/><rect x="18" y="14" width="4" height="7" rx="2"/></symbol><symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 17h5"/><circle cx="12" cy="3" r="1"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-star-fill" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></symbol></defs></svg>
+
+
+<header class="topbar">
+  <h1>Alazani <span>· AI Γραμματέας demo</span></h1>
+  <span class="top-screen" id="appScreenTitle">Σήμερα</span>
+  <span class="clock" id="clock"></span>
+  <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
+    <button type="button" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
+    <button type="button" id="modePres" aria-selected="false">Παρουσίαση</button>
+  </div>
+  <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
+  <button id="installBtn" type="button" hidden aria-label="Εγκατάσταση σαν εφαρμογή" title="Εγκατάσταση σαν εφαρμογή"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="install-word">Εγκατάσταση</span></button>
+</header>
+<div class="install-sheet" id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+  <div class="install-card">
+    <h2 id="installSheetTitle">Εγκατάσταση σαν εφαρμογή</h2>
+    <p>Βάλ' το στην αρχική οθόνη και θα ανοίγει σαν κανονική εφαρμογή, πλήρης οθόνη, με το εικονίδιό του.</p>
+    <ol>
+      <li>Πάτα το κουμπί <b>Κοινοποίηση</b> του browser.</li>
+      <li>Διάλεξε <b>«Προσθήκη στην οθόνη αφετηρίας»</b> (Add to Home Screen).</li>
+      <li>Πάτα <b>Προσθήκη</b> — έτοιμο, «Alazani Γραμματέας» στην οθόνη σου.</li>
+    </ol>
+    <button type="button" id="installSheetClose">Κατάλαβα</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="appsec" id="ownerApp">
+    <div class="app" id="app">
+      <div class="app-body">
+        <section class="app-panel today" data-panel="today" aria-label="Σήμερα">
+          <div class="today-date" id="todayDate">Σήμερα</div>
+          <div class="occ" id="occCard">
+            <div class="occ-label"><span class="occ-dot" aria-hidden="true"></span> Ζωντανή πληρότητα
+              <small id="occNow">Τώρα —</small></div>
+            <div class="occ-big"><span id="occPct">–%</span></div>
+            <div class="occ-bar" id="occBar" role="img" aria-label="Μπάρα αναμενόμενης πληρότητας">
+              <i class="occ-conf" id="occConf"></i><i class="occ-pend" id="occPend"></i></div>
+            <div class="occ-free" id="occFree">ελεύθερα ~– τραπέζια</div>
+            <div class="occ-meta"><span id="occBreak"></span><span id="occNext"></span></div>
+            <p class="occ-note">Από κρατήσεις · walk-in δεν μετριούνται</p>
+          </div>
+          <div class="next-block">
+            <div class="next-label">Επόμενη κράτηση</div>
+            <div id="todayList"></div>
+          </div>
+          <button type="button" class="approval-banner" id="approvalBanner" data-screen="approvals" hidden>
+            <span id="approvalBannerText">Ομάδα περιμένει έγκριση</span><span aria-hidden="true">›</span>
+          </button>
+        </section>
+        <section class="app-panel" data-panel="bookings" aria-label="Κρατήσεις" hidden>
+          <div class="reslist" id="resList"></div>
+          <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
+                  </section>
+        <section class="app-panel" data-panel="manual" aria-label="Νέα κράτηση" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <label class="oa-label" for="manualName">Όνομα πελάτη</label>
+          <input class="oa-input" id="manualName" type="text" placeholder="π.χ. Κ. Αντωνίου" autocomplete="off" />
+          <label class="oa-label" for="manualTime">Ώρα (σήμερα)</label>
+          <select class="oa-select" id="manualTime"><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select>
+          <span class="oa-label">Άτομα</span>
+          <div class="oa-stepper"><button type="button" id="manualMinus" aria-label="Λιγότερα άτομα">−</button>
+            <span class="val" id="manualPersons">4</span>
+            <button type="button" id="manualPlus" aria-label="Περισσότερα άτομα">+</button></div>
+          <button type="button" class="oa-bigbtn main manual-add" id="manualAdd">Προσθήκη στη λίστα</button>
+          <div class="manual-done" id="manualDone" hidden></div>
+</section>
+        <section class="app-panel" data-panel="approvals" aria-label="Εγκρίσεις" hidden>
+          <div class="reslist" id="approvalsList"></div>
+        </section>
+        <section class="app-panel" data-panel="more" aria-label="Περισσότερα" hidden>
+          <div class="more-list">
+              <button type="button" class="more-item" data-screen="charts"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-chart"></use></svg></span><span><b>Γραφήματα</b><small>Η εβδομάδα σε εικόνες</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="report"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-receipt"></use></svg></span><span><b>Αναφορά εβδομάδας</b><small>Τι έπιασε ο γραμματέας</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="notifs"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-bell"></use></svg></span><span><b>Ειδοποιήσεις</b><small>Μόνο τα σημαντικά, με ώρα</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="closeDay"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείσιμο ημερομηνίας</b><small>Αργία, ιδιωτική εκδήλωση, άδεια</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="hours"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Ωράριο ημέρας</b><small>«Σήμερα κλείνουμε νωρίτερα»</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="takeover"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-user-check"></use></svg></span><span><b>Συνομιλία</b><small>Απαντάς η ίδια όποτε θέλεις</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="pause"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-pause"></use></svg></span><span><b>Παύση γραμματέα</b><small>Προσωρινό σταμάτημα, ένας διακόπτης</small></span><span class="chev">›</span></button>
+          </div>
+          <p class="more-note">Τιμές μενού και κανόνες συστήματος δεν αλλάζουν από εδώ — τα ζητάς από εμάς, για να μη γίνει λάθος.</p>
+          <div id="oaBtns" hidden></div>
+        </section>
+        <section class="app-panel" data-panel="charts" aria-label="Γραφήματα" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="chartsStage"></div>
+        </section>
+        <section class="app-panel" data-panel="report" aria-label="Αναφορά εβδομάδας" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="stage-report"></div>
+        </section>
+        <section class="app-panel" data-panel="notifs" aria-label="Ειδοποιήσεις" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="notifList"><div class="empty">Καμία ειδοποίηση ακόμα. Κλείσε μια κράτηση από την παρουσίαση πελάτη και δες τι γίνεται εδώ.</div></div>
+        </section>
+        <section class="app-panel" data-panel="closeDay" aria-label="Κλείσιμο ημερομηνίας" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="stage-closeDay"></div>
+        </section>
+        <section class="app-panel" data-panel="hours" aria-label="Ωράριο ημέρας" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="stage-hours"></div>
+        </section>
+        <section class="app-panel" data-panel="takeover" aria-label="Συνομιλία" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="stage-takeover"></div>
+        </section>
+        <section class="app-panel" data-panel="pause" aria-label="Παύση γραμματέα" hidden>
+          <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div id="stage-pause"></div>
+        </section>
+      </div>
+<div class="livebar" id="livebar">
+  <div class="lb-details" id="lbDetails">
+    <p class="lb-detail-status" id="lbDetailStatus">Συνδεδεμένος • Ακούει WhatsApp και τηλέφωνο • Αναζήτηση νέων κρατήσεων</p>
+    <div class="lb-counters">
+      <div class="lb-counter"><span class="n" id="lbRes">4</span><span class="c">Σύνολο σήμερα</span></div>
+      <div class="lb-counter"><span class="n" id="lbCalls">6</span><span class="c">Κλήσεις σήμερα</span></div>
+      <div class="lb-counter"><span class="n" id="lbResp">8″</span><span class="c">Μέση απάντηση</span></div>
+    </div>
+  </div>
+  <div class="lb-scan" aria-hidden="true"><i></i></div>
+  <button class="lb-row" id="lbToggle" type="button" aria-expanded="false" aria-controls="lbDetails" aria-label="Ζωντανή κατάσταση γραμματέα — πάτα για λεπτομέρειες">
+    <span class="lb-dot" aria-hidden="true"></span>
+    <span class="lb-status" id="lbStatus" role="status" aria-live="polite">Ακούει WhatsApp</span>
+    <span class="lb-mini"><svg class="lic" aria-hidden="true"><use href="#i-calendar"></use></svg> <b id="lbResMini">4</b><span class="lb-mini-word">σήμερα</span></span>
+    <span class="lb-chev" aria-hidden="true"><svg class="lic" aria-hidden="true"><use href="#i-chevron-up"></use></svg></span>
+  </button>
+</div>
+      <nav class="tabbar" aria-label="Καρτέλες εφαρμογής ιδιοκτήτριας">
+        <button type="button" class="tab on" data-tab="today" aria-selected="true"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-home"></use></svg></span>Σήμερα</button>
+        <button type="button" class="tab" data-tab="bookings" aria-selected="false"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-calendar"></use></svg></span>Κρατήσεις</button>
+        <button type="button" class="tab" data-tab="approvals" aria-selected="false"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-users"></use></svg></span>Εγκρίσεις<span class="tab-badge" id="approvalsBadge" hidden>0</span></button>
+        <button type="button" class="tab" data-tab="more" aria-selected="false" aria-label="Περισσότερα"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-dots"></use></svg></span>Άλλα</button>
+      </nav>
+    </div>
+  </section>
+
+  <div id="presentation" hidden>
+  <div class="pres-screen" data-pres="home">
+  <section class="hero" aria-label="Παρουσίαση εστιατορίου">
+    <div>
+      <div class="kicker">AI Γραμματέας · Demo</div>
+      <h2>Restaurant <em>Alazani</em> Valley</h2>
+      <p class="sub">Γεωργιανή κουζίνα στη Schmellerstraße 17, 80337 München. Ο γραμματέας απαντάει
+      WhatsApp και τηλέφωνο ελληνικά και γερμανικά, κλείνει κρατήσεις και ειδοποιεί την ιδιοκτήτρια —
+      ακόμα και το μεσημέρι που το μαγαζί είναι κλειστό, ακόμα και την Τρίτη.</p>
+      <div class="facts">
+        <span class="fact">Δευ, Τετ–Σαβ <b>17:00–23:00</b></span>
+        <span class="fact">Κυρ <b>14:00–23:00</b></span>
+        <span class="fact closed">Τρίτη <b>κλειστά</b></span>
+        <span class="fact"><svg class="lic" aria-hidden="true"><use href="#i-pin"></use></svg> Schmellerstraße 17</span>
+      </div>
+      <div class="dishes">
+        <span class="dish">Adjaruli Chatschapuri</span>
+        <span class="dish">Chinkali</span>
+        <span class="dish">Mtsvadi</span>
+        <span class="dish">Badridschani</span>
+        <span class="dish">Phali</span>
+        <span class="dish">Κρασιά Qvevri</span>
+      </div>
+    </div>
+    <img src="feast.webp" decoding="async" alt="Ζωγραφισμένο γεωργιανό τραπέζι με χατσαπούρι, χινκάλι, σουβλάκια μτσβάντι, πήλινο αμφορέα qvevri και ποτήρια κρασί" />
+  </section>
+  <nav class="pres-menu" aria-label="Οθόνες παρουσίασης">
+    <button type="button" data-pres-open="chat"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg><b>Chat πελάτη</b><small>Σκηνές WhatsApp ή γράφεις ελεύθερα</small></button>
+    <button type="button" id="navCall" data-pres-open="chat"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg><b>Κλήση πελάτη</b><small>Φωναχτά, ελληνικά ή γερμανικά</small></button>
+    <button type="button" data-pres-open="features"><svg class="lic" aria-hidden="true"><use href="#i-sliders"></use></svg><b>Λειτουργίες</b><small>Τι άλλο κάνει, με παραδείγματα</small></button>
+    <button type="button" data-pres-open="rules"><svg class="lic" aria-hidden="true"><use href="#i-list"></use></svg><b>Κανόνες</b><small>Ομάδες, αναμονή, διπλοκρατήσεις</small></button>
+    <button type="button" data-pres-open="pricing"><svg class="lic" aria-hidden="true"><use href="#i-euro"></use></svg><b>Τιμές</b><small>Πακέτα &amp; δωρεάν δοκιμή</small></button>
+  </nav>
+  <p class="pres-note">Demo παρουσίασης AI γραμματέα — δεν είναι η επίσημη σελίδα του εστιατορίου και δεν γίνονται πραγματικές κρατήσεις.
+  Η οθόνη της ιδιοκτήτριας είναι στην άλλη λειτουργία, πάνω: «Ιδιοκτήτρια».</p>
+  </div>
+
+  <template id="chartsTpl">
+<div class="kpis">
+      <div class="kpi"><div class="num" data-count="38">38</div><div class="cap">κρατήσεις έκλεισε ο γραμματέας</div></div>
+      <div class="kpi"><div class="num" data-count="11">11</div><div class="cap">κλήσεις εκτός ωραρίου που σώθηκαν</div></div>
+      <div class="kpi"><div class="num"><span data-count="8">8</span>″</div><div class="cap">μέσος χρόνος απάντησης</div></div>
+      <div class="kpi"><div class="num"><span data-count="6">6</span>%</div><div class="cap">no-show, από 18% πριν τις υπενθυμίσεις</div></div>
+    </div>
+    <div class="cgrid">
+      <article class="chart" role="img" aria-label="Κρατήσεις ανά ημέρα: Δευτέρα 4, Τρίτη 0 κλειστά, Τετάρτη 5, Πέμπτη 6, Παρασκευή 9, Σάββατο 11, Κυριακή 3">
+        <h3>Κρατήσεις ανά ημέρα</h3>
+        <div class="chart-big" aria-hidden="true"><span>14</span><small>κρατήσεις το Σαββατοκύριακο</small></div>
+        <p class="take">Το Σαββατοκύριακο φέρνει <b>14 από τις 38</b> κρατήσεις. Την Τρίτη το μαγαζί είναι
+        κλειστά — ο γραμματέας κλείνει για Τετάρτη αντί να χαθεί ο πελάτης.</p>
+        <div class="cols" aria-hidden="true">
+          <div class="col"><span class="cv">4</span><div class="ctrack"><i style="--h:36%"></i></div><span class="cl">Δευ</span></div>
+          <div class="col"><span class="cv">0</span><div class="ctrack"><i class="zero" style="--h:3%"></i></div><span class="cl">Τρί<br>κλειστά</span></div>
+          <div class="col"><span class="cv">5</span><div class="ctrack"><i style="--h:45%"></i></div><span class="cl">Τετ</span></div>
+          <div class="col"><span class="cv">6</span><div class="ctrack"><i style="--h:55%"></i></div><span class="cl">Πέμ</span></div>
+          <div class="col"><span class="cv">9</span><div class="ctrack"><i style="--h:82%"></i></div><span class="cl">Παρ</span></div>
+          <div class="col"><span class="cv">11</span><div class="ctrack"><i class="peak" style="--h:100%"></i></div><span class="cl">Σάβ</span></div>
+          <div class="col"><span class="cv">3</span><div class="ctrack"><i style="--h:27%"></i></div><span class="cl">Κυρ</span></div>
+        </div>
+      </article>
+      <article class="chart" role="img" aria-label="Ώρες αιχμής κρατήσεων: 17:00 τρεις, 18:00 έξι, 19:00 δώδεκα, 20:00 δέκα, 21:00 πέντε, 22:00 δύο">
+        <h3>Ώρες αιχμής</h3>
+        <div class="chart-big" aria-hidden="true"><span>19:00</span><small>η ώρα αιχμής · 12 κρατήσεις</small></div>
+        <p class="take">Η ζήτηση κορυφώνεται <b>19:00–21:00</b> — ακριβώς όταν το προσωπικό δεν προλαβαίνει
+        να σηκώσει τηλέφωνο. Εκεί δουλεύει ο γραμματέας.</p>
+        <div class="cols" aria-hidden="true">
+          <div class="col"><span class="cv">3</span><div class="ctrack"><i style="--h:25%"></i></div><span class="cl">17:00</span></div>
+          <div class="col"><span class="cv">6</span><div class="ctrack"><i style="--h:50%"></i></div><span class="cl">18:00</span></div>
+          <div class="col"><span class="cv">12</span><div class="ctrack"><i class="peak" style="--h:100%"></i></div><span class="cl">19:00</span></div>
+          <div class="col"><span class="cv">10</span><div class="ctrack"><i class="peak" style="--h:83%"></i></div><span class="cl">20:00</span></div>
+          <div class="col"><span class="cv">5</span><div class="ctrack"><i style="--h:42%"></i></div><span class="cl">21:00</span></div>
+          <div class="col"><span class="cv">2</span><div class="ctrack"><i style="--h:17%"></i></div><span class="cl">22:00</span></div>
+        </div>
+      </article>
+      <article class="chart" role="img" aria-label="Κανάλια κρατήσεων: WhatsApp 22, τηλέφωνο 11, Instagram 5">
+        <h3>Από πού έρχονται οι κρατήσεις</h3>
+        <div class="chart-big" aria-hidden="true"><span>58%</span><small>μέσω WhatsApp · 22 κρατήσεις</small></div>
+        <p class="take">Όλα τα κανάλια πέφτουν στην <b>ίδια κεντρική λίστα</b> — γι' αυτό δεν γίνεται
+        ποτέ διπλοκράτηση, ό,τι κι αν χρησιμοποιήσει ο πελάτης.</p>
+        <div aria-hidden="true">
+          <div class="hrow"><span class="hl"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg> WhatsApp</span><span class="htrack"><i style="--w:100%;background:var(--ok)"></i></span><span class="hv">22<small>58%</small></span></div>
+          <div class="hrow"><span class="hl"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg> Τηλέφωνο</span><span class="htrack"><i style="--w:50%;background:var(--wine2)"></i></span><span class="hv">11<small>29%</small></span></div>
+          <div class="hrow"><span class="hl"><svg class="lic" aria-hidden="true"><use href="#i-camera"></use></svg> Instagram</span><span class="htrack"><i style="--w:23%;background:var(--terra)"></i></span><span class="hv">5<small>13%</small></span></div>
+        </div>
+      </article>
+      <article class="chart" role="img" aria-label="Γλώσσες πελατών: γερμανικά 16, ελληνικά 14, ρωσικά 5, γεωργιανά 3">
+        <h3>Γλώσσες πελατών</h3>
+        <div class="chart-big" aria-hidden="true"><span>4</span><small>γλώσσες την ίδια εβδομάδα</small></div>
+        <p class="take">Ο γραμματέας απαντάει στη γλώσσα του πελάτη — <b>4 γλώσσες</b> την ίδια εβδομάδα,
+        χωρίς το προσωπικό να αλλάζει γλώσσα κάθε φορά.</p>
+        <div class="donut-wrap" aria-hidden="true">
+          <svg class="donut" viewBox="0 0 42 42">
+            <circle class="seg-de" cx="21" cy="21" r="15.9155" stroke-dasharray="41.1 58.9" stroke-dashoffset="25"></circle>
+            <circle class="seg-el" cx="21" cy="21" r="15.9155" stroke-dasharray="35.8 64.2" stroke-dashoffset="-17.1"></circle>
+            <circle class="seg-ru" cx="21" cy="21" r="15.9155" stroke-dasharray="12.2 87.8" stroke-dashoffset="-53.9"></circle>
+            <circle class="seg-ka" cx="21" cy="21" r="15.9155" stroke-dasharray="6.9 93.1" stroke-dashoffset="-67.1"></circle>
+            <text class="dnum" x="21" y="20.5" text-anchor="middle">38</text>
+            <text class="dcap" x="21" y="25" text-anchor="middle">κρατήσεις</text>
+          </svg>
+          <div class="dlegend">
+            <span><i style="background:var(--wine2)"></i>Γερμανικά<b>16 · 42%</b></span>
+            <span><i style="background:var(--amber)"></i>Ελληνικά<b>14 · 37%</b></span>
+            <span><i style="background:var(--terra)"></i>Ρωσικά<b>5 · 13%</b></span>
+            <span><i style="background:#7cc4a4"></i>Γεωργιανά<b>3 · 8%</b></span>
+          </div>
+        </div>
+      </article>
+      <article class="chart" role="img" aria-label="No-show πριν τις υπενθυμίσεις 18 τοις εκατό, μετά 6 τοις εκατό">
+        <h3>No-show: πριν / μετά τις υπενθυμίσεις</h3>
+        <div class="chart-big" aria-hidden="true"><span>6%</span><small>no-show με υπενθύμιση, από 18%</small></div>
+        <p class="take">Με υπενθύμιση «ναι / όχι» την προηγούμενη μέρα και 3 ώρες πριν,
+        τα άδεια τραπέζια χωρίς προειδοποίηση πέφτουν στο ένα τρίτο.</p>
+        <div aria-hidden="true">
+          <div class="hrow"><span class="hl">Χωρίς υπενθύμιση</span><span class="htrack"><i style="--w:72%;background:var(--wine2)"></i></span><span class="hv">18%</span></div>
+          <div class="hrow"><span class="hl">Με υπενθύμιση</span><span class="htrack"><i style="--w:24%;background:var(--ok)"></i></span><span class="hv">6%</span></div>
+        </div>
+        <div class="noshow-big">3× λιγότερα άδεια τραπέζια</div>
+      </article>
+      <article class="chart" role="img" aria-label="Πληρότητα κρατήσεων Σαββάτου ανά μισάωρο: 17:00 45%, 17:30 60%, 18:00 75%, 18:30 85%, 19:00 100%, 19:30 100%, 20:00 95%, 20:30 85%, 21:00 60%, 21:30 40%">
+        <h3>Πληρότητα Σαββάτου ανά μισάωρο</h3>
+        <div class="chart-big" aria-hidden="true"><span>100%</span><small>πληρότητα 19:00–19:30</small></div>
+        <p class="take">Στις <b>19:00–19:30 γεμίζει</b> το κομμάτι των κρατήσεων (70% των θέσεων)·
+        από εκεί και πέρα ο γραμματέας προτείνει άλλη ώρα ή λίστα αναμονής.</p>
+        <div class="cols" aria-hidden="true">
+          <div class="col"><span class="cv">45%</span><div class="ctrack"><i style="--h:45%"></i></div><span class="cl">17:00</span></div>
+          <div class="col"><span class="cv">60%</span><div class="ctrack"><i style="--h:60%"></i></div><span class="cl">17:30</span></div>
+          <div class="col"><span class="cv">75%</span><div class="ctrack"><i style="--h:75%"></i></div><span class="cl">18:00</span></div>
+          <div class="col"><span class="cv">85%</span><div class="ctrack"><i style="--h:85%"></i></div><span class="cl">18:30</span></div>
+          <div class="col"><span class="cv">100%</span><div class="ctrack"><i class="full" style="--h:100%"></i></div><span class="cl">19:00</span></div>
+          <div class="col"><span class="cv">100%</span><div class="ctrack"><i class="full" style="--h:100%"></i></div><span class="cl">19:30</span></div>
+          <div class="col"><span class="cv">95%</span><div class="ctrack"><i class="peak" style="--h:95%"></i></div><span class="cl">20:00</span></div>
+          <div class="col"><span class="cv">85%</span><div class="ctrack"><i style="--h:85%"></i></div><span class="cl">20:30</span></div>
+          <div class="col"><span class="cv">60%</span><div class="ctrack"><i style="--h:60%"></i></div><span class="cl">21:00</span></div>
+          <div class="col"><span class="cv">40%</span><div class="ctrack"><i style="--h:40%"></i></div><span class="cl">21:30</span></div>
+        </div>
+      </article>
+    </div>
+  </template>
+
+  <div class="pres-screen" data-pres="chat" hidden>
+  <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Chat &amp; κλήση πελάτη</span></div>
+<section class="panel chatsec" id="chatPanel">
+      <h2 id="scenes">Δες τον γραμματέα στη δουλειά</h2>
+      <p class="hint">Πάτα μια σκηνή να παίξει μόνη της, ή γράψε ελεύθερα σαν πελάτης — ελληνικά ή γερμανικά.
+      Κάθε κράτηση εμφανίζεται αμέσως στην οθόνη της ιδιοκτήτριας, με ήχο αν τον ενεργοποιήσεις πάνω.</p>
+
+      <div class="scenes">
+        <button class="scene" type="button" data-scene="whatsapp">
+          <span class="ic"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg></span>
+          <span><b>WhatsApp στα γερμανικά</b>
+          <small>Οικογένεια κλείνει Σάββατο 19:00 για 4 άτομα και ζητάει παιδικό κάθισμα.</small></span>
+          <span class="play">Παίξε</span>
+        </button>
+        <button class="scene" type="button" data-scene="tuesday">
+          <span class="ic"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+          <span><b>Κλήση Τρίτη — κλειστά</b>
+          <small>Πελάτης καλεί την Τρίτη που το μαγαζί είναι κλειστό. Ο γραμματέας κλείνει για Τετάρτη αντί να χαθεί η κλήση.</small></span>
+          <span class="play">Παίξε</span>
+        </button>
+        <button class="scene" type="button" data-scene="group">
+          <span class="ic"><svg class="lic" aria-hidden="true"><use href="#i-users"></use></svg></span>
+          <span><b>Οικογενειακή γιορτή 14 ατόμων</b>
+          <small>Μεγάλη ομάδα πάει για έγκριση στην ιδιοκτήτρια, με έντονη ειδοποίηση. Εγκρίνεις εσύ από την οθόνη της.</small></span>
+          <span class="play">Παίξε</span>
+        </button>
+      </div>
+
+      <div class="phone">
+        <div class="phone-head">
+          <div class="avatar">A</div>
+          <div><b>Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
+          <div class="mode-tabs">
+            <button type="button" id="tabChat" class="on"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg> Chat</button>
+            <button type="button" id="tabCall"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg> Κλήση</button>
+          </div>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">Θέλω κράτηση Σάββατο 19:30 για 4 άτομα</button>
+          <button class="chip" type="button">Ich möchte für Sonntag 13:00 einen Tisch für 2 Personen</button>
+          <button class="chip" type="button">Τρίτη έχετε ανοιχτά;</button>
+          <button class="chip" type="button">Was ist Chatschapuri?</button>
+        </div>
+        <form class="composer" id="composer">
+          <input id="input" type="text" autocomplete="off" placeholder="Γράψε σαν πελάτης… (ελληνικά ή Deutsch)" aria-label="Μήνυμα πελάτη" />
+          <button type="submit">Στείλε</button>
+        </form>
+        <div class="callbox" id="callbox">
+          <button class="micbtn" id="micBtn" type="button" aria-label="Έναρξη φωνητικής κλήσης"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></button>
+          <div class="callstatus" id="callStatus">Πάτα το μικρόφωνο και μίλα σαν πελάτης</div>
+          <p>Προσομοίωση κλήσης μέσα στη συσκευή σου: μιλάς, η φωνή του γραμματέα απαντάει φωναχτά
+          και συνεχίζει να ακούει. Δοκίμασε: «Καλησπέρα, θέλω κράτηση το Σάββατο για τέσσερα άτομα».</p>
+          <div class="langrow">
+            <button type="button" id="langEl" class="on">Ελληνικά</button>
+            <button type="button" id="langDe">Deutsch</button>
+          </div>
+        </div>
+      </div>
+      <button class="reset" id="resetBtn" type="button">Καθαρισμός συνομιλίας</button>
+    </section>
+
+  <div class="how">
+    <div class="step"><div class="n">1</div><b>Ο πελάτης καλεί ή γράφει</b>
+      <p>Στον κανονικό αριθμό του μαγαζιού. Χτυπάει πρώτα στο μαγαζί· αν δεν απαντήσει κανείς, αν είναι κατειλημμένο ή κλειστά, μπαίνει αυτόματα ο γραμματέας.</p></div>
+    <div class="step"><div class="n">2</div><b>Ο γραμματέας κλείνει την κράτηση</b>
+      <p>Ελληνικά και γερμανικά, με τα ωράρια και τα πιάτα του Alazani. Τρίτη κλειστά; Προτείνει Τετάρτη αντί να χαθεί ο πελάτης.</p></div>
+    <div class="step"><div class="n">3</div><b>Η ιδιοκτήτρια βλέπει τα πάντα</b>
+      <p>Λίστα κρατήσεων στην οθόνη του μπαρ, ειδοποίηση με ήχο για ομάδες και αλλεργίες. Κανένα κουμπί για το προσωπικό, καμία διαχείριση τραπεζιών.</p></div>
+  </div>
+
+  </div>
+  <div class="pres-screen" data-pres="features" hidden>
+  <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Λειτουργίες</span></div>
+  <section class="features" id="features">
+    <div class="features-head">
+      <h2>Τι άλλο κάνει ο γραμματέας</h2>
+      <p>Όχι μόνο κρατήσεις. Κάθε λειτουργία γλιτώνει χρόνο ή σώζει κράτηση — και καμία δεν θέλει
+      κουμπιά από το προσωπικό. Δείτε πώς ακούγεται στην πράξη:</p>
+      <div class="legend">
+        <span class="basic">Βασικό πακέτο</span>
+        <span class="plus">Plus φωνή — και τηλεφωνικά</span>
+        <span class="extra">Έξτρα</span>
+      </div>
+    </div>
+    <div class="fgrid">
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-refresh"></use></svg></div>
+        <h3>Ακύρωση &amp; αλλαγή κράτησης<span class="fbadge basic">Βασικό</span></h3>
+        <p>Ο πελάτης αλλάζει ώρα ή ακυρώνει μόνος του, χωρίς τηλεφώνημα. Η λίστα ενημερώνεται αμέσως
+        και η ιδιοκτήτρια ειδοποιείται.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Συγγνώμη, αντί για 19:00 μπορούμε 20:30;</div>
+          <div class="line ai"><b>Γραμματέας</b>Βεβαίως! Η κράτησή σας άλλαξε για Σάββατο 20:30, 4 άτομα. Σας περιμένουμε.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-alarm"></use></svg></div>
+        <h3>Υπενθύμιση με «ναι / όχι»<span class="fbadge basic">Βασικό</span></h3>
+        <p>Λίγες ώρες πριν, ο πελάτης επιβεβαιώνει ότι έρχεται. Λιγότερα άδεια τραπέζια,
+        λιγότερα no-show χωρίς προειδοποίηση.</p>
+        <div class="ex">
+          <div class="line ai"><b>Γραμματέας</b>Καλησπέρα! Σας περιμένουμε απόψε 19:30, 4 άτομα. Έρχεστε; Απαντήστε ΝΑΙ ή ΟΧΙ.</div>
+          <div class="line"><b>Πελάτης</b>ΝΑΙ, τα λέμε το βράδυ!</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-list"></use></svg></div>
+        <h3>Λίστα αναμονής<span class="fbadge basic">Βασικό</span></h3>
+        <p>Γεμάτο το Σάββατο; Ο πελάτης μπαίνει σε αναμονή και, αν ακυρωθεί τραπέζι,
+        ειδοποιείται αυτόματα αντί να χαθεί.</p>
+        <div class="ex">
+          <div class="line ai"><b>Γραμματέας</b>Για Σάββατο 20:00 είμαστε γεμάτοι. Να σας βάλω σε λίστα αναμονής; Αν ελευθερωθεί τραπέζι, θα σας γράψω αμέσως.</div>
+          <div class="line ai"><b>Γραμματέας, αργότερα</b>Καλά νέα! Ελευθερώθηκε τραπέζι για 2 άτομα στις 20:00. Το κρατάμε για εσάς;</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+        <h3>Παράπονο; Αμέσως σε άνθρωπο<span class="fbadge plus">Plus φωνή</span></h3>
+        <p>Θυμωμένος πελάτης ή σοβαρό παράπονο δεν απαντιέται ποτέ από AI. Πάει αμέσως
+        στην ιδιοκτήτρια, με έντονη ειδοποίηση — και τηλεφωνικά στο Plus.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Χθες περιμέναμε μία ώρα και κανείς δεν μας εξήγησε!</div>
+          <div class="line ai"><b>Γραμματέας</b>Λυπάμαι πολύ. Το μεταφέρω αμέσως στην ιδιοκτήτρια για να σας απαντήσει προσωπικά.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-globe"></use></svg></div>
+        <h3>Τέσσερις γλώσσες<span class="fbadge basic">Βασικό</span></h3>
+        <p>Ο γραμματέας καταλαβαίνει τη γλώσσα του πελάτη και απαντάει στην ίδια:
+        ελληνικά, γερμανικά, ρωσικά και γεωργιανά — ιδανικό για το κοινό του Alazani.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Здравствуйте, хочу забронировать столик на субботу.</div>
+          <div class="line ai"><b>Γραμματέας</b>Здравствуйте! На какое время и на сколько человек?</div>
+          <div class="line"><b>Πελάτης</b>გამარჯობა, მინდა მაგიდის დაჯავშნა შაბათს.</div>
+          <div class="line ai"><b>Γραμματέας</b>გამარჯობა! რომელ საათზე და რამდენი ადამიანისთვის?</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-star"></use></svg></div>
+        <h3>Απαντήσεις σε κριτικές Google<span class="fbadge extra">Έξτρα</span></h3>
+        <p>Για κάθε νέα κριτική ετοιμάζεται προσχέδιο απάντησης στη γλώσσα του πελάτη.
+        Η ιδιοκτήτρια το εγκρίνει με ένα πάτημα πριν δημοσιευτεί.</p>
+        <div class="ex">
+          <div class="line"><b>Κριτική <svg class="lic star" aria-hidden="true"><use href="#i-star-fill"></use></svg><svg class="lic star" aria-hidden="true"><use href="#i-star-fill"></use></svg><svg class="lic star" aria-hidden="true"><use href="#i-star-fill"></use></svg><svg class="lic star" aria-hidden="true"><use href="#i-star-fill"></use></svg><svg class="lic star" aria-hidden="true"><use href="#i-star-fill"></use></svg></b>„Bestes Chatschapuri in München!“</div>
+          <div class="line ai"><b>Προσχέδιο για έγκριση</b>„Vielen Dank! Unser Adjaruli wird frisch im Ofen gebacken — wir freuen uns auf Ihren nächsten Besuch.“</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-chart"></use></svg></div>
+        <h3>Εβδομαδιαία αναφορά<span class="fbadge basic">Βασικό</span></h3>
+        <p>Κάθε Δευτέρα, μία σύντομη σύνοψη: πόσες κρατήσεις έκλεισαν, πόσες κλήσεις σώθηκαν,
+        ποιες ώρες έχουν τη μεγαλύτερη ζήτηση.</p>
+        <div class="ex">
+          <div class="line ai"><b>Αναφορά εβδομάδας</b>38 κρατήσεις από τον γραμματέα · 11 κλήσεις εκτός ωραρίου που δεν χάθηκαν · αιχμή Σάββατο 19:00–21:00 · 2 ακυρώσεις ξαναγεμίστηκαν από τη λίστα αναμονής.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-gift"></use></svg></div>
+        <h3>Δωροεπιταγές &amp; γιορτές ομάδας<span class="fbadge extra">Έξτρα</span></h3>
+        <p>Ο πελάτης ζητάει δωροεπιταγή ή μενού για οικογενειακή γιορτή και ο γραμματέας
+        μαζεύει τα στοιχεία για έγκριση, χωρίς τηλεφωνήματα.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Θέλω μια δωροεπιταγή 50 € για τα γενέθλια της μητέρας μου.</div>
+          <div class="line ai"><b>Γραμματέας</b>Με χαρά! Σε ποιο όνομα να την ετοιμάσουμε; Θα σας στείλουμε επιβεβαίωση μόλις εγκριθεί.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-train"></use></svg></div>
+        <h3>Πάρκινγκ &amp; μετρό<span class="fbadge basic">Βασικό</span></h3>
+        <p>Οδηγίες πρόσβασης χωρίς να απασχολείται το προσωπικό στην αιχμή.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Πώς έρχομαι με μετρό; Υπάρχει πάρκινγκ κοντά;</div>
+          <div class="line ai"><b>Γραμματέας</b>Είμαστε Schmellerstraße 17, λίγα λεπτά με τα πόδια από τον σταθμό. Για πάρκινγκ, ελέγξτε τους γύρω δρόμους — το βράδυ συνήθως βρίσκεται θέση.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-search"></use></svg></div>
+        <h3>Χαμένα αντικείμενα<span class="fbadge basic">Βασικό</span></h3>
+        <p>«Ξέχασα το κασκόλ μου» — ο γραμματέας καταγράφει τι, πότε και πού καθόταν ο πελάτης
+        και ενημερώνει το μαγαζί.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Χθες το βράδυ ξέχασα ένα γκρι κασκόλ στο τραπέζι μας.</div>
+          <div class="line ai"><b>Γραμματέας</b>Το σημείωσα και ενημέρωσα το μαγαζί. Θα σας γράψουμε μόλις το ελέγξουμε — μπορείτε να περάσετε από τις 17:00.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-receipt"></use></svg></div>
+        <h3>Αίτημα τιμολογίου<span class="fbadge basic">Βασικό</span></h3>
+        <p>Εταιρικό δείπνο; Ο γραμματέας μαζεύει τα στοιχεία τιμολόγησης και τα περνάει
+        στην ιδιοκτήτρια, χωρίς χαρτάκια και τηλεφωνήματα.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης</b>Μπορείτε να μου στείλετε τιμολόγιο για το χθεσινό δείπνο;</div>
+          <div class="line ai"><b>Γραμματέας</b>Βεβαίως. Γράψτε μου επωνυμία, διεύθυνση και ΑΦΜ εταιρείας και θα το προωθήσω αμέσως.</div>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg class="lic" aria-hidden="true"><use href="#i-camera"></use></svg></div>
+        <h3>Instagram DM<span class="fbadge extra">Έξτρα</span></h3>
+        <p>Οι ίδιες απαντήσεις και κρατήσεις και από τα μηνύματα του Instagram,
+        ώστε κανένας πελάτης να μην μένει αναπάντητος.</p>
+        <div class="ex">
+          <div class="line"><b>Πελάτης στο Instagram</b>Hi! Do you have a table for tonight?</div>
+          <div class="line ai"><b>Γραμματέας</b>Good evening! For how many people and what time? I can book it right away.</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  </div>
+  <div class="pres-screen" data-pres="rules" hidden>
+  <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Κανόνες</span></div>
+  <section class="rules" id="rules">
+    <div class="rules-head">
+      <span class="rules-tag">Προτεινόμενοι · ρυθμίζονται με την ιδιοκτήτρια</span>
+      <h2>Κανόνες λειτουργίας</h2>
+      <p>Έτσι θα δουλεύει ο γραμματέας στο Alazani, κατά προσέγγιση. Τους κλειδώνουμε μαζί πριν τη δοκιμή
+      και αλλάζουν οποτεδήποτε — ο γραμματέας τους εφαρμόζει αυτόματα, χωρίς κουμπιά για το προσωπικό.</p>
+    </div>
+    <div class="rgrid">
+      <article class="rule">
+        <div class="n">1</div>
+        <h3>Χωρητικότητα ανά ώρα</h3>
+        <p>Οι κρατήσεις δέχονται περίπου το <b>70% των θέσεων</b> κάθε ώρας. Το υπόλοιπο μένει για πελάτες
+        χωρίς κράτηση (walk-in), ώστε στην πόρτα το μαγαζί να μη φαίνεται ποτέ «κλειστό».</p>
+        <div class="capbar"><div class="booked">70% κρατήσεις</div><div class="walkin">30% walk-in</div></div>
+      </article>
+      <article class="rule">
+        <div class="n">2</div>
+        <h3>Ώρες ανά 30 λεπτά</h3>
+        <p>Οι κρατήσεις ανοίγουν κάθε μισή ώρα — 18:00, 18:30, 19:00… — για να μη φτάνουν όλοι μαζί
+        και να προλαβαίνει η κουζίνα.</p>
+      </article>
+      <article class="rule">
+        <div class="n">3</div>
+        <h3>Διάρκεια τραπεζιού</h3>
+        <p>Περίπου <b>2 ώρες</b> τις καθημερινές και <b>2,5 ώρες</b> το Σαββατοκύριακο. Μετά το τραπέζι
+        ελευθερώνεται αυτόματα για την επόμενη κράτηση ή τη λίστα αναμονής.</p>
+      </article>
+      <article class="rule">
+        <div class="n">4</div>
+        <h3>Ομάδες 9+ ατόμων</h3>
+        <p>Δεν κλείνουν αυτόματα. Πάνε για <b>έγκριση στην ιδιοκτήτρια</b>, με προπαραγγελία φαγητού,
+        ώστε η κουζίνα να είναι προετοιμασμένη.</p>
+      </article>
+      <article class="rule">
+        <div class="n">5</div>
+        <h3>Κράτηση ίδιας ημέρας</h3>
+        <p>Γίνεται δεκτή μέχρι <b>1 ώρα πριν κλείσει η κουζίνα</b>. Πιο αργά, ο γραμματέας προτείνει
+        την επόμενη ανοιχτή μέρα αντί να πει απλώς «όχι».</p>
+      </article>
+      <article class="rule">
+        <div class="n">6</div>
+        <h3>Υπενθυμίσεις με ναι / όχι</h3>
+        <p>Ο πελάτης λαμβάνει υπενθύμιση την <b>προηγούμενη μέρα</b> και ξανά <b>3 ώρες πριν</b>,
+        με απάντηση ΝΑΙ ή ΟΧΙ. Το «όχι» ελευθερώνει αμέσως το τραπέζι.</p>
+      </article>
+      <article class="rule">
+        <div class="n">7</div>
+        <h3>Όποιος δεν εμφανίζεται</h3>
+        <p>Όποιος δεν έρθει <b>2 φορές</b> χωρίς ειδοποίηση (no-show), η επόμενη κράτησή του κλείνει
+        μόνο με επιβεβαίωση της ιδιοκτήτριας.</p>
+      </article>
+      <article class="rule">
+        <div class="n">8</div>
+        <h3>Λίστα αναμονής</h3>
+        <p>Μόλις ακυρωθεί τραπέζι, προσφέρεται αυτόματα στον <b>πρώτο της λίστας που ταιριάζει</b>
+        σε άτομα και ώρα. Έχει <b>10 λεπτά</b> να απαντήσει ΝΑΙ, αλλιώς η προσφορά πάει στον επόμενο.</p>
+      </article>
+      <article class="rule">
+        <div class="n">9</div>
+        <h3>Ακύρωση &amp; αλλαγή</h3>
+        <p>Ελεύθερη μέχρι <b>3 ώρες πριν</b> την κράτηση. Πιο αργά γίνεται δεκτή, αλλά η ιδιοκτήτρια
+        ειδοποιείται αμέσως, για να προλάβει να γεμίσει το τραπέζι.</p>
+      </article>
+      <article class="rule">
+        <div class="n">10</div>
+        <h3>Καμία διπλοκράτηση</h3>
+        <p><b>Μία κεντρική λίστα</b> για όλα: WhatsApp, τηλέφωνο και οθόνη μπαρ βλέπουν το ίδιο.
+        Μόλις γεμίσει μια ώρα, ο γραμματέας σταματάει να κλείνει και προτείνει άλλη ώρα ή λίστα αναμονής.
+        Αν δύο πελάτες ζητήσουν το τελευταίο τραπέζι ταυτόχρονα, το παίρνει ο πρώτος.</p>
+      </article>
+      <article class="rule">
+        <div class="n">11</div>
+        <h3>Παράπονο ή αλλεργία → άνθρωπος</h3>
+        <p>Δεν απαντιέται ποτέ αυτόματα. Πάει αμέσως στην ιδιοκτήτρια με έντονη ειδοποίηση,
+        για να απαντήσει προσωπικά.</p>
+      </article>
+    </div>
+    <div class="rules-foot">
+      <h3>Ο μόνος κανόνας για το μαγαζί: <span>κάθε κράτηση μπαίνει στο σύστημα</span></h3>
+      <p>Κράτηση που παίρνετε τηλεφωνικά ή στην πόρτα μπαίνει στην οθόνη του μπαρ με δύο πατήματα.
+      Έτσι ο γραμματέας ξέρει πάντα την αλήθεια — και διπλοκράτηση δεν μπορεί να γίνει.</p>
+    </div>
+  </section>
+
+  </div>
+  <div class="pres-screen" data-pres="pricing" hidden>
+  <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Τιμές</span></div>
+    <section class="pricing" id="pricing">
+    <div class="pricing-head">
+      <h2>Πακέτα &amp; τιμές</h2>
+      <p>Δύο απλά πακέτα, χωρίς κρυφές χρεώσεις. Ξεκινάτε με το βασικό και προσθέτετε τη φωνή
+      μόνο αν οι τηλεφωνικές κλήσεις που χάνονται — το μεσημέρι, την Τρίτη, στην αιχμή — αξίζουν τα λεφτά τους.</p>
+    </div>
+    <div class="plans">
+      <article class="plan basic">
+        <div class="tag">Βασικό</div>
+        <h3>Γραμματέας WhatsApp</h3>
+        <p class="lead">Για μαγαζί που δέχεται κρατήσεις κυρίως με μήνυμα και θέλει να μην χάνει καμία.</p>
+        <div class="price"><span class="amount">99&nbsp;€</span><span class="per">/ μήνα</span></div>
+        <p class="price-note">Σταθερή μηνιαία τιμή για όλο το μαγαζί.</p>
+        <ul>
+          <li><span><b>WhatsApp ελληνικά και γερμανικά</b> — απαντάει αμέσως, όλο το 24ωρο, και όταν το μαγαζί είναι κλειστό</span></li>
+          <li><span><b>Κρατήσεις</b> με τα ωράρια, τα πιάτα και τους κανόνες του μαγαζιού σας</span></li>
+          <li><span><b>Υπενθυμίσεις</b> στους πελάτες πριν την κράτηση, για λιγότερα no-show</span></li>
+          <li><span><b>Οθόνη ιδιοκτήτριας</b> στο μπαρ — όλες οι κρατήσεις σε μία λίστα, με μεγάλα γράμματα</span></li>
+          <li><span><b>Ειδοποιήσεις μόνο για τα σημαντικά</b> — μεγάλη ομάδα, αλλεργία, αλλαγή τελευταίας στιγμής</span></li>
+        </ul>
+        <p class="foot">Ιδανικό για να ξεκινήσετε: ο πελάτης γράφει όπως πάντα, εσείς βλέπετε μόνο το αποτέλεσμα.</p>
+      </article>
+      <article class="plan plus">
+        <div class="tag">Plus φωνή</div>
+        <h3>WhatsApp + τηλεφωνικές κλήσεις</h3>
+        <p class="lead">Όλα τα βασικά, και ο γραμματέας σηκώνει και το τηλέφωνο όταν δεν μπορεί άνθρωπος.</p>
+        <div class="price"><span class="amount">+49&nbsp;€</span><span class="per">/ μήνα επιπλέον</span></div>
+        <p class="price-note">Σύνολο με το βασικό πακέτο: <b>148&nbsp;€ / μήνα</b>.</p>
+        <ul>
+          <li><span><b>Όλα όσα περιλαμβάνει το βασικό πακέτο</b></span></li>
+          <li><span><b>Κλήσεις όταν δεν απαντάει άνθρωπος</b> — χτυπάει πρώτα στο μαγαζί και, αν δεν σηκώσει κανείς μετά από μερικά χτυπήματα, μπαίνει αυτόματα ο γραμματέας</span></li>
+          <li><span><b>Κλήσεις όταν είναι κατειλημμένο ή κλειστά</b> — το μεσημέρι και την Τρίτη η κράτηση κλείνει αντί να χαθεί</span></li>
+          <li><span><b>Ο αριθμός μένει του μαγαζιού</b> — ο πελάτης καλεί όπως πάντα, δεν αλλάζει τίποτα για εκείνον</span></li>
+          <li><span><b>100 λεπτά κλήσεων περιλαμβάνονται</b> κάθε μήνα· τα επιπλέον λεπτά χρεώνονται ανά λεπτό</span></li>
+        </ul>
+        <p class="foot">Ο άνθρωπος έχει πάντα προτεραιότητα. Ο γραμματέας πιάνει μόνο τις κλήσεις που σήμερα χάνονται.</p>
+      </article>
+    </div>
+    <div class="terms">
+      <div class="term">
+        <h3>Εγκατάσταση <span>299&nbsp;€</span> μία φορά</h3>
+        <p>Ρύθμιση με τα στοιχεία του μαγαζιού σας: μενού, ωράρια, κανόνες κρατήσεων, ομάδες και αλλεργίες,
+        σύνδεση WhatsApp και οθόνης, και εκπαίδευση του γραμματέα να απαντάει όπως θα απαντούσατε εσείς.</p>
+      </div>
+      <div class="term">
+        <h3>Δοκιμή <span>2 εβδομάδων δωρεάν</span></h3>
+        <p>Δοκιμάζετε πρώτα σε κλειστές ώρες και μετά στην πραγματική λειτουργία, χωρίς δέσμευση.
+        Αν δεν σας κάνει, η εκτροπή κλείνει και όλα επιστρέφουν όπως ήταν — ο αριθμός και οι πελάτες σας μένουν δικοί σας.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Demo παρουσίασης για το Restaurant Alazani Valley — τα στοιχεία (διεύθυνση, ωράρια, πιάτα) είναι τα δημόσια
+    από το <a href="https://alazani-restaurant.de" target="_blank" rel="noopener">alazani-restaurant.de</a>.
+    Τα ονόματα στις κρατήσεις είναι παραδείγματα. Καμία πραγματική κράτηση δεν γίνεται από αυτή τη σελίδα.
+  </footer>
+  </div>
+  </div>
+</div>
+
+<script src="app0.js"></script>
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+<script src="app4.js"></script>
+<script src="app5.js"></script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script><script src="feast.js"></script></body>
+</html>

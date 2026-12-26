@@ -1,0 +1,160 @@
+
+"use strict";
+/* ---------- separate screens: owner app + presentation mode ---------- */
+(function(){
+  var TITLES = {today:"Σήμερα", bookings:"Κρατήσεις", manual:"Νέα κράτηση", approvals:"Εγκρίσεις",
+    more:"Άλλα", charts:"Γραφήματα", report:"Αναφορά", notifs:"Ειδοποιήσεις",
+    closeDay:"Κλείσιμο ημέρας", hours:"Ωράριο ημέρας", takeover:"Συνομιλία", pause:"Παύση"};
+  var PARENT = {today:"today", bookings:"bookings", manual:"bookings", approvals:"approvals",
+    more:"more", charts:"more", report:"more", notifs:"more", closeDay:"more",
+    hours:"more", takeover:"more", pause:"more"};
+  var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
+  var stack = ["today"];
+  var chartsDone = false;
+
+  function renderCharts(){
+    if (chartsDone) return;
+    chartsDone = true;
+    var tpl = document.getElementById("chartsTpl");
+    var stage = document.getElementById("chartsStage");
+    if (tpl && stage) {
+      stage.innerHTML = tpl.innerHTML;
+      /* vertical scroll: KPI summary first, then every chart in a row,
+         each card animates in as it scrolls into view — no prev/next */
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function countUp(el){
+        var target = +el.getAttribute("data-count");
+        if (reduced) { el.textContent = target; return; }
+        var start = null;
+        function frame(ts){
+          if (!start) start = ts;
+          var p = Math.min(1, (ts - start) / 1100);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      function reveal(el){
+        el.classList.add("in");
+        el.querySelectorAll("[data-count]").forEach(countUp);
+      }
+      var cards = stage.querySelectorAll(".kpis, .chart");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (!e.isIntersecting) return;
+            reveal(e.target);
+            io.unobserve(e.target);
+          });
+        }, {root: stage, threshold: 0.18});
+        cards.forEach(function(el){ io.observe(el); });
+      } else {
+        cards.forEach(reveal);
+      }
+    }
+  }
+  function show(id){
+    document.querySelectorAll(".app-panel").forEach(function(pn){
+      pn.hidden = pn.getAttribute("data-panel") !== id;
+      if (!pn.hidden) pn.scrollTop = 0;
+    });
+    document.querySelectorAll(".tabbar .tab").forEach(function(t){
+      var on = t.getAttribute("data-tab") === PARENT[id];
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var title = document.getElementById("appScreenTitle");
+    if (title) title.textContent = TITLES[id] || "";
+    if (id === "charts") renderCharts();
+    if (OA_SCREENS[id]) { OA.tab = id; oaRender(); }
+  }
+  function openScreen(id){
+    if (stack[stack.length - 1] !== id) stack.push(id);
+    show(id);
+  }
+  function goTab(id){ stack = [id]; show(id); }
+  function goBack(){
+    if (stack.length > 1) stack.pop();
+    show(stack[stack.length - 1]);
+  }
+
+  /* mode: Ιδιοκτήτρια | Παρουσίαση — only one visible at a time */
+  function setMode(mode){
+    document.body.setAttribute("data-mode", mode);
+    document.getElementById("ownerApp").hidden = mode !== "owner";
+    document.getElementById("presentation").hidden = mode !== "presentation";
+    var bo = document.getElementById("modeOwner"), bp = document.getElementById("modePres");
+    bo.classList.toggle("on", mode === "owner");
+    bp.classList.toggle("on", mode === "presentation");
+    bo.setAttribute("aria-selected", mode === "owner" ? "true" : "false");
+    bp.setAttribute("aria-selected", mode === "presentation" ? "true" : "false");
+    window.scrollTo(0, 0);
+  }
+  window.setAppMode = setMode;
+  window.openOwnerScreen = function(id){ setMode("owner"); openScreen(id); };
+  window.openOwnerTab = function(id){ setMode("owner"); goTab(id); };
+  document.getElementById("modeOwner").addEventListener("click", function(){ setMode("owner"); });
+  document.getElementById("modePres").addEventListener("click", function(){ setMode("presentation"); openPres("home"); });
+
+  document.querySelectorAll(".tabbar .tab").forEach(function(t){
+    t.addEventListener("click", function(){ goTab(t.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll("[data-screen]").forEach(function(b){
+    b.addEventListener("click", function(){
+      openScreen(b.getAttribute("data-screen"));
+      if (b.id === "quickAdd") {
+        var inp = document.getElementById("manualName");
+        if (inp) setTimeout(function(){ inp.focus({preventScroll:true}); }, 60);
+      }
+    });
+  });
+  document.querySelectorAll("[data-back]").forEach(function(b){
+    b.addEventListener("click", goBack);
+  });
+
+  /* presentation screens: one at a time, back to presentation home */
+  function openPres(id){
+    document.querySelectorAll(".pres-screen").forEach(function(sc){
+      sc.hidden = sc.getAttribute("data-pres") !== id;
+    });
+    window.scrollTo(0, 0);
+  }
+  window.openPresScreen = openPres;
+  document.querySelectorAll("[data-pres-open]").forEach(function(b){
+    b.addEventListener("click", function(){ openPres(b.getAttribute("data-pres-open")); });
+  });
+  document.querySelectorAll("[data-pres-back]").forEach(function(b){
+    b.addEventListener("click", function(){ openPres("home"); });
+  });
+
+  /* Σήμερα date line */
+  var days = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+  var months = ["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου",
+                "Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
+  var now = new Date();
+  var td = document.getElementById("todayDate");
+  if (td) td.textContent = days[now.getDay()] + " " + now.getDate() + " " + months[now.getMonth()];
+
+  /* manual reservation screen */
+  var persons = 4;
+  var pEl = document.getElementById("manualPersons");
+  document.getElementById("manualMinus").addEventListener("click", function(){
+    persons = Math.max(1, persons - 1); pEl.textContent = persons;
+  });
+  document.getElementById("manualPlus").addEventListener("click", function(){
+    persons = Math.min(30, persons + 1); pEl.textContent = persons;
+  });
+  document.getElementById("manualAdd").addEventListener("click", function(){
+    var name = document.getElementById("manualName").value.trim() || "Τηλεφωνική κράτηση";
+    var time = document.getElementById("manualTime").value;
+    addReservation({day:"Σήμερα", time:time, name:name, persons:persons,
+      note:"Χειροκίνητη — την έβαλε η ιδιοκτήτρια", status:"ok"});
+    var done = document.getElementById("manualDone");
+    done.hidden = false;
+    done.textContent = "Μπήκε στη λίστα: " + name + ", σήμερα " + time + ", " + persons +
+      " άτομα. Ο γραμματέας το ξέρει ήδη — διπλοκράτηση δεν γίνεται. Πάτα «Πίσω» για τη λίστα.";
+    document.getElementById("manualName").value = "";
+  });
+
+  show("today");
+})();
