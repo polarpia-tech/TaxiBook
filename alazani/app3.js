@@ -82,19 +82,23 @@
   function setMode(mode){
     document.body.setAttribute("data-mode", mode);
     document.getElementById("ownerApp").hidden = mode !== "owner";
-    document.getElementById("presentation").hidden = mode !== "presentation";
-    var bo = document.getElementById("modeOwner"), bp = document.getElementById("modePres");
+    document.getElementById("presentation").hidden = mode === "owner";
+    var bo = document.getElementById("modeOwner"), bp = document.getElementById("modePres"), bc = document.getElementById("modeCall");
     bo.classList.toggle("on", mode === "owner");
-    bp.classList.toggle("on", mode === "presentation");
+    bp.classList.toggle("on", mode === "customer");
+    if (bc) bc.classList.toggle("on", mode === "call");
     bo.setAttribute("aria-selected", mode === "owner" ? "true" : "false");
-    bp.setAttribute("aria-selected", mode === "presentation" ? "true" : "false");
+    bp.setAttribute("aria-selected", mode === "customer" ? "true" : "false");
+    if (bc) bc.setAttribute("aria-selected", mode === "call" ? "true" : "false");
     window.scrollTo(0, 0);
   }
   window.setAppMode = setMode;
   window.openOwnerScreen = function(id){ setMode("owner"); openScreen(id); };
   window.openOwnerTab = function(id){ setMode("owner"); goTab(id); };
   document.getElementById("modeOwner").addEventListener("click", function(){ setMode("owner"); });
-  document.getElementById("modePres").addEventListener("click", function(){ setMode("presentation"); openPres("home"); });
+  document.getElementById("modePres").addEventListener("click", function(){ setMode("customer"); openPres("chat"); var t=document.getElementById("tabChat"); if(t) t.click(); });
+  var modeCallBtn = document.getElementById("modeCall");
+  if (modeCallBtn) modeCallBtn.addEventListener("click", function(){ setMode("call"); openPres("chat"); var t=document.getElementById("tabCall"); if(t) t.click(); });
 
   document.querySelectorAll(".tabbar .tab").forEach(function(t){
     t.addEventListener("click", function(){ goTab(t.getAttribute("data-tab")); });

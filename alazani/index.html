@@ -31,7 +31,8 @@
   <span class="clock" id="clock"></span>
   <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
     <button type="button" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
-    <button type="button" id="modePres" aria-selected="false">Παρουσίαση</button>
+    <button type="button" id="modePres" aria-selected="false">Πελάτης WhatsApp</button>
+    <button type="button" id="modeCall" aria-selected="false">Κλήση</button>
   </div>
   <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
   <button id="installBtn" type="button" hidden aria-label="Εγκατάσταση σαν εφαρμογή" title="Εγκατάσταση σαν εφαρμογή"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="install-word">Εγκατάσταση</span></button>
@@ -301,9 +302,9 @@
   </template>
 
   <div class="pres-screen" data-pres="chat" hidden>
-  <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Chat &amp; κλήση πελάτη</span></div>
+  <div class="pres-back"><span>Πελάτης — WhatsApp &amp; κλήση</span></div>
 <section class="panel chatsec" id="chatPanel">
-      <h2 id="scenes">Δες τον γραμματέα στη δουλειά</h2>
+      <h2 id="scenes">Γράψε ή μίλα σαν πελάτης</h2>
       <p class="hint">Πάτα μια σκηνή να παίξει μόνη της, ή γράψε ελεύθερα σαν πελάτης — ελληνικά ή γερμανικά.
       Κάθε κράτηση εμφανίζεται αμέσως στην οθόνη της ιδιοκτήτριας, με ήχο αν τον ενεργοποιήσεις πάνω.</p>
 
