@@ -32,7 +32,7 @@
   <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
     <button type="button" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
     <button type="button" id="modePres" aria-selected="false">Πελάτης WhatsApp</button>
-    <button type="button" id="modeCall" aria-selected="false">Κλήση</button>
+    <button type="button" id="modeCall" aria-selected="false" hidden style="display:none!important">Κλήση</button>
   </div>
   <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
   <button id="installBtn" type="button" hidden aria-label="Εγκατάσταση σαν εφαρμογή" title="Εγκατάσταση σαν εφαρμογή"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="install-word">Εγκατάσταση</span></button>
@@ -190,7 +190,7 @@
   </section>
   <nav class="pres-menu" aria-label="Οθόνες παρουσίασης">
     <button type="button" data-pres-open="chat"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg><b>Chat πελάτη</b><small>Σκηνές WhatsApp ή γράφεις ελεύθερα</small></button>
-    <button type="button" id="navCall" data-pres-open="chat"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg><b>Κλήση πελάτη</b><small>Φωναχτά, ελληνικά ή γερμανικά</small></button>
+    <button type="button" id="navCall" data-pres-open="chat" hidden style="display:none!important"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg><b>Κλήση πελάτη</b><small>Φωναχτά, ελληνικά ή γερμανικά</small></button>
     <button type="button" data-pres-open="features"><svg class="lic" aria-hidden="true"><use href="#i-sliders"></use></svg><b>Λειτουργίες</b><small>Τι άλλο κάνει, με παραδείγματα</small></button>
     <button type="button" data-pres-open="rules"><svg class="lic" aria-hidden="true"><use href="#i-list"></use></svg><b>Κανόνες</b><small>Ομάδες, αναμονή, διπλοκρατήσεις</small></button>
     <button type="button" data-pres-open="pricing"><svg class="lic" aria-hidden="true"><use href="#i-euro"></use></svg><b>Τιμές</b><small>Πακέτα &amp; δωρεάν δοκιμή</small></button>
@@ -302,9 +302,9 @@
   </template>
 
   <div class="pres-screen" data-pres="chat" hidden>
-  <div class="pres-back"><span>Πελάτης — WhatsApp &amp; κλήση</span></div>
+  <div class="pres-back"><span>Πελάτης — WhatsApp</span></div>
 <section class="panel chatsec" id="chatPanel">
-      <h2 id="scenes">Γράψε ή μίλα σαν πελάτης</h2>
+      <h2 id="scenes">Γράψε σαν πελάτης</h2>
       <p class="hint">Πάτα μια σκηνή να παίξει μόνη της, ή γράψε ελεύθερα σαν πελάτης — ελληνικά ή γερμανικά.
       Κάθε κράτηση εμφανίζεται αμέσως στην οθόνη της ιδιοκτήτριας, με ήχο αν τον ενεργοποιήσεις πάνω.</p>
 
@@ -315,7 +315,7 @@
           <small>Οικογένεια κλείνει Σάββατο 19:00 για 4 άτομα και ζητάει παιδικό κάθισμα.</small></span>
           <span class="play">Παίξε</span>
         </button>
-        <button class="scene" type="button" data-scene="tuesday">
+        <button class="scene" type="button" data-scene="tuesday" hidden style="display:none!important">
           <span class="ic"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg></span>
           <span><b>Κλήση Τρίτη — κλειστά</b>
           <small>Πελάτης καλεί την Τρίτη που το μαγαζί είναι κλειστό. Ο γραμματέας κλείνει για Τετάρτη αντί να χαθεί η κλήση.</small></span>
@@ -333,7 +333,7 @@
         <div class="phone-head">
           <div class="avatar">A</div>
           <div><b>Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
-          <div class="mode-tabs">
+          <div class="mode-tabs" hidden style="display:none!important">
             <button type="button" id="tabChat" class="on"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg> Chat</button>
             <button type="button" id="tabCall"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg> Κλήση</button>
           </div>
@@ -349,7 +349,7 @@
           <input id="input" type="text" autocomplete="off" placeholder="Γράψε σαν πελάτης… (ελληνικά ή Deutsch)" aria-label="Μήνυμα πελάτη" />
           <button type="submit">Στείλε</button>
         </form>
-        <div class="callbox" id="callbox">
+        <div class="callbox" id="callbox" hidden style="display:none!important">
           <button class="micbtn" id="micBtn" type="button" aria-label="Έναρξη φωνητικής κλήσης"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></button>
           <div class="callstatus" id="callStatus">Πάτα το μικρόφωνο και μίλα σαν πελάτης</div>
           <p>Προσομοίωση κλήσης μέσα στη συσκευή σου: μιλάς, η φωνή του γραμματέα απαντάει φωναχτά
