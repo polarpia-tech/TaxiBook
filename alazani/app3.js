@@ -147,6 +147,13 @@
   document.getElementById("manualAdd").addEventListener("click", function(){
     var name = document.getElementById("manualName").value.trim() || "Τηλεφωνική κράτηση";
     var time = document.getElementById("manualTime").value;
+    var occ = (typeof occAt === "function" && typeof occMins === "function") ? occAt(occMins(time), 120).total : 0;
+    if (occ + persons > 36) {
+      var warn = document.getElementById("manualDone");
+      warn.hidden = false;
+      warn.textContent = "Προσοχή: στις " + time + " είναι ήδη κλεισμένα " + occ + " άτομα. Με " + persons + " ακόμα ξεπερνάμε τα 36 άτομα του demo. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα ή λιγότερα άτομα.";
+      return;
+    }
     addReservation({day:"Σήμερα", time:time, name:name, persons:persons,
       note:"Χειροκίνητη — την έβαλε η ιδιοκτήτρια", status:"ok"});
     var done = document.getElementById("manualDone");
