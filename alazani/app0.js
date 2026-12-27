@@ -164,10 +164,15 @@ function renderRes(highlightIdx){
     var nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
     var next = null;
     today.forEach(function(x){
-      if (!next && x.r.status !== "wait" && !x.r.hideFromNext && occMins(x.r.time) >= nowM) next = x;
+      if (!next && x.r.status === "wait") next = x;
     });
-    if (next) tl.appendChild(resRow(next.r, next.i, false));
-    else tl.innerHTML = '<div class="empty">Καμία επόμενη κράτηση για σήμερα.</div>';
+    var nextBlock = tl.closest(".next-block");
+    if (next) {
+      if (nextBlock) nextBlock.hidden = false;
+      tl.appendChild(resRow(next.r, next.i, false));
+    } else if (nextBlock) {
+      nextBlock.hidden = true;
+    }
   }
   var banner = $("approvalBanner");
   if (banner) {
