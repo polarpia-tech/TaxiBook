@@ -55,10 +55,26 @@ function resRow(r, i, showApprove){
   div.querySelector("small").textContent = r.day + (r.note ? " — " + r.note : "");
   if (showApprove && r.status === "wait") {
     div.querySelector(".yes").addEventListener("click", function(){
-      r.status = r.important ? "imp" : "ok";
-      renderRes(i);
-      notify("Εγκρίθηκε: " + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα.", false);
-      addMsg("sys", "Η ιδιοκτήτρια ενέκρινε την κράτηση " + r.name + " (" + r.day + " " + r.time + ")");
+      if (r._approving) return;
+      r._approving = true;
+      div.classList.add("approved-now");
+      div.setAttribute("aria-live", "polite");
+      var approveBox = div.querySelector(".approve");
+      if (approveBox) approveBox.innerHTML = '<span class="approved-note">' + lic("check-circle") +
+        ' Εγκρίθηκε — πάει στις Κρατήσεις…</span>';
+      var badgeNow = div.querySelector(".badge");
+      if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "Εγκρίθηκε"; }
+      setTimeout(function(){
+        r.status = r.important ? "imp" : "ok";
+        delete r._approving;
+        var idx = reservations.indexOf(r);
+        renderRes(idx);
+        notify("Εγκρίθηκε: " + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα.", false);
+        addMsg("sys", "Η ιδιοκτήτρια ενέκρινε την κράτηση " + r.name + " (" + r.day + " " + r.time + ")");
+        if (window.openOwnerTab) window.openOwnerTab("bookings");
+        var highlighted = document.querySelector("#resList .res.new");
+        if (highlighted) highlighted.scrollIntoView({block:"center", behavior:"smooth"});
+      }, 2000);
     });
     div.querySelector(".no").addEventListener("click", function(){
       reservations.splice(i, 1);
