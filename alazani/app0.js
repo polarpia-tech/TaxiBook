@@ -76,7 +76,7 @@ function resRow(r, i, showApprove){
   var div = document.createElement("div");
   div.className = "res";
   var badge = r.status === "wait" ? '<span class="badge wait">Για έγκριση</span>'
-    : r.status === "imp" ? '<span class="badge imp">Προσοχή</span>'
+    : r.status === "imp" ? '<span class="badge-stack"><span class="badge ok">Επιβεβαιωμένη</span><span class="badge imp">Προσοχή</span></span>'
     : '<span class="badge ok">Επιβεβαιωμένη</span>';
   div.innerHTML = '<div class="time">' + r.time + '</div>' +
     '<div class="who"><b></b><small></small>' +
