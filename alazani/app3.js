@@ -3,10 +3,10 @@
 /* ---------- separate screens: owner app + presentation mode ---------- */
 (function(){
   var TITLES = {today:"Σήμερα", bookings:"Κρατήσεις", manual:"Νέα κράτηση", approvals:"Εγκρίσεις",
-    more:"Άλλα", charts:"Γραφήματα", report:"Αναφορά", notifs:"Ειδοποιήσεις",
+    more:"Άλλα", orders:"Παραγγελίες", charts:"Γραφήματα", report:"Αναφορά", notifs:"Ειδοποιήσεις",
     closeDay:"Κλείσιμο ημέρας", hours:"Ωράριο ημέρας", takeover:"Συνομιλία", pause:"Παύση"};
   var PARENT = {today:"today", bookings:"bookings", manual:"bookings", approvals:"approvals",
-    more:"more", charts:"more", report:"more", notifs:"more", closeDay:"more",
+    more:"more", orders:"more", charts:"more", report:"more", notifs:"more", closeDay:"more",
     hours:"more", takeover:"more", pause:"more"};
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
   var stack = ["today"];
