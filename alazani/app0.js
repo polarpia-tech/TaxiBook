@@ -52,7 +52,7 @@ function resRow(r, i, showApprove){
     (showApprove && r.status === "wait" ? '<div class="approve"><button type="button" class="yes">' + lic("check") + ' Έγκριση</button><button type="button" class="no">' + lic("x") + ' Απόρριψη</button></div>' : "") +
     '</div>' + badge;
   div.querySelector("b").textContent = r.name + " · " + r.persons + " άτομα";
-  div.querySelector("small").textContent = r.day + (r.note ? " — " + r.note : "");
+  div.querySelector("small").textContent = r.day + (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
   if (showApprove && r.status === "wait") {
     div.querySelector(".yes").addEventListener("click", function(){
       if (r._approving) return;
@@ -231,7 +231,7 @@ function addReservation(r){
   var important = r.status === "wait" || r.status === "imp";
   var label = r.status === "wait" ? "Αίτηση ομάδας για έγκριση: "
     : r.status === "imp" ? "Νέα κράτηση με σημείωση προσοχής: " : "Νέα κράτηση: ";
-  notify(label + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα" +
+  notify(label + (r.channel ? "[" + r.channel + "] " : "") + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα" +
     (r.note ? " (" + r.note + ")" : "") + ".", important);
 }
 function tickClock(){

@@ -116,11 +116,15 @@ function nextQuestion(p){
   return t.summary(p);
 }
 function finishBooking(p){
+  if (p.day.el === "Σήμερα" && typeof occAt === "function" && occAt(occMins(fmtTime(p.time)), 120).total + p.persons > OCC_CAP) {
+    p.time = null; p.awaiting = "time";
+    return p.lang === "de" ? "Zu dieser Zeit sind wir voll. Welche andere Uhrzeit passt Ihnen?" : "Εκείνη την ώρα είμαστε γεμάτοι. Ποια άλλη ώρα σας βολεύει;";
+  }
   var group = p.persons >= 9;
   var hasAllergy = p.notes.some(function(n){ return /λλεργ|llerg/.test(n); });
   addReservation({
     day: p.day.el, time: fmtTime(p.time), name: p.name, persons: p.persons,
-    note: p.notes.join(", "), status: group ? "wait" : (hasAllergy ? "imp" : "ok"),
+    note: p.notes.join(", "), channel: window.currentCustomerChannel || "WhatsApp", status: group ? "wait" : (hasAllergy ? "imp" : "ok"),
     important: hasAllergy
   });
   var reply = group ? T[p.lang].group(p) : T[p.lang].booked(p);

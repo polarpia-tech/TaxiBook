@@ -31,7 +31,7 @@
   <span class="clock" id="clock"></span>
   <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
     <button type="button" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
-    <button type="button" id="modePres" aria-selected="false">Πελάτης WhatsApp</button>
+    <button type="button" id="modePres" aria-selected="false">Πελάτης</button>
     <button type="button" id="modeCall" aria-selected="false" hidden style="display:none!important">Κλήση</button>
   </div>
   <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
@@ -356,13 +356,20 @@
   </template>
 
   <div class="pres-screen" data-pres="chat" hidden>
-  <div class="pres-back"><span>Πελάτης — WhatsApp</span></div>
+  <div class="pres-back"><span>Πελάτης — όλα τα κανάλια</span></div>
+      <nav class="channel-tabs" aria-label="Κανάλι πελάτη">
+        <button type="button" data-channel="WhatsApp" class="on">WhatsApp</button>
+        <button type="button" data-channel="Κλήση">Κλήση</button>
+        <button type="button" data-channel="SMS">SMS</button>
+        <button type="button" data-channel="Email">Email</button>
+      </nav>
+      <p class="channel-demo-note">Demo: τίποτα δεν φεύγει πραγματικά. Όλα μπαίνουν στην ίδια λίστα κρατήσεων.</p>
 <section class="panel chatsec" id="chatPanel">
       <h2 id="scenes">Γράψε σαν πελάτης</h2>
       <p class="hint">Πάτα μια σκηνή να παίξει μόνη της, ή γράψε ελεύθερα σαν πελάτης — ελληνικά ή γερμανικά.
       Κάθε κράτηση εμφανίζεται αμέσως στην οθόνη της ιδιοκτήτριας, με ήχο αν τον ενεργοποιήσεις πάνω.</p>
 
-      <div class="scenes">
+      <div class="scenes" data-channel-panel="WhatsApp">
         <button class="scene" type="button" data-scene="whatsapp">
           <span class="ic"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg></span>
           <span><b>WhatsApp στα γερμανικά</b>
@@ -383,7 +390,7 @@
         </button>
       </div>
 
-      <div class="phone">
+      <div class="phone" data-channel-panel="WhatsApp">
         <div class="phone-head">
           <div class="avatar">A</div>
           <div><b>Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
@@ -414,6 +421,32 @@
           </div>
         </div>
       </div>
+      <section class="channel-panel sms-panel" data-channel-panel="SMS" hidden>
+        <div class="phone-head"><div class="avatar">A</div><div><b>Alazani Valley</b><small>SMS · AI γραμματέας</small></div></div>
+        <div class="channel-thread" id="smsThread" aria-live="polite"></div>
+        <form class="composer" id="smsForm"><input id="smsInput" autocomplete="off" placeholder="Γράψε SMS σαν πελάτης…" aria-label="SMS πελάτη"><button type="submit">Στείλε SMS</button></form>
+      </section>
+      <section class="channel-panel email-panel" data-channel-panel="Email" hidden>
+        <div class="email-head"><b>Νέο email</b><small>Προς: Alazani Valley · demo</small></div>
+        <div class="channel-thread email-thread" id="emailThread" aria-live="polite"></div>
+        <form class="email-form" id="emailForm">
+          <input id="emailSubject" autocomplete="off" placeholder="Θέμα: Κράτηση" aria-label="Θέμα email">
+          <textarea id="emailInput" rows="3" placeholder="Καλησπέρα, θέλω κράτηση…" aria-label="Κείμενο email"></textarea>
+          <button type="submit">Στείλε email</button>
+        </form>
+      </section>
+      <section class="channel-panel call-panel" data-channel-panel="Κλήση" hidden>
+        <div class="call-screen">
+          <div class="call-avatar">A</div><h3>Alazani Valley</h3>
+          <p id="callState">Έτοιμο για demo κλήση</p>
+          <p class="call-disclosure">Ο γραμματέας δηλώνει ότι είναι AI. Η κλήση δεν καταγράφεται.</p>
+          <div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" disabled>Τερματισμός</button></div>
+          <div class="channel-thread call-transcript" id="callThread" aria-live="polite"></div>
+          <form class="composer" id="callForm"><input id="callInput" autocomplete="off" placeholder="Ή γράψε αυτό που θα έλεγες…" aria-label="Κείμενο κλήσης"><button type="submit">Πες το</button></form>
+          <button type="button" id="callMic" class="call-mic">Μίλα στο μικρόφωνο</button>
+          <p class="call-status" id="callMicStatus">Η φωνή είναι δοκιμή browser. Αν μπερδευτεί, γράψε από πάνω.</p>
+        </div>
+      </section>
       <button class="reset" id="resetBtn" type="button">Καθαρισμός συνομιλίας</button>
     </section>
 
@@ -722,6 +755,7 @@
 <script src="app4.js"></script>
 <script src="app5.js"></script>
 <script src="app6.js"></script>
+<script src="app7.js"></script>
 
 <script>if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload();});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script><script src="feast.js"></script></body>
 </html>
