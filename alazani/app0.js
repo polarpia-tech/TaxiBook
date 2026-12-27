@@ -66,6 +66,7 @@ function resRow(r, i, showApprove){
       if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "Εγκρίθηκε"; }
       setTimeout(function(){
         r.status = r.important ? "imp" : "ok";
+        r.hideFromNext = true;
         delete r._approving;
         var idx = reservations.indexOf(r);
         renderRes(idx);
@@ -164,9 +165,9 @@ function renderRes(highlightIdx){
     if (nowM < 17 * 60 || nowM >= 23 * 60) nowM = 20 * 60;
     var next = null;
     today.forEach(function(x){
-      if (!next && x.r.status !== "wait" && occMins(x.r.time) >= nowM) next = x;
+      if (!next && x.r.status !== "wait" && !x.r.hideFromNext && occMins(x.r.time) >= nowM) next = x;
     });
-    if (!next) today.forEach(function(x){ if (!next && x.r.status !== "wait") next = x; });
+    if (!next) today.forEach(function(x){ if (!next && x.r.status !== "wait" && !x.r.hideFromNext) next = x; });
     if (next) tl.appendChild(resRow(next.r, next.i, false));
     else tl.innerHTML = '<div class="empty">Καμία επόμενη κράτηση για σήμερα.</div>';
   }
