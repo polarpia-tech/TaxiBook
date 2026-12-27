@@ -73,8 +73,17 @@ var OA_VIEWS = {
       OA.group = "approved";
       if (!OA.groupAdded) {
         OA.groupAdded = true;
-        addReservation({day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12,
-          note:"Γενέθλια — εγκρίθηκε από την ιδιοκτήτρια", status:"ok"});
+        var existing = reservations.filter(function(r){ return r.name === "Οικογένεια Γεωργίου"; })[0];
+        if (existing) {
+          existing.status = "ok";
+          existing.hideFromNext = true;
+          existing.note = "Γενέθλια — εγκρίθηκε από την ιδιοκτήτρια";
+          renderRes(reservations.indexOf(existing));
+          notify("Εγκρίθηκε: Οικογένεια Γεωργίου, Σήμερα 19:30, 12 άτομα.", false);
+        } else {
+          addReservation({day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12,
+            note:"Γενέθλια — εγκρίθηκε από την ιδιοκτήτρια", status:"ok", hideFromNext:true});
+        }
       } else {
         notify("Εγκρίθηκε: Οικογένεια Γεωργίου, Σήμερα 19:30, 12 άτομα.", false);
       }
