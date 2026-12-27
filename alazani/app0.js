@@ -205,6 +205,14 @@ function renderRes(highlightIdx){
       nextBlock.hidden = true;
     }
   }
+  var summary = $("todaySummary");
+  if (summary) {
+    var allPersons = today.reduce(function(n,x){ return n + x.r.persons; }, 0);
+    var pendingToday = today.filter(function(x){ return x.r.status === "wait"; }).length;
+    summary.textContent = "Σήμερα: " + today.length + (today.length === 1 ? " κράτηση" : " κρατήσεις") +
+      " · " + allPersons + " άτομα" +
+      (pendingToday ? " · " + pendingToday + " για έγκριση" : " · καμία για έγκριση");
+  }
   var banner = $("approvalBanner");
   if (banner) {
     banner.hidden = pendingCount === 0;

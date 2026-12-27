@@ -1240,3 +1240,4 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 .pin-change label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-weight:700}
 .pin-change input{letter-spacing:.35em;text-align:center;font-size:1.25rem}
 .badge-stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.today-summary{margin:14px 2px 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:0 10px 28px rgba(0,0,0,.28);font-weight:700;font-size:17px}
