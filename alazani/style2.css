@@ -1201,3 +1201,8 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 .res.approved-now{background:linear-gradient(155deg,rgba(52,214,138,.26),rgba(52,214,138,.08));box-shadow:0 10px 24px rgba(52,214,138,.18),0 8px 18px rgba(0,0,0,.40)}
 .approved-note{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#5ff0ac;line-height:1.35}
 .approved-note .lic{width:20px;height:20px;flex:0 0 auto}
+
+/* Orders/assistant: one smooth phone scroll, content never clipped */
+[data-panel="orders"],[data-panel="assistant"]{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+[data-panel="orders"] .orders-wrap,[data-panel="assistant"] .assistant-wrap{flex:1 0 auto;min-height:min-content}
+[data-panel="orders"] .orders-wrap>*,[data-panel="assistant"] .assistant-wrap>*{flex:none;min-width:0}
