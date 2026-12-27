@@ -26,7 +26,7 @@
 
 
 <header class="topbar">
-  <h1>Alazani <span>· AI Γραμματέας demo</span></h1>
+  <h1>Restaurant Alazani Valley <span>· AI Γραμματέας demo</span></h1>
   <span class="top-screen" id="appScreenTitle">Σήμερα</span>
   <span class="clock" id="clock"></span>
   <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
@@ -40,6 +40,7 @@
 <div class="pin-lock" id="pinLock" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
   <div class="pin-card">
     <div class="pin-badge">🔒</div>
+    <div class="shop-name pin-shop-name">Restaurant Alazani Valley</div>
     <h2 id="pinTitle">Κωδικός ιδιοκτήτριας</h2>
     <p>Μόνο ιδιοκτήτρια ή υπεύθυνος βλέπει κρατήσεις και παραγγελίες.</p>
     <div class="pin-dots" id="pinDots" aria-label="Κωδικός">○ ○ ○ ○</div>
@@ -71,6 +72,7 @@
     <div class="app" id="app">
       <div class="app-body">
         <section class="app-panel today" data-panel="today" aria-label="Σήμερα">
+          <div class="shop-name owner-shop-name">Restaurant Alazani Valley</div>
           <div class="today-date" id="todayDate">Σήμερα</div>
           <div class="occ" id="occCard">
             <div class="occ-label"><span class="occ-dot" aria-hidden="true"></span> Ζωντανή πληρότητα
@@ -383,7 +385,7 @@
   </template>
 
   <div class="pres-screen" data-pres="chat" hidden>
-  <div class="pres-back"><span>Πελάτης — όλα τα κανάλια</span></div>
+  <div class="pres-back customer-shop-head"><span><b class="shop-name">Restaurant Alazani Valley</b><small>Πελάτης — όλα τα κανάλια</small></span></div>
       <nav class="channel-tabs" aria-label="Κανάλι πελάτη">
         <button type="button" data-channel="WhatsApp" class="on">WhatsApp</button>
         <button type="button" data-channel="Κλήση">Κλήση</button>
@@ -420,7 +422,7 @@
       <div class="phone" data-channel-panel="WhatsApp">
         <div class="phone-head">
           <div class="avatar">A</div>
-          <div><b>Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
+          <div><b>Restaurant Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
           <div class="mode-tabs" hidden style="display:none!important">
             <button type="button" id="tabChat" class="on"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg> Chat</button>
             <button type="button" id="tabCall"><svg class="lic" aria-hidden="true"><use href="#i-phone"></use></svg> Κλήση</button>
@@ -449,12 +451,12 @@
         </div>
       </div>
       <section class="channel-panel sms-panel" data-channel-panel="SMS" hidden>
-        <div class="phone-head"><div class="avatar">A</div><div><b>Alazani Valley</b><small>SMS · AI γραμματέας</small></div></div>
+        <div class="phone-head"><div class="avatar">A</div><div><b>Restaurant Alazani Valley</b><small>SMS · AI γραμματέας</small></div></div>
         <div class="channel-thread" id="smsThread" aria-live="polite"></div>
         <form class="composer" id="smsForm"><input id="smsInput" autocomplete="off" placeholder="Γράψε SMS σαν πελάτης…" aria-label="SMS πελάτη"><button type="submit">Στείλε SMS</button></form>
       </section>
       <section class="channel-panel email-panel" data-channel-panel="Email" hidden>
-        <div class="email-head"><b>Νέο email</b><small>Προς: Alazani Valley · demo</small></div>
+        <div class="email-head"><b>Νέο email</b><small>Προς: Restaurant Alazani Valley · demo</small></div>
         <div class="channel-thread email-thread" id="emailThread" aria-live="polite"></div>
         <form class="email-form" id="emailForm">
           <input id="emailSubject" autocomplete="off" placeholder="Θέμα: Κράτηση" aria-label="Θέμα email">
@@ -464,7 +466,7 @@
       </section>
       <section class="channel-panel call-panel" data-channel-panel="Κλήση" hidden>
         <div class="call-screen">
-          <div class="call-avatar">A</div><h3>Alazani Valley</h3>
+          <div class="call-avatar">A</div><h3>Restaurant Alazani Valley</h3>
           <p id="callState">Έτοιμο για demo κλήση</p>
           <p class="call-disclosure">Ο γραμματέας δηλώνει ότι είναι AI. Η κλήση δεν καταγράφεται.</p>
           <div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" disabled>Τερματισμός</button></div>

@@ -11,7 +11,49 @@
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
   var stack = ["today"];
   var chartsDone = false;
+  var currentScreen = "today";
+  var idleTimer = null;
+  var IDLE_RETURN_MS = 60000;
 
+
+  function idleBlocked(){
+    if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked) return true;
+    if (currentScreen === "today" || currentScreen === "assistant" || currentScreen === "manual") return true;
+    var pin = document.getElementById("pinLock");
+    var install = document.getElementById("installSheet");
+    if ((pin && !pin.hidden) || (install && !install.hidden)) return true;
+    var active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+    if (active && active.isContentEditable) return true;
+    var busyIds = ["supplierForm","orderPreview","pinChangeForm","assistantConfirm"];
+    for (var i = 0; i < busyIds.length; i++) {
+      var el = document.getElementById(busyIds[i]);
+      if (el && !el.hidden) return true;
+    }
+    var draftIds = ["orderText","orderItemsEdit","assistantText"];
+    for (var j = 0; j < draftIds.length; j++) {
+      var draft = document.getElementById(draftIds[j]);
+      if (draft && draft.value && draft.value.trim()) return true;
+    }
+    if (document.querySelector(".res.approved-now")) return true;
+    var callEnd = document.getElementById("callEnd");
+    if (callEnd && !callEnd.disabled) return true;
+    return false;
+  }
+  function scheduleIdleReturn(){
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = null;
+    if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked || currentScreen === "today") return;
+    idleTimer = setTimeout(function(){
+      idleTimer = null;
+      if (idleBlocked()) { scheduleIdleReturn(); return; }
+      goTab("today");
+    }, IDLE_RETURN_MS);
+  }
+  ["pointerdown","touchstart","wheel","keydown","input","focusin"].forEach(function(type){
+    document.addEventListener(type, scheduleIdleReturn, {passive:true});
+  });
+  document.addEventListener("scroll", scheduleIdleReturn, {passive:true, capture:true});
   function renderCharts(){
     if (chartsDone) return;
     chartsDone = true;
@@ -54,6 +96,7 @@
     }
   }
   function show(id){
+    currentScreen = id;
     document.querySelectorAll(".app-panel").forEach(function(pn){
       pn.hidden = pn.getAttribute("data-panel") !== id;
       if (!pn.hidden) pn.scrollTop = 0;
@@ -68,6 +111,7 @@
     if (id === "charts") renderCharts();
     if (id === "approvals" && window.stopApprovalAlert) window.stopApprovalAlert();
     if (OA_SCREENS[id]) { OA.tab = id; oaRender(); }
+    scheduleIdleReturn();
   }
   function openScreen(id){
     if (stack[stack.length - 1] !== id) stack.push(id);
@@ -94,6 +138,7 @@
     bp.setAttribute("aria-selected", mode === "customer" ? "true" : "false");
     if (bc) bc.setAttribute("aria-selected", mode === "call" ? "true" : "false");
     window.scrollTo(0, 0);
+    scheduleIdleReturn();
   }
   window.setAppMode = setMode;
   window.openOwnerScreen = function(id){ setMode("owner"); openScreen(id); };

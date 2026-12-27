@@ -1241,3 +1241,11 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 .pin-change input{letter-spacing:.35em;text-align:center;font-size:1.25rem}
 .badge-stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
 .today-summary{margin:14px 2px 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:0 10px 28px rgba(0,0,0,.28);font-weight:700;font-size:17px}
+
+/* Shop name + idle return */
+.shop-name{font-weight:900;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere}
+.owner-shop-name{font-size:clamp(1.25rem,5.4vw,1.7rem);line-height:1.15;text-shadow:0 8px 24px rgba(0,0,0,.45)}
+.pin-shop-name{font-size:1.28rem;line-height:1.2;margin-top:6px;color:var(--gold)}
+.customer-shop-head small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
+.customer-shop-head .shop-name{font-size:1.18rem}
+.phone-head b,.call-screen h3{overflow-wrap:anywhere}
