@@ -162,12 +162,10 @@ function renderRes(highlightIdx){
   if (tl) {
     tl.innerHTML = "";
     var nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
-    if (nowM < 17 * 60 || nowM >= 23 * 60) nowM = 20 * 60;
     var next = null;
     today.forEach(function(x){
       if (!next && x.r.status !== "wait" && !x.r.hideFromNext && occMins(x.r.time) >= nowM) next = x;
     });
-    if (!next) today.forEach(function(x){ if (!next && x.r.status !== "wait" && !x.r.hideFromNext) next = x; });
     if (next) tl.appendChild(resRow(next.r, next.i, false));
     else tl.innerHTML = '<div class="empty">Καμία επόμενη κράτηση για σήμερα.</div>';
   }
