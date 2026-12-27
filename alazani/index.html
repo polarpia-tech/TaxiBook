@@ -37,6 +37,22 @@
   <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
   <button id="installBtn" type="button" hidden aria-label="Εγκατάσταση σαν εφαρμογή" title="Εγκατάσταση σαν εφαρμογή"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="install-word">Εγκατάσταση</span></button>
 </header>
+<div class="pin-lock" id="pinLock" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pin-card">
+    <div class="pin-badge">🔒</div>
+    <h2 id="pinTitle">Κωδικός ιδιοκτήτριας</h2>
+    <p>Μόνο ιδιοκτήτρια ή υπεύθυνος βλέπει κρατήσεις και παραγγελίες.</p>
+    <div class="pin-dots" id="pinDots" aria-label="Κωδικός">○ ○ ○ ○</div>
+    <div class="pin-msg" id="pinMsg" role="status">Demo κωδικός: <b>1234</b></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
+      <button type="button" data-pin="4">4</button><button type="button" data-pin="5">5</button><button type="button" data-pin="6">6</button>
+      <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
+      <button type="button" data-pin="clear">C</button><button type="button" data-pin="0">0</button><button type="button" data-pin="back">⌫</button>
+    </div>
+    <button type="button" class="pin-customer" id="pinToCustomer">Είμαι πελάτης</button>
+  </div>
+</div>
 <div class="install-sheet" id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
   <div class="install-card">
     <h2 id="installSheetTitle">Εγκατάσταση σαν εφαρμογή</h2>
@@ -105,6 +121,16 @@
               <button type="button" class="more-item" data-screen="hours"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Ωράριο ημέρας</b><small>«Σήμερα κλείνουμε νωρίτερα»</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="takeover"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-user-check"></use></svg></span><span><b>Συνομιλία</b><small>Απαντάς η ίδια όποτε θέλεις</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="pause"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-pause"></use></svg></span><span><b>Παύση γραμματέα</b><small>Προσωρινό σταμάτημα, ένας διακόπτης</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" id="testSoundBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg></span><span><b>Δοκίμασε ήχο</b><small>Δυνατός, μακρύς ήχος ειδοποίησης</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" id="changePinBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span><b>Αλλαγή κωδικού</b><small>Κωδικός ιδιοκτήτριας / υπευθύνου</small></span><span class="chev">›</span></button>
+              <form class="pin-change" id="pinChangeForm" hidden>
+                <label>Τωρινός κωδικός<input class="oa-input" id="pinCurrent" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></label>
+                <label>Νέος κωδικός 4 ψηφία<input class="oa-input" id="pinNew" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></label>
+                <div class="pin-msg" id="pinChangeMsg" role="status"></div>
+                <button type="submit" class="oa-bigbtn main">Αποθήκευση κωδικού</button>
+              </form>
+              <button type="button" class="more-item" id="lockOwnerBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείδωμα</b><small>Κλείνει την οθόνη ιδιοκτήτριας</small></span><span class="chev">›</span></button>
+              <p class="more-note">Ήχος: πάτα πρώτα «Ήχος» πάνω δεξιά και ανέβασε ένταση κινητού. Σε σιωπηλή λειτουργία το demo δεν μπορεί να παρακάμψει το κινητό.</p>
           </div>
           <p class="more-note">Τιμές μενού και κανόνες συστήματος δεν αλλάζουν από εδώ — τα ζητάς από εμάς, για να μη γίνει λάθος.</p>
           <div id="oaBtns" hidden></div>
@@ -756,6 +782,7 @@
 <script src="app5.js"></script>
 <script src="app6.js"></script>
 <script src="app7.js"></script>
+<script src="app8.js"></script>
 
 <script>if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload();});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script><script src="feast.js"></script></body>
 </html>

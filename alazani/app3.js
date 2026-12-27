@@ -66,6 +66,7 @@
     var title = document.getElementById("appScreenTitle");
     if (title) title.textContent = TITLES[id] || "";
     if (id === "charts") renderCharts();
+    if (id === "approvals" && window.stopApprovalAlert) window.stopApprovalAlert();
     if (OA_SCREENS[id]) { OA.tab = id; oaRender(); }
   }
   function openScreen(id){
@@ -80,8 +81,10 @@
 
   /* mode: Ιδιοκτήτρια | Παρουσίαση — only one visible at a time */
   function setMode(mode){
+    if (mode !== "owner" && window.lockOwner) window.lockOwner(false);
     document.body.setAttribute("data-mode", mode);
-    document.getElementById("ownerApp").hidden = mode !== "owner";
+    document.getElementById("ownerApp").hidden = mode !== "owner" || !window.ownerUnlocked;
+    if (mode === "owner" && !window.ownerUnlocked && window.showOwnerLock) window.showOwnerLock();
     document.getElementById("presentation").hidden = mode === "owner";
     var bo = document.getElementById("modeOwner"), bp = document.getElementById("modePres"), bc = document.getElementById("modeCall");
     bo.classList.toggle("on", mode === "owner");

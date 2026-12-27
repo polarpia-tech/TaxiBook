@@ -15,22 +15,53 @@ $("soundBtn").addEventListener("click", function(){
      the gold colour + aria-pressed carry the on/off state */
   this.setAttribute("aria-pressed", soundOn ? "true" : "false");
   this.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων";
-  if (soundOn) chime(false);
+  if (soundOn) chime(false); else stopApprovalAlert();
 });
-function chime(important){
-  if (!soundOn || !audioCtx) return;
-  var notes = important ? [880, 880, 1174] : [784, 1046];
-  notes.forEach(function(freq, i){
-    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "sine"; o.frequency.value = freq;
-    var t = audioCtx.currentTime + i * 0.16;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + 0.4);
-  });
+var alertTimer=null, alertNodes=[];
+function stopApprovalAlert(){
+  if(alertTimer){clearInterval(alertTimer);alertTimer=null;}
+  alertNodes.forEach(function(n){try{n.stop();}catch(e){}});alertNodes=[];
 }
+window.stopApprovalAlert=stopApprovalAlert;
+function alertTone(freq,start,dur,gainVal){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain(),comp=audioCtx.createDynamicsCompressor();
+  o.type="triangle";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,start);
+  g.gain.exponentialRampToValueAtTime(gainVal,start+0.03);
+  g.gain.setValueAtTime(gainVal,start+dur-0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  o.connect(g);g.connect(comp);comp.connect(audioCtx.destination);
+  o.start(start);o.stop(start+dur+0.05);alertNodes.push(o);
+}
+function playAlert(important){
+  if(!soundOn||!audioCtx)return;
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  var t=audioCtx.currentTime+0.02;
+  if(important){
+    [880,1174,880,1318].forEach(function(f,i){alertTone(f,t+i*0.34,0.30,0.55);});
+  }else{
+    [784,1046,1318].forEach(function(f,i){alertTone(f,t+i*0.42,0.38,0.48);});
+  }
+  if(navigator.vibrate)navigator.vibrate(important?[220,90,220,90,320]:[180,80,240]);
+}
+function chime(important){
+  if(!soundOn||!audioCtx)return;
+  stopApprovalAlert();
+  playAlert(important);
+  if(important){
+    var repeats=0;
+    alertTimer=setInterval(function(){
+      repeats++;
+      if(repeats>=12){stopApprovalAlert();return;}
+      playAlert(true);
+    },1700);
+  }
+}
+window.testAlertSound=function(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(!soundOn){var b=$("soundBtn");if(b)b.click();return;}
+  chime(true);
+};
 
 /* ---------- owner screen state ---------- */
 var reservations = [
