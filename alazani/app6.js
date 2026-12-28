@@ -115,8 +115,10 @@
       return '<li class="'+(i<stage?"done":i===stage?"now":"")+'">'+esc(x)+'</li>';
     }).join("")+'</ol>';
   }
+  var historyExpanded=false;
   function renderHistory(){
-    el("ordersHistory").innerHTML=history.map(function(o,i){
+    var visible=historyExpanded?history:history.slice(0,2);
+    el("ordersHistory").innerHTML=visible.map(function(o,i){
       var state="",btn="";
       if(o.state==="confirmed"){
         state='<div class="order-state ok"><b>Επιβεβαιώθηκε από προμηθευτή (demo απάντηση).</b><span>Αναμενόμενη παράδοση: '+esc(o.expected)+'. Θα κλείσει αυτόματα μετά τις '+esc(o.checkTime)+' αν δεν δηλωθεί πρόβλημα.</span></div>';
@@ -136,6 +138,8 @@
       if(o.state!=="problem")btn+='<button type="button" class="order-problem-btn" data-problem="'+i+'">Πρόβλημα / Δεν ήρθε</button>';
       return '<article class="order-card"><div class="order-card-head"><b>'+esc(o.supplier)+'</b><small>'+esc(o.channel||"")+' · '+esc(o.time)+'</small></div><ul>'+o.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+orderTimeline(o)+state+btn+'</article>';
     }).join("")||'<p class="orders-note">Καμία παραγγελία ακόμα.</p>';
+    if(history.length>2)el("ordersHistory").innerHTML+='<button type="button" class="history-toggle" id="historyToggle">'+(historyExpanded?'Λιγότερα':'Περισσότερα ('+(history.length-2)+' ακόμα)')+'</button>';
+    var ht=el("historyToggle");if(ht)ht.addEventListener("click",function(){historyExpanded=!historyExpanded;renderHistory();});
     function bind(attr,fn){el("ordersHistory").querySelectorAll("["+attr+"]").forEach(function(b){b.addEventListener("click",function(){fn(history[+b.getAttribute(attr)]);});});}
     bind("data-noreply",function(o){
       o.state="silent";save("alazaniDemoOrders",history);renderHistory();
