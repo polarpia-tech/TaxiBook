@@ -153,6 +153,8 @@
   });
   document.querySelectorAll("[data-screen]").forEach(function(b){
     b.addEventListener("click", function(){
+      if (b.getAttribute("data-screen") === "assistant")
+        PARENT.assistant = currentScreen === "orders" ? "orders" : "today";
       openScreen(b.getAttribute("data-screen"));
       if (b.id === "quickAdd") {
         var inp = document.getElementById("manualName");

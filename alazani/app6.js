@@ -145,6 +145,41 @@
       return t.indexOf(norm(s.name))>-1||norm(s.category).split(/[, ]+/).filter(function(w){return w.length>4;}).some(function(w){return t.indexOf(w.slice(0,6))>-1;});
     })[0]||selected;
   }
+  var assistantContext="app";
+  function supplierMatch(text){
+    var t=" "+norm(text)+" ";
+    var best=null,bestScore=0;
+    suppliers.forEach(function(s){
+      var score=0;
+      norm(s.name).replace(/\(demo\)/g,"").split(/[^a-zα-ω0-9]+/).filter(function(w){return w.length>2;}).forEach(function(w){
+        if(t.indexOf(w)>-1)score+=3;
+        else if(w.length>4&&t.indexOf(w.slice(0,w.length-1))>-1)score+=2;
+      });
+      norm(s.category).split(/[^a-zα-ω0-9]+/).filter(function(w){return w.length>4;}).forEach(function(w){
+        if(t.indexOf(w.slice(0,6))>-1)score+=1;
+      });
+      if(score>bestScore){bestScore=score;best=s;}
+    });
+    return bestScore?best:null;
+  }
+  var ASSISTANT_TEXT={
+    app:{title:"Μίλα στον γραμματέα",
+      examples:"Πες π.χ. «Τι κρατήσεις έχουμε απόψε;», «Πόσο γεμάτοι είμαστε;», «Έχουμε κάτι για έγκριση;», «Βάλε κράτηση αύριο 20:00 για 4 άτομα, όνομα Παπαδόπουλος», «Σήμερα κλείνουμε στις 22:00» ή, για προμηθευτή, «Παραγγελία λαχανικών: 10 κιλά ντομάτες, παράδοση αύριο πρωί».",
+      placeholder:"Γράψε εντολή στον γραμματέα"},
+    orders:{title:"Γραμματέας παραγγελιών",
+      examples:"Εδώ μιλάμε μόνο για παραγγελίες και προμηθευτές. Πες π.χ. «Παραγγελία στον Μάρκο: 10 κιλά ντομάτες, 5 κιλά αγγούρια, παράδοση αύριο πρωί», «Ποιος φέρνει κρέας;», «Τι παραγγελίες περιμένουμε;», «Πότε παραδίδει ο Νίκος;» ή «Επανάλαβε την τελευταία παραγγελία».",
+      placeholder:"Γράψε παραγγελία ή ερώτηση για προμηθευτή"}
+  };
+  function setAssistantContext(ctx){
+    assistantContext=ctx==="orders"?"orders":"app";
+    var tx=ASSISTANT_TEXT[assistantContext];
+    if(el("assistantTitle"))el("assistantTitle").textContent=tx.title;
+    if(el("assistantExamples"))el("assistantExamples").textContent=tx.examples;
+    if(el("assistantText"))el("assistantText").placeholder=tx.placeholder;
+    clearPending();
+    el("assistantReply").hidden=true;
+    el("assistantTranscript").textContent="Πάτα το μικρόφωνο και μίλα. Στο demo η κατανόηση γίνεται στη συσκευή, χωρίς πραγματικό AI backend.";
+  }
   var NUM_WORDS={ενα:1,ενας:1,μια:1,δυο:2,τρια:3,τρεις:3,τεσσερα:4,τεσσερις:4,πεντε:5,εξι:6,επτα:7,εφτα:7,οκτω:8,εννια:9,εννεα:9,δεκα:10,εντεκα:11,δωδεκα:12,δεκατρια:13,δεκατεσσερα:14,δεκαπεντε:15,εικοσι:20};
   var DAY_WORDS=[["δευτερα","Δευτέρα"],["τριτη","Τρίτη"],["τεταρτη","Τετάρτη"],["πεμπτη","Πέμπτη"],["παρασκευη","Παρασκευή"],["σαββατο","Σάββατο"],["κυριακη","Κυριακή"]];
   function parsePersons(t){
@@ -182,8 +217,9 @@
     if(m&&!/^\d/.test(m[1].trim()))return m[1].trim();
     return "";
   }
-  function parseAssistantCommand(raw){
+  function parseAssistantCommand(raw,context){
     var text=String(raw||"").trim(), t=norm(text);
+    var ctx=context||assistantContext;
     if(!text)return {intent:"empty"};
     if(/^(ναι|ενταξει|οκ|ok|κανε το|καντο|στειλ|στειλε|προχωρα)(?![α-ωa-z])/.test(t))return {intent:"confirm"};
     if(/^(οχι|ακυρο|σταματα|μην)(?![α-ω])/.test(t))return {intent:"cancel"};
@@ -196,6 +232,16 @@
       else if(/σημερα|αρχικη/.test(t))nav="today";
     }
     if(nav)return {intent:"navigate",screen:nav};
+    if(/(επαναλαβε|ξαναστειλε|ιδια παραγγελια|τελευταια παραγγελια)/.test(t)&&!/^παραγγελ/.test(t))
+      return {intent:"repeatOrder"};
+    if(/(τι|ποιες) παραγγελι.*(περιμεν|εκκρεμ)|παραγγελι.*(περιμενουμε|κατασταση|απαντησ|επιβεβαιωθ)|εκκρεμ.*παραγγελ|περιμενουμε απο προμηθευτ/.test(t))
+      return {intent:"orderStatus"};
+    if(/(βαλε|προσθεσε|νεο|νεα).{0,20}προμηθευτ|προμηθευτ.{0,10}(βαλε|προσθεσε)/.test(t))
+      return {intent:"addSupplier",text:text};
+    if(/(αλλαξε|διορθωσε|επεξεργασια).{0,25}προμηθευτ|προμηθευτ.{0,15}(αλλαξε|διορθωσε)/.test(t))
+      return {intent:"editSupplier",text:text};
+    if(/ποιος (φερνει|εχει|προμηθευει|πουλαει)|ποιοι ειναι οι προμηθευτες|ποτε παραδιδει|μερες παραδοσης|στοιχεια προμηθευτ|επαφη (του|της)|καναλι (του|της)/.test(t))
+      return {intent:"supplierInfo",text:text};
     if(/(κλεινουμε|κλεισιμο|ωραριο)/.test(t)&&parseTime(t)&&/(σημερα|αποψε|νωριτερα|κλεινουμε)/.test(t))
       return {intent:"hours",time:parseTime(t),hour:+parseTime(t).slice(0,2)};
     if(/(κλεισε|κλεισιμο|κλειστη|κλειστα)/.test(t)&&/(ημερομηνια|μερα|δευτερα|τριτη|τεταρτη|πεμπτη|παρασκευη|σαββατο|κυριακη|\d{1,2}\s+(?:δεκεμβριου|ιανουαριου))/.test(t))
@@ -245,6 +291,11 @@
       notify("Κλείστηκε ημερομηνία: "+a.label+" ("+a.why+").",false);
       if(typeof oaRender==="function")oaRender();
       assistantReply("Έκλεισα "+a.label+". Ο γραμματέας δεν θα κλείνει κρατήσεις για τότε.");
+    }else if(a.type==="addSupplier"){
+      suppliers.push(a.supplier);suppliers=dedupeSuppliers(suppliers);
+      selected=suppliers.filter(function(x){return normKey(x.name)===normKey(a.supplier.name);})[0]||suppliers[0];
+      save("alazaniDemoSuppliers",suppliers);renderSuppliers();
+      assistantReply("Μπήκε ο προμηθευτής "+selected.name+" ("+selected.category+", "+selected.channel+(selected.days?", παράδοση "+selected.days:"")+"). Τον βλέπεις στη λίστα Παραγγελιών.");
     }else if(a.type==="hours"){
       OA.closeHour=a.hour;OA.appliedHour=a.hour;
       notify("Ωράριο σήμερα: κλείνουμε "+a.hour+":00 (μέσω γραμματέα).",false);
@@ -266,6 +317,64 @@
       var labels={today:"Σήμερα",bookings:"Κρατήσεις",orders:"Παραγγελίες",approvals:"Εγκρίσεις",more:"Άλλα"};
       assistantReply("Ανοίγω "+labels[cmd.screen]+".");
       if(window.openOwnerTab)window.openOwnerTab(cmd.screen);
+      return;
+    }
+    if(assistantContext==="orders"&&["approvals","occupancy","addReservation","closeDay","hours","reservations"].indexOf(cmd.intent)>-1){
+      assistantReply("Εδώ είμαι γραμματέας παραγγελιών: παραγγελίες και προμηθευτές μόνο. Για κρατήσεις, πληρότητα και εγκρίσεις πήγαινε «Σήμερα» και πάτα «Μίλα στον γραμματέα» εκεί.");
+      return;
+    }
+    if(cmd.intent==="orderStatus"){
+      var waiting=history.filter(function(o){return o.state==="waiting";});
+      var noreply=history.filter(function(o){return o.state==="noreply";});
+      var confirmed=history.filter(function(o){return o.state==="confirmed";});
+      var parts=[];
+      if(waiting.length)parts.push("περιμένουμε απάντηση: "+waiting.map(function(o){return o.supplier+" ("+o.time+", "+o.items.join(", ")+")";}).join(" · "));
+      if(noreply.length)parts.push("δεν απάντησε, πάρε τηλέφωνο: "+noreply.map(function(o){return o.supplier+" ("+o.time+")";}).join(" · "));
+      if(confirmed.length)parts.push("επιβεβαιωμένες: "+confirmed.map(function(o){return o.supplier+" ("+o.time+")";}).join(" · "));
+      assistantReply(parts.length?"Παραγγελίες — "+parts.join(". ")+".":"Δεν έχουμε καμία παραγγελία ακόμα.");
+      return;
+    }
+    if(cmd.intent==="supplierInfo"){
+      var sup=supplierMatch(text);
+      if(/ποιοι ειναι οι προμηθευτες/.test(t)||!sup){
+        assistantReply("Οι προμηθευτές μας: "+suppliers.map(function(x){return x.name+" — "+supplierDetail(x);}).join(" · ")+".");
+      }else{
+        assistantReply(sup.name+": φέρνει "+(sup.category||"—")+", κανάλι "+sup.channel+(sup.contact?", επαφή "+sup.contact:"")+(sup.days?", παράδοση "+sup.days:"")+".");
+      }
+      return;
+    }
+    if(cmd.intent==="repeatOrder"){
+      var last=history[0];
+      if(!last){assistantReply("Δεν υπάρχει προηγούμενη παραγγελία για επανάληψη.");return;}
+      var rsup=suppliers.filter(function(x){return normKey(x.name)===normKey(last.supplier);})[0]||supplierMatch(last.supplier);
+      if(!rsup){assistantReply("Ο προμηθευτής της τελευταίας παραγγελίας ("+last.supplier+") δεν είναι πια στη λίστα. Διάλεξε προμηθευτή από τις Παραγγελίες.");return;}
+      selected=rsup;renderSuppliers();makeDraft(rsup,last.items.slice());
+      askConfirm({type:"supplierOrder"},"Επαναλαμβάνω την τελευταία παραγγελία για "+rsup.name+": "+last.items.join(", ")+". Να τη στείλω στο demo;");
+      return;
+    }
+    if(cmd.intent==="addSupplier"){
+      var nm=text.match(/προμηθευτ(?:η|ή|ης|ής)?\s*[:\-]?\s*([^,.;]+)/i);
+      var name=nm?nm[1].trim().replace(/^(τον|την|το)\s+/i,""):"";
+      if(!name||/^(νεο|νεα|καινουριο)/i.test(norm(name))){
+        assistantReply("Πες μου όνομα και τι φέρνει, π.χ. «Βάλε νέο προμηθευτή Γιώργος Ψάρια, φέρνει ψάρια, WhatsApp, παράδοση Δευτέρα και Πέμπτη». Ή πάτα «+ Προμηθευτής» στις Παραγγελίες και συμπλήρωσέ τον.");
+        return;
+      }
+      var catM=text.match(/φερνει\s+([^,.;]+)/i);
+      var daysM=text.match(/παραδοση\s+([^,.;]+)/i);
+      var chan=/e-?mail|ηλεκτρονικο ταχυδρομειο/i.test(text)?"e-mail":"WhatsApp";
+      var newSup={id:"s"+Date.now(),name:name,category:catM?catM[1].trim():"",channel:chan,contact:"demo επαφή",days:daysM?daysM[1].trim():"",example:"γράψε την παραγγελία"};
+      askConfirm({type:"addSupplier",supplier:newSup},
+        "Να βάλω νέο προμηθευτή "+newSup.name+(newSup.category?", φέρνει "+newSup.category:"")+", "+newSup.channel+(newSup.days?", παράδοση "+newSup.days:"")+";");
+      return;
+    }
+    if(cmd.intent==="editSupplier"){
+      var esup=supplierMatch(text);
+      if(window.openOwnerTab)window.openOwnerTab("orders");
+      if(esup){openSupplierForm(esup.id);
+        assistantReply("Άνοιξα την επεξεργασία για "+esup.name+" στις Παραγγελίες. Άλλαξε όνομα, τι φέρνει, κανάλι, επαφή ή ημέρες παράδοσης και πάτα Αποθήκευση.");
+      }else{
+        assistantReply("Ποιον προμηθευτή να αλλάξω; Πες το όνομά του, π.χ. «Άλλαξε προμηθευτή Νίκος», ή πάτα «Επεξεργασία» στην κάρτα του στις Παραγγελίες.");
+      }
       return;
     }
     if(cmd.intent==="approvals"){
@@ -318,12 +427,16 @@
       return;
     }
     if(cmd.intent==="supplierOrder"){
-      var supplier=findSupplier(text);selected=supplier;renderSuppliers();
+      var supplier=supplierMatch(text)||findSupplier(text);selected=supplier;renderSuppliers();
       var body=text.replace(/^.*?παραγγελ\S*\s*/i,"");
       if(body.indexOf(":")>-1&&body.indexOf(":")<28)body=body.slice(body.indexOf(":")+1);
-      body=body.replace(new RegExp("^"+supplier.name+"\\s*:?\\s*","i"),"").replace(/^[:\-]\s*/,"");
+      body=body.replace(/^[:\-]\s*/,"").replace(/^(στον|στην|στο|για τον|για την|για το)\s+\S+\s*/i,"");
+      norm(supplier.name).replace(/\(demo\)/g,"").split(/[^a-zα-ω0-9]+/).filter(function(w){return w.length>2;}).forEach(function(w){
+        body=body.replace(new RegExp("^"+w+"\\S*\\s*:?\\s*","i"),"");
+      });
+      body=body.replace(/^[:\-]\s*/,"");
       var items=parseOrder(body);
-      if(!items.length){assistantReply("Σε ποιον προμηθευτή και τι ακριβώς να παραγγείλω; Πες το όπως: παραγγελία λαχανικών, δέκα κιλά ντομάτες.");return;}
+      if(!items.length){assistantReply("Σε ποιον προμηθευτή και τι ακριβώς να παραγγείλω; Πες το όπως: «Παραγγελία στον Μάρκο: 10 κιλά ντομάτες, 5 κιλά αγγούρια, παράδοση αύριο πρωί».");return;}
       makeDraft(supplier,items);
       askConfirm({type:"supplierOrder"},"Ετοίμασα παραγγελία για "+supplier.name+": "+items.join(", ")+". Να τη στείλω στο demo;");
       return;
@@ -339,7 +452,11 @@
         cmd.day+" δεν βλέπω κρατήσεις στη λίστα.");
       return;
     }
-    assistantReply("Στο demo ο γραμματέας βοηθάει σε όλη την εφαρμογή: κρατήσεις απόψε, πληρότητα, εγκρίσεις, νέα κράτηση, κλείσιμο ημέρας ή ωραρίου, άνοιγμα καρτέλας και παραγγελίες προμηθευτών. Δοκίμασε: «Τι κρατήσεις έχουμε απόψε;»");
+    if(assistantContext==="orders"){
+      assistantReply("Εδώ βοηθάω μόνο σε παραγγελίες και προμηθευτές. Δοκίμασε: «Παραγγελία στον Μάρκο: 10 κιλά ντομάτες, παράδοση αύριο πρωί», «Ποιος φέρνει κρέας;», «Τι παραγγελίες περιμένουμε;» ή «Επανάλαβε την τελευταία παραγγελία».");
+    }else{
+      assistantReply("Στο demo ο γραμματέας βοηθάει σε όλη την εφαρμογή: κρατήσεις απόψε, πληρότητα, εγκρίσεις, νέα κράτηση, κλείσιμο ημέρας ή ωραρίου, άνοιγμα καρτέλας και παραγγελίες προμηθευτών. Δοκίμασε: «Τι κρατήσεις έχουμε απόψε;»");
+    }
   }
   function listen(onText,statusEl){
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -369,6 +486,9 @@
   el("assistantSend").addEventListener("click",function(){handleCommand(el("assistantText").value);el("assistantText").value="";});
   el("assistantYes").addEventListener("click",function(){handleCommand("ναι κάν' το");});
   el("assistantNo").addEventListener("click",function(){handleCommand("όχι");});
-  window.AlazaniAssistant={handleCommand:handleCommand,parseOrder:parseOrder,buildMessage:buildMessage,parseCommand:parseAssistantCommand,reservationCapacity:reservationCapacity};
+  document.querySelectorAll("[data-assistant-context]").forEach(function(b){
+    b.addEventListener("click",function(){setAssistantContext(b.getAttribute("data-assistant-context"));});
+  });
+  window.AlazaniAssistant={handleCommand:handleCommand,parseOrder:parseOrder,buildMessage:buildMessage,parseCommand:parseAssistantCommand,reservationCapacity:reservationCapacity,setContext:setAssistantContext,getContext:function(){return assistantContext;},supplierMatch:supplierMatch};
   renderSuppliers();renderHistory();
 })();
