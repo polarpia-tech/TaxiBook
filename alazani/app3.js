@@ -13,7 +13,7 @@
   var chartsDone = false;
   var currentScreen = "today";
   var idleTimer = null;
-  var IDLE_RETURN_MS = 60000;
+  var IDLE_RETURN_MS = 20000;
 
 
   function idleBlocked(){
