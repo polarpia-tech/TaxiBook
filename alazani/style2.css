@@ -1298,3 +1298,23 @@ body{background:radial-gradient(980px 760px at -14% 112%,rgba(18,163,95,.14),tra
 .supplier-action{font-size:.78rem;margin-top:6px;color:#7ee2ae}
 .supplier-row .supplier-edit{align-self:flex-start;padding:7px 10px;font-size:.78rem}
 @media(max-width:360px){.supplier-grid{grid-template-columns:1fr 1fr;gap:8px}.supplier-row{padding:10px;min-height:108px}}
+
+/* Supplier lifecycle + invoice photo/price comparison */
+.order-timeline{display:flex;gap:6px;list-style:none;margin:14px 0;padding:0}
+.order-timeline li{flex:1;text-align:center;font-size:.72rem;line-height:1.25;padding:8px 4px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);font-weight:700}
+.order-timeline li.done{background:rgba(62,207,142,.18);color:#b9ffd8}
+.order-timeline li.now{background:rgba(255,194,77,.18);color:#ffe1a0}
+.order-state span{display:block;margin-top:4px}
+.order-problem-btn{width:100%;margin-top:10px;border:0;border-radius:999px;padding:13px;background:rgba(255,122,102,.16);color:#ffb3a6;font-weight:800;min-height:48px}
+.invoice-box{background:var(--raise);border-radius:22px;padding:18px;box-shadow:var(--card-shadow)}
+.invoice-box h3{margin:0 0 8px}.invoice-box h4{margin:18px 0 10px}
+.invoice-photo-btn{display:grid;place-items:center;cursor:pointer;text-align:center;min-height:54px}
+.invoice-preview{width:100%;max-height:340px;object-fit:contain;border-radius:18px;margin-top:14px;background:rgba(0,0,0,.25)}
+.invoice-result{margin-top:14px;line-height:1.55}
+.invoice-table-wrap{overflow-x:auto}
+.invoice-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.invoice-table th,.invoice-table td{padding:9px 7px;text-align:left;border-bottom:1px solid rgba(255,255,255,.09);white-space:nowrap}
+.invoice-alerts{color:#ffb3a6;font-weight:800;line-height:1.6;padding-left:20px}
+.invoice-notes{color:#d8e6dc;line-height:1.6;padding-left:20px}
+.invoice-archive-item{display:grid;gap:3px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.invoice-archive-item small,.invoice-archive-item span{color:var(--muted)}

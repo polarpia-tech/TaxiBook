@@ -174,6 +174,18 @@
               <button type="button" class="oa-bigbtn yes" id="orderApprove">Έγκριση και αποστολή</button>
             </div>
             <div class="order-status" id="orderStatus" hidden></div>
+            <section class="invoice-box" aria-label="Τιμολόγια προμηθευτών">
+              <h3>Τιμολόγιο προμηθευτή</h3>
+              <p class="orders-note">Φωτογράφισέ το όποτε θυμηθείς — δεν είναι υποχρεωτικό. Στο demo η φωτογραφία μένει μόνο σε αυτή τη συσκευή, τίποτα δεν ανεβαίνει πουθενά.</p>
+              <div class="order-actions">
+                <label class="oa-bigbtn main invoice-photo-btn" for="invoicePhoto">📷 Φωτογράφισε τιμολόγιο</label>
+                <input type="file" id="invoicePhoto" accept="image/*" capture="environment" hidden>
+                <button type="button" class="oa-bigbtn ghost" id="invoiceDemoBtn">Demo τιμολόγιο</button>
+              </div>
+              <img id="invoicePreview" class="invoice-preview" alt="Προεπισκόπηση τιμολογίου" hidden>
+              <div id="invoiceResult" class="invoice-result" hidden></div>
+              <div class="invoice-archive"><h4>Αρχείο τιμολογίων (demo)</h4><div id="invoiceArchive"></div></div>
+            </section>
             <div class="orders-history"><h3>Τελευταίες παραγγελίες</h3><div id="ordersHistory"></div></div>
           </div>
         </section>
