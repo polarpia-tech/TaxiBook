@@ -6,7 +6,7 @@
   function add(thread,who,text){
     var d=document.createElement("div");d.className="msg "+who;
     var tag=document.createElement("span");tag.className="who";tag.textContent=who==="ai"?"AI γραμματέας Alazani":"Πελάτης";d.appendChild(tag);
-    d.appendChild(document.createTextNode(text));thread.appendChild(d);thread.scrollTop=thread.scrollHeight;
+    d.appendChild(document.createTextNode(text));thread.appendChild(d);requestAnimationFrame(function(){d.scrollIntoView({block:"end",behavior:"smooth"});});
   }
   function greet(channel){
     if(greeted[channel])return;greeted[channel]=true;
@@ -16,7 +16,9 @@
   }
   function switchChannel(channel){
     window.currentCustomerChannel=channel;
-    document.querySelectorAll("[data-channel]").forEach(function(b){
+    ["input","smsInput","emailSubject","emailInput","callInput"].forEach(function(id){var f=el(id);if(f)f.addEventListener("focus",function(){setTimeout(function(){f.closest("form").scrollIntoView({block:"end",behavior:"smooth"});},300);});});
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){var a=document.activeElement;if(a&&a.closest&&a.closest(".pres-screen form"))setTimeout(function(){a.closest("form").scrollIntoView({block:"end"});},50);});
+  document.querySelectorAll("[data-channel]").forEach(function(b){
       var on=b.getAttribute("data-channel")===channel;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");
     });
     document.querySelectorAll("[data-channel-panel]").forEach(function(p){p.hidden=p.getAttribute("data-channel-panel")!==channel;});

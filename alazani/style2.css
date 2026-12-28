@@ -1332,3 +1332,10 @@ body[data-mode="presentation"]{height:auto;overflow-y:auto;touch-action:pan-y}
 .call-actions{grid-template-columns:1fr!important;width:100%}
 .call-actions button[hidden],.call-transcript[hidden],#callForm[hidden],#callMicStatus[hidden]{display:none!important}
 #callStart,#callEnd{width:100%;min-height:58px;font-size:1.1rem}
+
+/* Composer below thread: never overlays last message */
+.pres-screen .composer,.pres-screen .email-form{position:static!important;bottom:auto!important;z-index:auto;margin-top:14px}
+.pres-screen .chat,.pres-screen .channel-thread{padding-bottom:28px!important}
+.pres-screen .msg{scroll-margin-bottom:190px}
+.pres-screen .composer,.pres-screen .email-form{scroll-margin-bottom:calc(var(--lbh,64px) + 24px)}
+.pres-screen{padding-bottom:calc(var(--lbh,64px) + 140px)}

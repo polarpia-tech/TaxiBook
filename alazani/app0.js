@@ -294,7 +294,7 @@ function addMsg(who, text){
   }
   div.appendChild(document.createTextNode(text));
   chatEl.appendChild(div);
-  chatEl.scrollTop = chatEl.scrollHeight;
+  requestAnimationFrame(function(){div.scrollIntoView({block:"end",behavior:"smooth"});});
   return div;
 }
 var typingEl = null;
