@@ -134,7 +134,7 @@
   function renderSuppliers(){
     el("supplierGrid").innerHTML=suppliers.map(function(s){
       var on=s.id===selected.id;
-      return '<article class="supplier-row'+(on?' on':'')+'"><button type="button" class="supplier-main" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+on+'"><span class="supplier-name">'+esc(s.name)+'</span><small>'+esc(supplierDetail(s))+'</small><span class="supplier-action">'+(on?'Επιλεγμένος — γράψε παραγγελία κάτω':'Πάτα για νέα παραγγελία')+'</span></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'">Επεξεργασία</button><button type="button" class="supplier-edit supplier-delete" data-delete-supplier="'+esc(s.id)+'" aria-label="Διαγραφή προμηθευτή '+esc(s.name)+'">Διαγραφή</button></article>';
+      return '<article class="supplier-row'+(on?' on':'')+'"><button type="button" class="supplier-main" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+on+'"><span class="supplier-name">'+esc(s.name)+'</span><small>'+esc(supplierDetail(s))+'</small><span class="supplier-action">'+(on?'Επιλεγμένος — γράψε παραγγελία κάτω':'Πάτα για νέα παραγγελία')+'</span></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'">Επεξεργασία</button></article>';
     }).join("");
     el("supplierGrid").querySelectorAll("[data-supplier]").forEach(function(b){b.addEventListener("click",function(){
       selected=suppliers.filter(function(s){return s.id===b.getAttribute("data-supplier");})[0]||suppliers[0];
@@ -190,7 +190,7 @@
       draft.supplier=selected;
       if(pendingAction&&pendingAction.type==="supplierOrder")clearPending();
       el("orderPreviewTitle").textContent="Καθαρή λίστα για "+selected.name;
-      el("orderDestination").textContent=destinationText(selected)+" · Προσομοίωση demo — δεν φεύγει πραγματικό μήνυμα.";
+      el("orderDestination").textContent=destinationText(selected);
       refreshPreview();el("orderPreview").hidden=false;
       el("orderVoiceStatus").textContent="Ο προμηθευτής αποθηκεύτηκε και η πρόχειρη παραγγελία ενημερώθηκε με τη νέα επαφή. Έλεγξε το μήνυμα πριν την έγκριση.";
     }else el("orderVoiceStatus").textContent="Ο προμηθευτής αποθηκεύτηκε.";
@@ -278,7 +278,7 @@
     var parsed=parseOrderDetails(el("orderItemsEdit").value.split(/\n/).join(", "));
     draft.items=parsed.items;
     if(parsed.deliveryText)draft.deliveryText=parsed.deliveryText;
-    el("orderDestination").textContent=destinationText(draft.supplier)+" · Προσομοίωση demo — δεν φεύγει πραγματικό μήνυμα.";
+    el("orderDestination").textContent=destinationText(draft.supplier);
     el("orderMessagePreview").textContent=buildMessage(draft.supplier,draft.items,draft.deliveryText);
     /* a correction after the secretary quoted the exact message cancels that Yes:
        the owner must hear/see the new exact text before confirming again */
@@ -298,7 +298,7 @@
     draft={supplier:supplier,items:parsed.items,deliveryText:deliveryText||parsed.deliveryText||""};
     showNewOrderFlow();
     el("orderPreviewTitle").textContent="Καθαρή λίστα για "+supplier.name;
-    el("orderDestination").textContent=destinationText(supplier)+" · Προσομοίωση demo — δεν φεύγει πραγματικό μήνυμα.";
+    el("orderDestination").textContent=destinationText(supplier);
     el("orderItemsEdit").value=draft.items.join("\n");refreshPreview();
     el("orderPreview").hidden=false;
     return draft;
@@ -325,10 +325,10 @@
     el("ordersHistory").innerHTML=visible.map(function(o,i){
       var state="",btn="";
       if(o.state==="confirmed"){
-        state='<div class="order-state ok"><b>Προσομοίωση: επιβεβαιώθηκε από προμηθευτή.</b><span>Στο demo δεν ήρθε πραγματική απάντηση. Αναμενόμενη παράδοση: '+esc(o.expected)+'. Θα κλείσει αυτόματα μετά τις '+esc(o.checkTime)+' αν δεν δηλωθεί πρόβλημα.</span></div>';
+        state='<div class="order-state ok"><b>Επιβεβαιώθηκε από προμηθευτή.</b><span>Αναμενόμενη παράδοση: '+esc(o.expected)+'. Θα κλείσει αυτόματα μετά τις '+esc(o.checkTime)+' αν δεν δηλωθεί πρόβλημα.</span></div>';
         btn='<div class="order-sim-actions"><button type="button" data-autoclose="\'+esc(o.id)+\'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+'</button></div>';
       }else if(o.state==="silent"){
-        state='<div class="order-state wait"><b>Προσομοίωση: δεν απάντησε — αυτό είναι φυσιολογικό για πολλούς προμηθευτές.</b><span>Δεν θεωρείται επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+'. Έλεγχος '+esc(o.checkTime)+': αν δεν δηλωθεί πρόβλημα, κλείνει αυτόματα.</span></div>';
+        state='<div class="order-state wait"><b>Δεν απάντησε — φυσιολογικό για πολλούς προμηθευτές.</b><span>Δεν θεωρείται επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+'. Έλεγχος '+esc(o.checkTime)+': αν δεν δηλωθεί πρόβλημα, κλείνει αυτόματα.</span></div>';
         btn='<div class="order-sim-actions"><button type="button" data-autoclose="\'+esc(o.id)+\'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+' χωρίς πρόβλημα</button></div>';
       }else if(o.state==="autoclosed"){
         state='<div class="order-state ok"><b>Προσομοίωση: κλείστηκε αυτόματα χωρίς αναφορά προβλήματος.</b><span>'+(o.supplierConfirmed?"Στην προσομοίωση ο προμηθευτής είχε απαντήσει. ":"Ο προμηθευτής δεν απάντησε· δεν ισχυριζόμαστε ότι επιβεβαίωσε ή ότι παραδόθηκε. ")+'Δεν χρειάστηκε να πατήσεις «Ήρθε».</span></div>';
@@ -336,11 +336,11 @@
         state='<div class="order-state warn"><b>Δηλώθηκε πρόβλημα / δεν ήρθε.</b><span>Η παραγγελία ξανάνοιξε για έλεγχο και τηλέφωνο στον προμηθευτή.</span></div>';
         btn='<div class="order-sim-actions"><button type="button" data-undo-problem="\'+esc(o.id)+\'">Άκυρο προβλήματος</button></div>';
       }else{
-        state='<div class="order-state wait"><b>Προσομοίωση αποστολής '+esc(o.time)+' — δεν στάλθηκε πραγματικά.</b><span>Περιμένει απάντηση ή παράδοση. Δεν είναι επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'.</span></div>';
+        state='<div class="order-state wait"><b>Στάλθηκε '+esc(o.time)+'.</b><span>Περιμένει απάντηση ή παράδοση. Δεν είναι επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'.</span></div>';
         btn='<div class="order-sim-actions"><button type="button" data-confirm="\'+esc(o.id)+\'">Προσομοίωση: απάντησε επιβεβαίωση</button><button type="button" data-noreply="\'+esc(o.id)+\'">Προσομοίωση: πέρασε χρόνος χωρίς απάντηση</button></div>';
       }
       if(o.state!=="problem")btn+='<button type="button" class="order-problem-btn" data-problem="\'+esc(o.id)+\'">Πρόβλημα / Δεν ήρθε</button>';
-      var contactLine='<p class="orders-note">Προς: '+esc(o.supplier)+' · '+esc(channelLabel(o.channel))+(o.contact?' · '+esc(o.contact):' · χωρίς αποθηκευμένη επαφή')+' · καταχώρηση '+esc(o.time)+' · αναμενόμενη παράδοση '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+' · προσομοίωση demo</p>';
+      var contactLine='<p class="orders-note">Προς: '+esc(o.supplier)+' · '+esc(channelLabel(o.channel))+(o.contact?' · '+esc(o.contact):' · χωρίς αποθηκευμένη επαφή')+' · καταχώρηση '+esc(o.time)+' · αναμενόμενη παράδοση '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'</p>';
       var msgBlock=o.message?'<details class="order-message-details"><summary>Ακριβές μήνυμα που ετοιμάστηκε</summary><pre class="order-message">'+esc(o.message)+'</pre></details>':'<p class="orders-note">Το ακριβές μήνυμα δεν είχε αποθηκευτεί για αυτή την παλιά παραγγελία· δεν το ξαναφτιάχνουμε εκ των υστέρων.</p>';
       return '<article class="order-card"><div class="order-card-head"><b>'+esc(o.supplier)+'</b><small>'+esc(channelLabel(o.channel))+' · '+esc(o.time)+'</small></div>'+contactLine+'<ul>'+o.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+msgBlock+orderTimeline(o)+state+btn+'</article>';
     }).join("")||'<p class="orders-note">Καμία παραγγελία ακόμα.</p>';
@@ -385,7 +385,7 @@
     history.unshift(order);save("alazaniDemoOrders",history);
     draft=null;pendingVoiceDraft=false;clearPending();el("orderPreview").hidden=true;el("orderText").value="";
     showOrderTab("new");el("newOrderFlow").hidden=true;el("orderStatus").hidden=false;
-    el("orderStatus").innerHTML='<div class="order-success-check" aria-hidden="true">✓</div><b>Προσομοίωση αποστολής με '+esc(order.channel)+' — δεν στάλθηκε πραγματικά</b><span>'+esc(destinationText({name:order.supplier,channel:order.channel,contact:order.contact}))+'</span><span>Ώρα '+esc(order.time)+' · Αναμενόμενη παράδοση '+esc(order.expected)+' · Έλεγχος '+esc(order.checkTime)+'.</span><span>Δεν είναι επιβεβαιωμένη μέχρι να απαντήσει ο προμηθευτής ή να παραδοθεί. Αν δεν δηλωθεί πρόβλημα, κλείνει αυτόματα μετά τον έλεγχο.</span><details class="order-message-details"><summary>Ακριβές μήνυμα που ετοιμάστηκε</summary><pre class="order-message">'+esc(order.message)+'</pre></details><div class="order-actions"><button type="button" class="oa-bigbtn main" id="successNewOrder">Νέα παραγγελία</button><button type="button" class="oa-bigbtn ghost" id="successHistory">Δες ιστορικό</button></div>';
+    el("orderStatus").innerHTML='<div class="order-success-check" aria-hidden="true">✓</div><b>Στάλθηκε με '+esc(order.channel)+'</b><span>'+esc(destinationText({name:order.supplier,channel:order.channel,contact:order.contact}))+'</span><span>Ώρα '+esc(order.time)+' · Αναμενόμενη παράδοση '+esc(order.expected)+' · Έλεγχος '+esc(order.checkTime)+'.</span><span>Δεν είναι επιβεβαιωμένη μέχρι να απαντήσει ο προμηθευτής ή να παραδοθεί. Αν δεν δηλωθεί πρόβλημα, κλείνει αυτόματα μετά τον έλεγχο.</span><details class="order-message-details"><summary>Ακριβές μήνυμα που ετοιμάστηκε</summary><pre class="order-message">'+esc(order.message)+'</pre></details><div class="order-actions"><button type="button" class="oa-bigbtn main" id="successNewOrder">Νέα παραγγελία</button><button type="button" class="oa-bigbtn ghost" id="successHistory">Δες ιστορικό</button></div>';
     el("successNewOrder").addEventListener("click",function(){showNewOrderFlow();el("orderText").focus();});
     el("successHistory").addEventListener("click",function(){showOrderTab("history");});
     renderHistory();unlockOrderApprove();return order;

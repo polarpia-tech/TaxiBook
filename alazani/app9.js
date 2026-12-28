@@ -72,18 +72,11 @@
     var now=new Date(),p=String(r.time||"").split(":");
     return (+p[0])*60+(+p[1]||0)<=now.getHours()*60+now.getMinutes();
   }
-  function syncBanner(){
-    var banner=el("approvalBanner");if(!banner)return;
-    var n=(typeof reservations==="undefined"?[]:reservations).filter(function(r){return r.status==="wait";}).length;
-    banner.hidden=!n;
-    if(n)el("approvalBannerText").textContent=n===1?"1 ομάδα περιμένει έγκριση":n+" ομάδες περιμένουν έγκριση";
-  }
   function decorateBookings(){
-    syncBanner();
     var list=el("resList");if(!list||typeof reservations==="undefined")return;
     var byId={};
     reservations.forEach(function(r){if(r.id)byId[r.id]=r;});
-    var filter=el("bookingFilter")?el("bookingFilter").value:"upcoming";
+    var filter="all";
     var visible=0,headDate=null;
     /* walk children in order: day-head then its rows */
     var heads=[];
@@ -141,39 +134,4 @@
   }
   decorateBookings();
 
-  /* ---- supplier simulation wording (app6 renders the flow) ---- */
-  function fixSupplierWording(){
-    var dest=el("orderDestination");
-    if(dest&&dest.textContent&&dest.textContent.indexOf("Προσομοίωση")<0){
-      var mech=/Portal/.test(dest.textContent)
-        ? "Προσομοίωση demo — στο πραγματικό σύστημα portal μόνο με πρόσβαση/API του προμηθευτή, αλλιώς καταχώριση από εσένα."
-        : /Τηλέφωνο/.test(dest.textContent)
-        ? "Προσομοίωση demo — στο πραγματικό σύστημα κλήση/τηλεφωνητής μόνο αν έχει συμφωνηθεί και δοκιμαστεί."
-        : "Προσομοίωση demo — τίποτα δεν φεύγει πραγματικά από αυτή τη σελίδα.";
-      dest.textContent=dest.textContent+" · "+mech;
-    }
-    var approve=el("orderApprove");
-    if(approve&&approve.textContent.trim()==="Έγκριση και αποστολή")
-      approve.textContent="Έγκριση — προσομοίωση αποστολής";
-    var status=el("orderStatus");
-    if(status&&status.innerHTML.indexOf("Στάλθηκε με")>-1){
-      status.innerHTML=status.innerHTML.replace("Στάλθηκε με","Προσομοίωση αποστολής με")
-        .replace("</b>"," — τίποτα δεν στάλθηκε πραγματικά</b>");
-    }
-    var hist=el("ordersHistory");
-    if(hist){
-      hist.querySelectorAll(".order-timeline li").forEach(function(li){
-        if(li.textContent.trim()==="Στάλθηκε")li.textContent="Προσομοίωση αποστολής";
-      });
-      hist.querySelectorAll(".order-state b").forEach(function(b){
-        if(/^Στάλθηκε /.test(b.textContent))
-          b.textContent=b.textContent.replace(/^Στάλθηκε /,"Προσομοίωση αποστολής ");
-      });
-    }
-  }
-  var supplierObserver=new MutationObserver(function(){fixSupplierWording();});
-  ["orderDestination","orderStatus","ordersHistory","orderApprove"].forEach(function(id){
-    var t=el(id);if(t)supplierObserver.observe(t,{childList:true,subtree:true,characterData:true});
-  });
-  fixSupplierWording();
 })();

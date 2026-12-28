@@ -16,8 +16,8 @@
   function greetWord(lang){var h=new Date().getHours();return lang==="de"?(h<11?"Guten Morgen":h<18?"Guten Tag":"Guten Abend"):(h<12?"Καλημέρα":"Καλησπέρα");}
   function greet(channel){
     if(greeted[channel])return;greeted[channel]=true;
-    if(channel==="SMS")add(el("smsThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. (Προσομοίωση demo — SMS είναι επόμενη φάση/έξτρα, δεν στάλθηκε πραγματικό SMS.) Γράψτε μου για κράτηση, π.χ. «Σάββατο 19:30 για 4 άτομα».");
-    if(channel==="Email")add(el("emailThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. (Προσομοίωση demo — email είναι επόμενη φάση/έξτρα, δεν στάλθηκε πραγματικό email.) Στείλτε μου θέμα και κείμενο με ημέρα, ώρα, άτομα και όνομα για κράτηση.");
+    if(channel==="SMS")add(el("smsThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. Γράψτε μου για κράτηση, π.χ. «Σάββατο 19:30 για 4 άτομα».");
+    if(channel==="Email")add(el("emailThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. Στείλτε μου θέμα και κείμενο με ημέρα, ώρα, άτομα και όνομα για κράτηση.");
   }
   var timer=null,seconds=0,callActive=false,rec=null,callLang="el-GR";
   function speakCall(text,done){
@@ -33,7 +33,7 @@
     if(!SR){showFallback("Το μικρόφωνο δεν υποστηρίζεται σε αυτόν τον browser. Γράψε αυτό που θα έλεγες:");return;}
     try{
       rec=new SR();rec.lang=callLang;rec.interimResults=false;rec.maxAlternatives=1;
-      el("callMicStatus").hidden=false;el("callMicStatus").textContent="Ακούω… μίλα κανονικά. (Προσομοίωση — η φωνή μένει στη συσκευή.)";
+      el("callMicStatus").hidden=false;el("callMicStatus").textContent="Ακούω… μίλα κανονικά.";
       rec.onresult=function(e){
         var t=e.results[0][0].transcript;
         el("callMicStatus").textContent="Σε άκουσα: «"+t+"»";
@@ -142,11 +142,11 @@
     el("callThread").innerHTML="";el("callThread").hidden=false;
     el("callForm").hidden=true;el("callMicStatus").hidden=true;
     el("callStart").hidden=true;el("callEnd").hidden=false;el("callEnd").disabled=false;
-    el("callState").textContent="Προσομοίωση κλήσης · 00:00";
-    clearInterval(timer);timer=setInterval(function(){seconds++;el("callState").textContent="Προσομοίωση κλήσης · "+fmt();},1000);
+    el("callState").textContent="Κλήση · 00:00";
+    clearInterval(timer);timer=setInterval(function(){seconds++;el("callState").textContent="Κλήση · "+fmt();},1000);
     var greeting=callLang==="de-DE"
       ? greetWord("de")+", Alazani Valley. Ich bin der AI-Sekretär des Restaurants. Dies ist eine Simulation, kein echter Anruf, und es wird nichts aufgezeichnet. Wie kann ich helfen?"
-      : greetWord()+", Alazani Valley. Είμαι ο AI γραμματέας του εστιατορίου. Αυτή είναι προσομοίωση, όχι πραγματική κλήση, και τίποτα δεν καταγράφεται. Πώς μπορώ να βοηθήσω;";
+      : greetWord()+", Alazani Valley. Είμαι ο AI γραμματέας του εστιατορίου. Είμαι AI γραμματέας και η κλήση δεν καταγράφεται. Πώς μπορώ να βοηθήσω;";
     add(el("callThread"),"ai",greeting);
     speakCall(greeting,function(){if(callActive)listen();});
   });
@@ -155,7 +155,7 @@
     callActive=false;clearInterval(timer);
     if(rec){try{rec.abort();}catch(e){}rec=null;}
     if("speechSynthesis" in window)speechSynthesis.cancel();
-    el("callState").textContent="Έτοιμο για προσομοίωση κλήσης";
+    el("callState").textContent="Έτοιμο για κλήση";
     el("callStart").hidden=false;el("callEnd").hidden=true;el("callEnd").disabled=true;
     el("callThread").hidden=true;el("callThread").innerHTML="";
     el("callForm").hidden=true;el("callMicStatus").hidden=true;

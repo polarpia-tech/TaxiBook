@@ -91,30 +91,11 @@
             <div id="todayList"></div>
           </div>
           <button type="button" class="voice-hero" data-screen="assistant" data-assistant-context="app"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Κρατήσεις, πληρότητα, εγκρίσεις, παραγγελίες</small></span><span aria-hidden="true">›</span></button>
-          <button type="button" class="approval-banner" id="approvalBanner" data-screen="approvals" hidden>
-            <span id="approvalBannerText">Ομάδα περιμένει έγκριση</span><span aria-hidden="true">›</span>
-          </button>
           <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoRejectBtn">Αναίρεση</button></div>
         </section>
         <section class="app-panel" data-panel="bookings" aria-label="Κρατήσεις" hidden>
-          <div class="booking-tools">
-            <label class="oa-label" for="bookingSearch">Αναζήτηση κράτησης</label>
-            <input class="oa-input" id="bookingSearch" data-booking-search type="search" autocomplete="off" placeholder="Όνομα, ημερομηνία, ώρα, κανάλι ή σημείωση">
-            <label class="oa-label" for="bookingFilter">Προβολή</label>
-            <select class="oa-select" id="bookingFilter">
-              <option value="upcoming" selected>Σήμερα και επόμενες</option>
-              <option value="today">Μόνο σήμερα</option>
-              <option value="all">Όλες (και παρελθόν)</option>
-              <option value="past">Παρελθόν</option>
-              <option value="wait">Για έγκριση</option>
-              <option value="cancelled">Ακυρωμένες</option>
-              <option value="noshow">Δεν ήρθαν (no-show)</option>
-            </select>
-            <p class="booking-count" id="bookingCount" role="status"></p>
-          </div>
           <div class="reslist" id="resList"></div>
-          <div class="empty" id="bookingEmpty" hidden>Καμία κράτηση με αυτά τα κριτήρια.</div>
-          <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
+                    <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
                   </section>
         <section class="app-panel" data-panel="manual" aria-label="Νέα κράτηση" hidden>
           <button type="button" class="screen-back" data-back>‹ Πίσω</button>
@@ -139,7 +120,6 @@
         <section class="app-panel" data-panel="more" aria-label="Περισσότερα" hidden>
           <div class="more-list">
               <button type="button" class="more-item" data-screen="orders"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Παραγγελίες προμηθευτών</b><small>Μίλα ή γράψε, έγκριση, μετά αποστολή</small></span><span class="chev">›</span></button>
-              <button type="button" class="more-item" data-screen="charts"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-chart"></use></svg></span><span><b>Γραφήματα παραδείγματος</b><small>Ενδεικτική εβδομάδα — όχι πραγματικά αποτελέσματα</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="report"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-receipt"></use></svg></span><span><b>Αναφορά</b><small>Κρατήσεις, άτομα, εγκρίσεις</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="notifs"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-bell"></use></svg></span><span><b>Ειδοποιήσεις</b><small>Μόνο τα σημαντικά, με ώρα</small></span><span class="oa-active-badge" data-oa-badge="notifs" hidden></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="closeDay"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείσιμο ημερομηνίας</b><small>Αργία, ιδιωτική εκδήλωση, άδεια</small></span><span class="oa-active-badge" data-oa-badge="closeDay" hidden></span><span class="chev">›</span></button>
@@ -172,7 +152,6 @@
             </nav>
             <section data-order-panel="new">
             <div id="newOrderFlow">
-            <p class="orders-note"><b>Προσομοίωση demo:</b> καμία παραγγελία δεν φεύγει πραγματικά από αυτή τη σελίδα και καμία δεν στέλνεται χωρίς έγκρισή σου. Στο πραγματικό σύστημα: WhatsApp/SMS/email φεύγουν από συνδεδεμένο λογαριασμό· τηλέφωνο σημαίνει κλήση ή μήνυμα τηλεφωνητή μόνο αν έχει συμφωνηθεί και δοκιμαστεί· portal σημαίνει καταχώριση μόνο με πρόσβαση/API που δίνει ο προμηθευτής, αλλιώς ετοιμάζεται το κείμενο για να το βάλεις εσύ.</p>
             <div class="orders-head"><span class="oa-label">Προμηθευτές — πάτα έναν για παραγγελία</span><button type="button" class="mini-action" id="supplierAddBtn">+ Νέος προμηθευτής</button></div>
             <div class="supplier-grid" id="supplierGrid" role="radiogroup" aria-label="Επιλογή προμηθευτή"></div>
             <form class="supplier-form" id="supplierForm" hidden>
@@ -189,7 +168,7 @@
             <label class="oa-label" for="orderText">Παραγγελία — μίλα ή γράψε</label>
             <textarea class="oa-input order-text" id="orderText" rows="4" placeholder="π.χ. 10 κιλά ντομάτες, 5 κιλά αγγούρια, παράδοση αύριο πρωί"></textarea>
             <div class="order-actions">
-              <label class="voice-lang-label">Γλώσσα φωνής <select id="voiceLang" aria-label="Γλώσσα φωνής"><option value="el-GR">Ελληνικά</option><option value="de-DE">Deutsch</option></select></label><button type="button" class="oa-bigbtn ghost" id="orderVoice"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg> Μίλα</button>
+              <button type="button" class="oa-bigbtn ghost" id="orderVoice"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg> Μίλα</button>
               <button type="button" class="oa-bigbtn main" id="orderMake">Φτιάξε καθαρή λίστα</button>
             </div>
             <div class="order-voice-status" id="orderVoiceStatus" role="status" aria-live="polite">Αν δεν ακούσει σωστά, γράψε την παραγγελία.</div>
@@ -198,10 +177,9 @@
               <p class="order-destination" id="orderDestination"></p>
               <label class="oa-label" for="orderItemsEdit">Είδη — ένα σε κάθε γραμμή</label>
               <textarea class="oa-input order-items-edit" id="orderItemsEdit" rows="5"></textarea>
-              <span class="oa-label">Ακριβώς το μήνυμα που θα ετοιμαστεί (προσομοίωση)</span>
+              <span class="oa-label">Ακριβώς το μήνυμα που θα σταλεί</span>
               <pre class="order-message" id="orderMessagePreview"></pre>
-              <p class="orders-note">Στο demo η έγκριση καταγράφει μόνο προσομοίωση αποστολής — δεν καλεί, δεν γράφει και δεν μπαίνει σε portal προμηθευτή.</p>
-              <button type="button" class="oa-bigbtn yes" id="orderApprove">Έγκριση — προσομοίωση αποστολής</button>
+              <button type="button" class="oa-bigbtn yes" id="orderApprove">Έγκριση και αποστολή</button>
             </div>
             </div>
             <div class="order-status order-success" id="orderStatus" hidden></div>
@@ -209,7 +187,7 @@
             <section data-order-panel="invoices" hidden>
             <section class="invoice-box" aria-label="Τιμολόγια προμηθευτών">
               <h3>Τιμολόγιο προμηθευτή</h3>
-              <p class="orders-note">Φωτογράφισέ το όποτε θυμηθείς — δεν είναι υποχρεωτικό. Προσομοίωση: η φωτογραφία μένει μόνο σε αυτή τη συσκευή και εδώ δεν διαβάζεται πραγματικά· στο πραγματικό σύστημα η ανάγνωση θα γίνεται στον server.</p>
+              <p class="orders-note">Φωτογράφισέ το όποτε θυμηθείς — δεν είναι υποχρεωτικό.</p>
               <div class="order-actions">
                 <label class="oa-bigbtn main invoice-photo-btn" for="invoicePhoto">📷 Φωτογράφισε τιμολόγιο</label>
                 <input type="file" id="invoicePhoto" accept="image/*" capture="environment" hidden>
@@ -442,19 +420,18 @@
 
   <div class="pres-screen" data-pres="chat" hidden>
   <div class="pres-back"><button type="button" class="pres-backbtn" data-pres-back>‹ Παρουσίαση</button><span>Πελάτης</span></div>
-  <div class="customer-tools"><span>Προσομοίωση πελάτη</span><button type="button" data-pres-open="features">Λειτουργίες</button><button type="button" data-pres-open="rules">Κανόνες</button><button type="button" data-pres-open="pricing">Τιμές</button></div>
+  <div class="customer-tools"><span>Πελάτης</span><button type="button" data-pres-open="features">Λειτουργίες</button><button type="button" data-pres-open="rules">Κανόνες</button><button type="button" data-pres-open="pricing">Τιμές</button></div>
       <nav class="channel-tabs" aria-label="Κανάλι πελάτη">
         <button type="button" data-channel="WhatsApp" class="on">WhatsApp</button>
         <button type="button" data-channel="Κλήση">Κλήση</button>
         <button type="button" data-channel="SMS">SMS</button>
         <button type="button" data-channel="Email">Email</button>
       </nav>
-      <p class="channel-demo-note"><b>Προσομοίωση:</b> τίποτα δεν στέλνεται πραγματικά. WhatsApp = βασικό, κλήση = Plus, SMS/email = επόμενη φάση/έξτρα. Στο demo όλα μπαίνουν στην ίδια λίστα κρατήσεων.</p>
 <section class="panel chatsec" id="chatPanel">
       <div class="phone" data-channel-panel="WhatsApp">
         <div class="phone-head">
           <div class="avatar">A</div>
-          <div><b>Restaurant Alazani Valley</b><small id="headSub">AI γραμματέας · προσομοίωση WhatsApp</small></div>
+          <div><b>Restaurant Alazani Valley</b><small id="headSub">AI γραμματέας · απαντάει αμέσως</small></div>
         </div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <div class="chips" id="chips">
@@ -471,32 +448,32 @@
       </div>
       </div>
       <section class="channel-panel sms-panel" data-channel-panel="SMS" hidden>
-        <div class="phone-head"><div class="avatar">A</div><div><b>Restaurant Alazani Valley</b><small>SMS · προσομοίωση · επόμενη φάση/έξτρα</small></div></div>
+        <div class="phone-head"><div class="avatar">A</div><div><b>Restaurant Alazani Valley</b><small>SMS</small></div></div>
         <div class="channel-thread" id="smsThread" aria-live="polite"></div>
-        <form class="composer" id="smsForm"><input id="smsInput" autocomplete="off" placeholder="Γράψε SMS σαν πελάτης…" aria-label="SMS πελάτη"><button type="submit">Στείλε SMS (προσομοίωση)</button></form>
+        <form class="composer" id="smsForm"><input id="smsInput" autocomplete="off" placeholder="Γράψε SMS σαν πελάτης…" aria-label="SMS πελάτη"><button type="submit">Στείλε SMS</button></form>
       </section>
       <section class="channel-panel email-panel" data-channel-panel="Email" hidden>
-        <div class="email-head"><b>Νέο email</b><small>Προς: Restaurant Alazani Valley · προσομοίωση · επόμενη φάση/έξτρα</small></div>
+        <div class="email-head"><b>Νέο email</b><small>Προς: Restaurant Alazani Valley</small></div>
         <div class="channel-thread email-thread" id="emailThread" aria-live="polite"></div>
         <form class="email-form" id="emailForm">
           <input id="emailSubject" autocomplete="off" placeholder="Θέμα: Κράτηση" aria-label="Θέμα email">
           <textarea id="emailInput" rows="3" placeholder="Καλησπέρα, θέλω κράτηση…" aria-label="Κείμενο email"></textarea>
           <p class="form-feedback" id="emailFeedback" role="alert" aria-live="polite" hidden></p>
-          <button type="submit">Στείλε email (προσομοίωση)</button>
+          <button type="submit">Στείλε email</button>
         </form>
       </section>
       <section class="channel-panel call-panel" data-channel-panel="Κλήση" hidden>
         <div class="call-screen">
           <div class="call-avatar">A</div><h3>Restaurant Alazani Valley</h3>
           <p id="callState">Έτοιμο για κλήση</p>
-          <p class="call-disclosure">Προσομοίωση κλήσης Plus μέσα στη συσκευή — δεν γίνεται πραγματική κλήση. Στο πραγματικό σύστημα ο γραμματέας δηλώνει ότι είναι AI και η κλήση δεν καταγράφεται, εκτός αν συμφωνηθεί αλλιώς με ενημέρωση του πελάτη.</p>
+          <p class="call-disclosure">Ο γραμματέας δηλώνει ότι είναι AI. Η κλήση δεν καταγράφεται.</p>
           <div class="langrow call-lang"><button type="button" data-call-lang="el-GR" class="on">Ελληνικά</button><button type="button" data-call-lang="de-DE">Deutsch</button></div><div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" hidden>Τερματισμός</button></div>
           <div class="channel-thread call-transcript" id="callThread" aria-live="polite" hidden></div>
           <form class="composer" id="callForm" hidden><input id="callInput" autocomplete="off" placeholder="Γράψε αυτό που θα έλεγες…" aria-label="Κείμενο κλήσης"><button type="submit">Πες το</button></form>
           <p class="call-status" id="callMicStatus" hidden></p>
         </div>
       </section>
-      <button class="reset" id="resetBtn" type="button">Καθαρισμός συνομιλιών προσομοίωσης</button>
+      <button class="reset" id="resetBtn" type="button">Καθαρισμός συνομιλιών</button>
     </section>
 
   </div>

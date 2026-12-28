@@ -664,61 +664,31 @@ var _undoTimer = null;
 window._lastUndo = null;
 window._lastRejected = null; /* legacy shape {r, idx} for app9 */
 function ensureApprovalChrome(){
+  document.querySelectorAll("[data-approval-banner], .approval-banner").forEach(function(b){ b.remove(); });
   document.querySelectorAll(".app-panel").forEach(function(panel){
-    var banner = panel.querySelector("[data-approval-banner], .approval-banner");
-    if (!banner) {
-      banner = document.createElement("button");
-      banner.type = "button";
-      banner.className = "approval-banner";
-      banner.hidden = true;
-      banner.innerHTML = '<span data-approval-banner-text>Ομάδα περιμένει έγκριση</span><span aria-hidden="true">›</span>';
-      var back = panel.querySelector(".screen-back");
-      if (back && back.nextSibling) panel.insertBefore(banner, back.nextSibling);
-      else panel.insertBefore(banner, panel.firstChild);
-    }
-    banner.setAttribute("data-approval-banner", "");
-    var bText = banner.querySelector("[data-approval-banner-text]") ||
-      banner.querySelector("#approvalBannerText") || banner.querySelector("span");
-    if (bText) bText.setAttribute("data-approval-banner-text", "");
-    if (!banner._alazaniBound) {
-      banner._alazaniBound = true;
-      banner.addEventListener("click", function(){
-        stopApprovalAlert();
-        if (window.openOwnerTab) window.openOwnerTab("approvals");
-        else emitAlazani("alazani:open-approvals", {});
-      });
+    if (panel.getAttribute("data-panel") !== "today") {
+      panel.querySelectorAll("[data-undo-bar], .undo-bar").forEach(function(u){ u.remove(); });
+      return;
     }
     var undo = panel.querySelector("[data-undo-bar], .undo-bar");
     if (!undo) {
       undo = document.createElement("div");
-      undo.className = "undo-bar";
-      undo.hidden = true;
+      undo.className = "undo-bar"; undo.hidden = true;
       undo.innerHTML = '<span data-undo-text></span><button type="button" data-undo-btn>Αναίρεση</button>';
-      if (banner.nextSibling) panel.insertBefore(undo, banner.nextSibling);
-      else panel.appendChild(undo);
+      panel.appendChild(undo);
     }
     undo.setAttribute("data-undo-bar", "");
     var uText = undo.querySelector("[data-undo-text]") || undo.querySelector("#undoText") || undo.querySelector("span");
     if (uText) uText.setAttribute("data-undo-text", "");
     var uBtn = undo.querySelector("[data-undo-btn]") || undo.querySelector("#undoRejectBtn") || undo.querySelector("button");
     if (uBtn && !uBtn._alazaniBound) {
-      uBtn._alazaniBound = true;
-      uBtn.setAttribute("data-undo-btn", "");
-      /* The original #undoRejectBtn also has app9's handler; ours runs
-         first (registered earlier) and clears _lastRejected, so app9's
-         handler then no-ops instead of double-restoring. */
+      uBtn._alazaniBound = true; uBtn.setAttribute("data-undo-btn", "");
       uBtn.addEventListener("click", function(){ undoLastAction(); });
     }
   });
 }
 function renderApprovalChrome(pendingCount){
   ensureApprovalChrome();
-  document.querySelectorAll("[data-approval-banner]").forEach(function(banner){
-    banner.hidden = !pendingCount;
-    var txt = banner.querySelector("[data-approval-banner-text]");
-    if (txt && pendingCount) txt.textContent = pendingCount === 1
-      ? "1 ομάδα περιμένει έγκριση" : pendingCount + " ομάδες περιμένουν έγκριση";
-  });
   var undo = window._lastUndo;
   document.querySelectorAll("[data-undo-bar]").forEach(function(bar){
     bar.hidden = !undo;
@@ -1061,10 +1031,6 @@ function resRow(r, i, showApprove, showActions){
   if (showActions) {
     if (r.status === "cancelled" || r.status === "noshow")
       actions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
-    else
-      actions += '<button type="button" class="yes" data-act="edit">' + lic("pen") + ' Επεξεργασία</button>' +
-        '<button type="button" class="no" data-act="cancel">' + lic("x") + ' Ακύρωση</button>' +
-        '<button type="button" class="no" data-act="noshow">No-show</button>';
   }
   div.innerHTML = '<div class="time">' + r.time + '</div>' +
     '<div class="who"><b></b><small></small>' +
@@ -1173,7 +1139,6 @@ function renderRes(highlightIdx){
   persistReservations();
   var totals = renderTotals();
   renderApprovalChrome(totals.pendingAll);
-  ensureBookingSearch();
 
   var tl = $("todayList");
   if (tl) {
