@@ -219,12 +219,20 @@
         part=part.trim();if(!part)return;
         var m=part.match(new RegExp("^(.*?)(?:\\s|^)"+DELIVERY_WORD+"(?![A-Za-zΑ-Ωα-ωΆ-ώ])\\s*:?\\s*(.*)$","i"));
         if(m){if(m[1].trim())pushItem(m[1]);pushDelivery(m[2]||m[0]);return;}
-        m=part.match(new RegExp("^(?:για|für|fur)\\s+("+DAY_PHRASE+"(?:\\s+"+PART_PHRASE+")?(?:\\s+\\d{1,2}[:.]\\d{2})?)$","i"));
-        if(m){pushDelivery(m[1]);return;}
-        m=part.match(new RegExp("^("+DAY_PHRASE+"(?:\\s+"+PART_PHRASE+")?(?:\\s+(?:στις|um)?\\s*\\d{1,2}[:.]\\d{2})?)$","i"));
-        if(m){pushDelivery(m[1]);return;}
-        m=part.match(new RegExp("^(.*\\S)\\s+(?:για\\s+|für\\s+|fur\\s+)?("+DAY_PHRASE+"(?:\\s+"+PART_PHRASE+")?(?:\\s+(?:στις|um)?\\s*\\d{1,2}[:.]\\d{2})?)$","i"));
-        if(m&&/\d/.test(m[1])){pushItem(m[1]);pushDelivery(m[2]);return;}
+        /* delivery tail may be any time expression: αύριο εξίμισι,
+           αύριο 6,30, morgen halb sieben, αύριο επτά και τέταρτο */
+        function deliveryTail(x){
+          var dm=x.match(new RegExp("^(?:για\\s+|für\\s+|fur\\s+)?("+DAY_PHRASE+")((?:\\s+"+PART_PHRASE+")?)(\\s+.*)?$","i"));
+          if(!dm)return null;
+          var tail=(dm[3]||"").trim();
+          if(!tail)return x.trim();
+          var probe=window.AlazaniTime.parse(restore(tail),{context:"delivery"});
+          return probe?x.trim():null;
+        }
+        var whole=deliveryTail(part);
+        if(whole){pushDelivery(whole.replace(/^(?:για|für|fur)\s+/i,""));return;}
+        m=part.match(new RegExp("^(.*\\S)\\s+((?:για\\s+|für\\s+|fur\\s+)?"+DAY_PHRASE+"(?:\\s+"+PART_PHRASE+")?(?:\\s+.*)?)$","i"));
+        if(m&&/\d/.test(m[1])&&deliveryTail(m[2])){pushItem(m[1]);pushDelivery(m[2].replace(/^(?:για|für|fur)\s+/i,""));return;}
         pushItem(part);
       });
     });
@@ -255,12 +263,20 @@
     d.setDate(d.getDate()+add);
     var days=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
     var label=add===0?"Σήμερα":add===1?"Αύριο":add===2?"Μεθαύριο":days[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
-    var timeMatch=text.match(/(\d{1,2})[:.](\d{2})/);
+    var timeInfo=raw?window.AlazaniTime.parse(raw,{context:"delivery"}):null;
     var windowText,checkTime;
-    if(timeMatch){
-      var hh=+timeMatch[1],mm=+timeMatch[2];
-      windowText=("0"+hh).slice(-2)+":"+("0"+mm).slice(-2);
-      var chk=hh*60+mm+30;checkTime=("0"+Math.floor(chk/60)%24).slice(-2)+":"+("0"+(chk%60)).slice(-2);
+    if(timeInfo&&timeInfo.ambiguous){
+      return {expected:label+" "+timeInfo.raw,checkTime:"",specified:specified,addDays:add,
+        deliveryText:raw,ambiguous:true,options:timeInfo.options,rawTime:timeInfo.raw};
+    }
+    if(timeInfo&&timeInfo.invalid){
+      return {expected:label+" "+timeInfo.raw,checkTime:"",specified:specified,addDays:add,
+        deliveryText:raw,invalid:true,rawTime:timeInfo.raw};
+    }
+    if(timeInfo){
+      windowText=timeInfo.text;
+      var chk=timeInfo.h*60+timeInfo.min+30;
+      checkTime=("0"+Math.floor(chk/60)%24).slice(-2)+":"+("0"+(chk%60)).slice(-2);
     }else if(/απογευμα|nachmittag/.test(text)){windowText="15:00–17:00";checkTime="17:30";}
     else if(/βραδυ|abend/.test(text)){windowText="17:00–19:00";checkTime="19:30";}
     else if(/μεσημερι|mittag/.test(text)){windowText="12:00–14:00";checkTime="14:30";}
@@ -373,6 +389,9 @@
     if(!draft.items.length)return "Η λίστα είναι άδεια. Γράψε τουλάχιστον ένα είδος — η φράση παράδοσης μόνη της δεν είναι παραγγελία.";
     if(!isKnownChannel(draft.supplier.channel))return "Άγνωστο κανάλι «"+channelLabel(draft.supplier.channel)+"» για "+draft.supplier.name+". Διόρθωσε τον προμηθευτή και διάλεξε γνωστό κανάλι· δεν στέλνουμε σε WhatsApp από μόνοι μας.";
     if(!validContact(draft.supplier.channel,draft.supplier.contact))return "Η επαφή για "+draft.supplier.name+" ("+channelLabel(draft.supplier.channel)+") δεν είναι σωστή: "+contactError(draft.supplier.channel);
+    var expT=expectedDelivery(draft.supplier,draft.items,draft.deliveryText);
+    if(expT.ambiguous)return "Για να μην κάνω λάθος στην παράδοση: εννοείς "+expT.options[0]+" ή "+expT.options[1]+"; Διόρθωσε την ώρα παράδοσης, π.χ. «παράδοση αύριο "+expT.options[0]+" το πρωί».";
+    if(expT.invalid)return "Η ώρα παράδοσης «"+expT.rawTime+"» δεν υπάρχει. Διόρθωσέ την, π.χ. «παράδοση αύριο 6:30 το πρωί».";
     return null;
   }
   function approveDraft(){
@@ -636,24 +655,12 @@
     m=t.match(/(?:^|\s)(?:για|fur|für)\s+(\d{1,3})(?![\d:.])/);
     return m?+m[1]:null;
   }
-  function parseTime(t){
-    var re=/(\d{1,2})[:.](\d{2})(?!\d)/g,m;
-    while((m=re.exec(t))!==null){
-      var h=+m[1],min=+m[2];
-      if(h>23||min>59)continue; /* 28.12 is a date, not 28:12 */
-      var before=t.slice(Math.max(0,m.index-8),m.index),after=t.slice(m.index+m[0].length,m.index+m[0].length+6);
-      /* bare d.m with month<=12 and no time marker is a date when another time follows */
-      if(m[0].indexOf(".")>-1&&min>=1&&min<=12&&!/στις|ωρα|um\s*$/.test(before)&&!/^\s*uhr/.test(after)&&/(\d{1,2})[:](\d{2})/.test(t.slice(m.index+m[0].length)))continue;
-      return ("0"+h).slice(-2)+":"+m[2];
-    }
-    if(/οκτωμισι|8\s*μισι/.test(t))return "20:30";
-    if(/εννιαμισι|9\s*μισι/.test(t))return "21:30";
-    if(/επταμισι|εφταμισι|7\s*μισι/.test(t))return "19:30";
-    m=t.match(/(?:^|\s)(?:στις|ωρα|κατα τις|um)\s+(\d{1,2})(?:\s*(?:uhr|το βραδυ|απογευμα))?(?![\d:.])/);
-    if(m){var hh=+m[1];if(hh>=1&&hh<=11&&!/um/.test(t.slice(Math.max(0,m.index),m.index+4)))hh+=12;else if(hh>=1&&hh<=11)hh+=12;return ("0"+hh).slice(-2)+":00";}
-    m=t.match(/(?:^|\s)(?:στις|ωρα|κατα τις)\s+(επτα|εφτα|οκτω|εννια|εννεα|δεκα|εντεκα)(?![α-ω])/);
-    if(m)return ("0"+(NUM_WORDS[m[1]]+12)).slice(-2)+":00";
-    return null;
+  function parseTimeInfo(t,context){
+    return window.AlazaniTime.parse(t,{context:context||"restaurant"});
+  }
+  function parseTime(t,context){
+    var info=parseTimeInfo(t,context);
+    return info&&!info.invalid&&!info.ambiguous?info.text:null;
   }
   function isoOf(d){return window.AlazaniDates?window.AlazaniDates.isoDate(d):d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
   function parseDayInfo(t){
@@ -736,15 +743,18 @@
       return {intent:"editSupplier",text:text};
     if(/ποιος (φερνει|εχει|προμηθευει|πουλαει)|ποιοι ειναι οι προμηθευτες|ποτε παραδιδει|μερες παραδοσης|στοιχεια προμηθευτ|επαφη (του|της)|καναλι (του|της)/.test(t))
       return {intent:"supplierInfo",text:text};
-    if(/(κλεινουμε|κλεισιμο|ωραριο)/.test(t)&&parseTime(t)&&/(σημερα|αποψε|νωριτερα|κλεινουμε)/.test(t))
-      return {intent:"hours",time:parseTime(t),hour:+parseTime(t).slice(0,2)};
+    if(/(κλεινουμε|κλεισιμο|ωραριο)/.test(t)&&parseTimeInfo(t,"close")&&/(σημερα|αποψε|νωριτερα|κλεινουμε)/.test(t)){
+      var hInfo=parseTimeInfo(t,"close");
+      return {intent:"hours",time:hInfo.text||null,timeInfo:hInfo,
+        hour:hInfo.h!=null?hInfo.h:null,minutes:hInfo.h!=null?hInfo.h*60+hInfo.min:null};
+    }
     if(/(κλεισε|κλεισιμο|κλειστη|κλειστα|schliesse|schließe|geschlossen)/.test(t)&&/(ημερομηνια|μερα|δευτερα|τριτη|τεταρτη|πεμπτη|παρασκευη|σαββατο|κυριακη|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|αυριο|μεθαυριο|morgen|ubermorgen|\d{1,2}[\/.]\d{1,2}|\d{1,2}\s+(?:ιανουαριου|φεβρουαριου|μαρτιου|απριλιου|μαιου|ιουνιου|ιουλιου|αυγουστου|σεπτεμβριου|οκτωβριου|νοεμβριου|δεκεμβριου|januar|februar|marz|april|mai|juni|juli|august|september|oktober|november|dezember))/.test(t)){
       var cd=parseDayInfo(t);return {intent:"closeDay",day:cd.label,dateIso:cd.dateIso,dayKind:cd.kind,text:text};
     }
     if(((/(βαλε|προσθεσε|κλεισε τραπεζι|νεα κρατηση|κρατηση για|κρατηση αυριο|κρατηση σημερα|κρατηση αποψε|κρατηση μεθαυριο|κρατηση)/.test(t)&&/(κρατηση|τραπεζι)/.test(t))
       ||/(reservierung|tisch reservieren|reserviere)/.test(t))){
       var rd=parseDayInfo(t);
-      return {intent:"addReservation",day:rd.label,dateIso:rd.dateIso,dayKind:rd.kind,time:parseTime(t),persons:parsePersons(t),name:parseName(text,t),text:text};
+      return {intent:"addReservation",day:rd.label,dateIso:rd.dateIso,dayKind:rd.kind,time:parseTime(t),timeInfo:parseTimeInfo(t),persons:parsePersons(t),name:parseName(text,t),text:text};
     }
     if(/(ωραριο|ποτε ανοιγ|τι ωρα ανοιγ|τριτη κλειστα|κυριακη|αργι)/.test(t)&&!/βαλε|κρατηση για|κλεισε τραπεζι/.test(t))return {intent:"shopInfo",topic:"hours"};
     if(/(διευθυνση|που ειναι|που βρισκεται|u-bahn|ubahn|μετρο|parking|παρκινγκ|τηλεφωνο|email)/.test(t))return {intent:"shopInfo",topic:"address"};
@@ -752,7 +762,7 @@
     if(/(chatschapuri|chinkali|mtsvadi|phali|badridschani|tabaka|πιατα|μενου|vegan|χορτοφαγ|κρασι|qvevri|παιδικο μενου|τιμες)/.test(t))return {intent:"shopInfo",topic:"menu"};
     if(/εγκρισ|περιμενουν|περιμενει|ομαδα για/.test(t))return {intent:"approvals"};
     if(/πληροτητα|γεματ|ελευθερα τραπεζ|ποσα τραπεζια|χωραμε/.test(t)){
-      var od=parseDayInfo(t);return {intent:"occupancy",day:od.label,dateIso:od.dateIso,time:parseTime(t)};
+      var od=parseDayInfo(t);return {intent:"occupancy",day:od.label,dateIso:od.dateIso,time:parseTime(t),timeInfo:parseTimeInfo(t)};
     }
     if(/παραγγελ|bestellung|bestelle/.test(t)||/\d+(?:[.,]\d+)?\s*(κιλα|κιλο|kg|kilo|κιβωτ|kisten|τεμαχ|stuck|μπουκαλ|flaschen)/.test(t))return {intent:"supplierOrder",text:text};
     if(/κρατησ|reservierung|ποιοι ερχονται|λιστα βραδιας|αποψε|σημερα|αυριο|μεθαυριο|heute|morgen|ubermorgen/.test(t)){
@@ -851,10 +861,15 @@
         save("alazaniDemoSuppliers",suppliers);renderSuppliers();
         assistantReply("Μπήκε ο προμηθευτής "+selected.name+" ("+selected.category+", "+selected.channel+" "+selected.contact+(selected.days?", παράδοση "+selected.days:"")+"). Τον βλέπεις στη λίστα Παραγγελιών.");
       }else if(a.type==="hours"){
-        OA.closeHour=a.hour;OA.appliedHour=a.hour;
-        notify("Ωράριο σήμερα: κλείνουμε "+a.hour+":00 (μέσω γραμματέα).",false);
+        var closeMin=a.minutes!=null?a.minutes:a.hour*60;
+        var closeTxt=("0"+Math.floor(closeMin/60)).slice(-2)+":"+("0"+(closeMin%60)).slice(-2);
+        var lastTxt=("0"+Math.floor((closeMin-60)/60)).slice(-2)+":"+("0"+((closeMin-60)%60)).slice(-2);
+        OA.closeHour=Math.floor(closeMin/60);OA.appliedHour=Math.floor(closeMin/60);
+        OA.appliedMinutes=closeMin;OA.closeMinutes=closeMin;
+        if(window.OAStateSave)window.OAStateSave();
+        notify("Ωράριο σήμερα: κλείνουμε "+closeTxt+" (μέσω γραμματέα).",false);
         if(typeof oaRender==="function")oaRender();
-        assistantReply("Έγινε. Σήμερα κλείνουμε στις "+a.hour+":00. Τελευταία κράτηση "+(a.hour-1)+":00.");
+        assistantReply("Έγινε. Σήμερα κλείνουμε στις "+closeTxt+". Τελευταία κράτηση "+lastTxt+".");
       }
     }finally{executingPending=false;syncConfirmUI();}
   }
@@ -1020,6 +1035,8 @@
       return;
     }
     if(cmd.intent==="addReservation"){
+      if(cmd.timeInfo&&cmd.timeInfo.ambiguous){assistantReply("Για να μην κάνω λάθος στην ώρα: εννοείς "+cmd.timeInfo.options[0]+" ή "+cmd.timeInfo.options[1]+"; Πες το ξανά με πρωί/βράδυ.");return;}
+      if(cmd.timeInfo&&cmd.timeInfo.invalid){assistantReply("Η ώρα «"+cmd.timeInfo.raw+"» δεν υπάρχει. Πες π.χ. 6:30, 18:30 ή εξίμισι.");return;}
       var missing=[];
       if(!cmd.time)missing.push("ώρα");
       if(!cmd.persons)missing.push("πόσα άτομα");
@@ -1051,9 +1068,9 @@
         assistantReply(dateLabelOf(dateIso)+" ανοίγουμε στις "+openHour+":00. Διάλεξε ώρα από "+openHour+":00 και μετά.");
         return;
       }
-      var lastSeating=(dateIso===isoOf(nowD)&&typeof OA!=="undefined"&&OA.appliedHour)?OA.appliedHour-1:22;
-      if(typeof occMins==="function"&&occMins(cmd.time)>lastSeating*60){
-        assistantReply("Τελευταία κράτηση "+dateLabelOf(dateIso)+" είναι στις "+lastSeating+":00. Διάλεξε νωρίτερη ώρα.");return;
+      var lastSeatingMin=(dateIso===isoOf(nowD)&&typeof OA!=="undefined"&&(OA.appliedMinutes||OA.appliedHour))?((OA.appliedMinutes||OA.appliedHour*60)-60):22*60;
+      if(typeof occMins==="function"&&occMins(cmd.time)>lastSeatingMin){
+        assistantReply("Τελευταία κράτηση "+dateLabelOf(dateIso)+" είναι στις "+("0"+Math.floor(lastSeatingMin/60)).slice(-2)+":"+("0"+(lastSeatingMin%60)).slice(-2)+". Διάλεξε νωρίτερη ώρα.");return;
       }
       var cmdNorm=norm(cmd.text||"");
       var resNotes=[];
@@ -1089,8 +1106,10 @@
       return;
     }
     if(cmd.intent==="hours"){
-      if(cmd.hour<19||cmd.hour>23){assistantReply("Η ώρα κλεισίματος μπαίνει από 19:00 έως 23:00.");return;}
-      askConfirm({type:"hours",hour:cmd.hour},"Να βάλω για σήμερα κλείσιμο στις "+cmd.hour+":00;");
+      if(cmd.timeInfo&&cmd.timeInfo.ambiguous){assistantReply("Για να μην κάνω λάθος: κλείσιμο "+cmd.timeInfo.options[0]+" ή "+cmd.timeInfo.options[1]+"; Πες το με πρωί/βράδυ.");return;}
+      if(cmd.timeInfo&&cmd.timeInfo.invalid){assistantReply("Η ώρα «"+cmd.timeInfo.raw+"» δεν υπάρχει. Πες π.χ. «κλείνουμε 8:30» ή «κλείνουμε οκτώμισι».");return;}
+      if(cmd.minutes<19*60||cmd.minutes>23*60){assistantReply("Η ώρα κλεισίματος μπαίνει από 19:00 έως 23:00.");return;}
+      askConfirm({type:"hours",hour:cmd.hour,minutes:cmd.minutes},"Να βάλω για σήμερα κλείσιμο στις "+cmd.time+";");
       return;
     }
     if(cmd.intent==="supplierOrder"){

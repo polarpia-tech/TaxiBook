@@ -232,51 +232,12 @@ function eveningHour(h){ return h < 12 ? h + 12 : h; }
 /* {h,min} | {invalid:true,raw} | null. 19:75 / 25:00 are invalid;
    19.30 Uhr is 19:30; 12.01 without Uhr is a date, not 12:01. */
 function parseTimeDetailed(t){
-  var low = t.toLowerCase();
-  var m;
-  if ((m = low.match(/\bhalb\s+(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\b/))) {
-    var hh = eveningHour(HOUR_WORDS[m[1]]) - 1;
-    return {h: hh, min: 30};
-  }
-  if ((m = low.match(/(εφτάμισι|επτάμισι|οχτώμισι|οκτώμισι|εννιάμισι|εξίμισι|πεντέμισι)/))) {
-    var base = {"εφτάμισι":19,"επτάμισι":19,"οχτώμισι":20,"οκτώμισι":20,"εννιάμισι":21,"εξίμισι":18,"πεντέμισι":17}[m[1]];
-    return {h: base, min: 30};
-  }
-  var re = /(\d{1,2})([:.])(\d{2})(?!\d)/g;
-  while ((m = re.exec(t)) !== null) {
-    var before = t.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
-    var after = t.slice(m.index + m[0].length, m.index + m[0].length + 10).toLowerCase();
-    if (/^[\/.]\d{2,4}/.test(after)) continue; /* d.m.yyyy date */
-    if (m[2] === "." && !/^\s*uhr/.test(after) && !/\b(um|στις|στη|ώρα|ωρα)\s*$/.test(before)) {
-      /* dot form: a date (12.01) unless minutes cannot be a month */
-      if (+m[3] <= 12 && +m[1] <= 31) continue;
-      if (+m[1] > 23) continue; /* 31.02 is a (bad) date, handled there */
-    }
-    var h = +m[1], min = +m[3];
-    if (h > 23 || min > 59) return {invalid: true, raw: m[0]};
-    return {h: h, min: min};
-  }
-  if ((m = low.match(/(?:στις|στη|ώρα|ωρα|κατά τις|κατα τις|um)\s*(\d{1,2})(?!\d)\s*(uhr|pm|am)?/))) {
-    var h2 = +m[1];
-    if (h2 > 23) return {invalid: true, raw: m[0]};
-    if (m[2] === "pm" && h2 < 12) h2 += 12;
-    else if (!m[2]) h2 = eveningHour(h2);
-    return {h: h2, min: 0};
-  }
-  if ((m = low.match(/(?:στις|στη|κατά τις|κατα τις|um)\s+([a-zäöüßά-ώ]+)(?:\s+και\s+μισή|\s+und\s+halb)?/)) &&
-      HOUR_WORDS[m[1]] != null) {
-    return {h: eveningHour(HOUR_WORDS[m[1]]), min: /μισή/.test(m[0]) ? 30 : 0};
-  }
-  if ((m = low.match(/\b(\d{1,2})\s*uhr\b/))) {
-    var h3 = +m[1];
-    if (h3 > 23) return {invalid: true, raw: m[0]};
-    return {h: eveningHour(h3), min: 0};
-  }
-  return null;
+  /* Universal parser (app0): 6:30 and 18:30, εξίμισι, halb sieben… */
+  return window.AlazaniTime.parse(t, {context: "restaurant"});
 }
 function parseTime(t){
   var tm = parseTimeDetailed(t);
-  return tm && !tm.invalid ? {h: tm.h, min: tm.min} : null;
+  return tm && !tm.invalid && !tm.ambiguous ? {h: tm.h, min: tm.min} : null;
 }
 
 /* ---------- persons / name ---------- */
@@ -346,6 +307,7 @@ var T = {
       ". Τελευταία κράτηση " + occFmt(lastMin) + ". Σας βολεύει;"; },
     invalidDate:function(raw){ return "Η ημερομηνία «" + raw + "» δεν υπάρχει. Ποια μέρα σας βολεύει; Π.χ. «Σάββατο» ή «14/02»."; },
     invalidTime:function(raw){ return "Η ώρα «" + raw + "» δεν υπάρχει. Τι ώρα σας βολεύει; Π.χ. 19:30."; },
+    ambiguousTime:function(raw, options){ return "Για να μην κάνω λάθος: εννοείτε " + options[0] + " ή " + options[1] + ";"; },
     pastDate:function(iso){ return "Η " + dateLabel(iso) + " πέρασε ήδη. Ποια επόμενη μέρα σας βολεύει;"; },
     pastDateNextYear:function(iso, nextIso){ return "Η " + dateLabel(iso) + " πέρασε φέτος. Εννοείτε " +
       dateLabel(nextIso) + " " + nextIso.slice(0, 4) + ";"; },
@@ -398,6 +360,7 @@ var T = {
       " Uhr. Letzte Reservierung " + occFmt(lastMin) + " Uhr. Passt Ihnen das?"; },
     invalidDate:function(raw){ return "Das Datum „" + raw + "“ gibt es nicht. Welcher Tag passt Ihnen? Z. B. „Samstag“ oder „14.02.“."; },
     invalidTime:function(raw){ return "Die Uhrzeit „" + raw + "“ gibt es nicht. Um wie viel Uhr passt es Ihnen? Z. B. 19.30 Uhr."; },
+    ambiguousTime:function(raw, options){ return "Damit ich mich nicht irre: meinen Sie " + options[0] + " oder " + options[1] + " Uhr?"; },
     pastDate:function(iso){ return "Der " + dateLabelDe(iso) + " ist schon vorbei. Welcher kommende Tag passt Ihnen?"; },
     pastDateNextYear:function(iso, nextIso){ return "Der " + dateLabelDe(iso) + " ist dieses Jahr schon vorbei. Meinen Sie den " +
       dateLabelDe(nextIso) + " " + nextIso.slice(0, 4) + "?"; },
@@ -496,13 +459,8 @@ function parseFields(text, p){
     }
   }
   if (!fields.timeInfo && p.awaiting === "time") {
-    var bareHour = text.trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
-    if (bareHour) {
-      var h = +bareHour[1], min = bareHour[2] ? +bareHour[2] : 0;
-      fields.timeInfo = (h > 23 || min > 59)
-        ? {invalid: true, raw: text.trim()}
-        : {h: bareHour[2] ? h : eveningHour(h), min: min};
-    }
+    fields.timeInfo = window.AlazaniTime.parse(text,
+      {context: "restaurant", allowBareHour: true});
   }
   if (!fields.name && p.awaiting === "name") fields.name = plausibleBareName(text);
   return fields;
@@ -516,7 +474,7 @@ function applyFields(p, fields, opts){
     p.dateIso = fields.dayInfo.dateIso;
     p.explicitDate = fields.dayInfo.explicit || null;
   }
-  if (fields.timeInfo && !fields.timeInfo.invalid) {
+  if (fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous) {
     var tm = {h: fields.timeInfo.h, min: fields.timeInfo.min};
     if (!p.time || fmtTime(p.time) !== fmtTime(tm)) changed.push("time");
     p.time = tm;
@@ -703,7 +661,7 @@ function engineReply(rawText, opts){
   var yn = yesNo(text);
   var correction = hasCorrectionMarker(text);
   var fieldChange = !!(fields.dayInfo && !fields.dayInfo.invalidDate ||
-    fields.timeInfo && !fields.timeInfo.invalid || fields.persons || fields.name || fields.room);
+    fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous || fields.persons || fields.name || fields.room);
 
   function proceed(prefix){
     var gate = slotGate(p);
@@ -844,6 +802,14 @@ function engineReply(rawText, opts){
     savePending();
     return t.invalidTime(fields.timeInfo.raw);
   }
+  if (fields.timeInfo && fields.timeInfo.ambiguous) {
+    var keepAmbTime = p.time;
+    applyFields(p, fields);
+    p.time = keepAmbTime;
+    p.awaiting = "time";
+    savePending();
+    return t.ambiguousTime(fields.timeInfo.raw, fields.timeInfo.options);
+  }
   if (fields.dayInfo && fields.dayInfo.pastDate) {
     applyFields(p, fields, {skipDay: true});
     if (!fields.dayInfo.hasYear) {
@@ -863,7 +829,7 @@ function engineReply(rawText, opts){
   /* --- FAQ questions (incl. chips) without losing a half booking --- */
   var keys = faqKeys(text);
   var strongBooking = !!(fields.persons ||
-    (fields.timeInfo && !fields.timeInfo.invalid) ||
+    (fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous) ||
     (/(κράτηση|κρατηση|reservierung|reservieren|τραπέζι|tisch)/i.test(text) && fields.dayInfo));
   if (keys.length && (isQuestionText(text) || !strongBooking) && !strongBooking) {
     var answer = faqAnswer(keys, p.lang);

@@ -185,6 +185,198 @@ function personsLabel(n, lang){
   return n + (n === 1 ? " άτομο" : " άτομα");
 }
 window.personsLabel = personsLabel;
+/* ---------- universal time expressions (logic only, display unchanged) ----------
+   One parser for customer channels, owner secretary, manual-via-secretary,
+   closing hours and supplier delivery. Understands 18:30 and 6:30 alike,
+   6.30 / 6,30, εξίμισι, επτά και τέταρτο, εννέα παρά τέταρτο, Greek and
+   German number words, halb sieben, viertel nach/vor, zwanzig Uhr dreißig,
+   19.30 Uhr, and πρωί/μεσημέρι/απόγευμα/βράδυ qualifiers. Context decides
+   a bare 12-hour value: restaurant/close = evening, delivery = morning
+   6–11 / afternoon 12–4, with 4–5 delivery (and 12 closing) ambiguous. */
+var AlazaniTime = (function(){
+  function norm(s){
+    return String(s || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss");
+  }
+  var EL_H = {μια:1,ενα:1,δυο:2,τρεις:3,τρια:3,τεσσερις:4,τεσσερα:4,πεντε:5,εξι:6,
+    επτα:7,εφτα:7,οκτω:8,οχτω:8,εννια:9,εννεα:9,δεκα:10,εντεκα:11,δωδεκα:12,
+    δεκατρεις:13,δεκατρια:13,δεκατεσσερις:14,δεκατεσσερα:14,δεκαπεντε:15,
+    δεκαεξι:16,δεκαεπτα:17,δεκαεφτα:17,δεκαοκτω:18,δεκαοχτω:18,δεκαεννια:19,
+    δεκαεννεα:19,εικοσι:20};
+  var DE_H = {eins:1,ein:1,eine:1,zwei:2,drei:3,vier:4,funf:5,sechs:6,sieben:7,
+    acht:8,neun:9,zehn:10,elf:11,zwolf:12,dreizehn:13,vierzehn:14,funfzehn:15,
+    sechzehn:16,siebzehn:17,achtzehn:18,neunzehn:19,zwanzig:20};
+  var EL_M = {πεντε:5,δεκα:10,τεταρτο:15,εικοσι:20,μισι:30,μιση:30,τριαντα:30,
+    σαραντα:40,πενηντα:50};
+  var DE_M = {funf:5,zehn:10,viertel:15,zwanzig:20,halb:30,dreissig:30,
+    vierzig:40,funfzig:50};
+  /* compound minute/hour words: είκοσι πέντε, einundzwanzig, dreiundzwanzig */
+  function wordNum(w, lang){
+    if (lang === "el") {
+      if (EL_H[w] != null) return EL_H[w];
+      var m = w.match(/^εικοσι\s+(μια|ενα|δυο|τρεις|τρια)$/);
+      if (m) return 20 + EL_H[m[1]];
+      return null;
+    }
+    if (DE_H[w] != null) return DE_H[w];
+    var d = w.match(/^(ein|zwei|drei)undzwanzig$/);
+    if (d) return 20 + DE_H[d[1] === "ein" ? "eins" : d[1]];
+    return null;
+  }
+  function minuteWord(s, lang){
+    s = s.trim();
+    if (/^\d{1,2}$/.test(s)) return +s;
+    var map = lang === "el" ? EL_M : DE_M;
+    if (map[s] != null) return map[s];
+    var parts = s.split(/\s+/);
+    if (parts.length === 2 && map[parts[0]] != null) {
+      var tail = wordNum(parts[1], lang);
+      if (tail != null && tail < 10) return map[parts[0]] + tail;
+    }
+    if (lang === "de") {
+      var c = s.match(/^(ein|zwei|drei|vier|funf|sechs|sieben|acht|neun)und(dreissig|vierzig|funfzig)$/);
+      if (c) return DE_M[c[2]] + wordNum(c[1], "de");
+    }
+    return null;
+  }
+  var EL_HOUR_RE = "(?:εικοσι\\s+(?:μια|ενα|δυο|τρεις|τρια)|μια|ενα|δυο|τρεις|τρια|τεσσερις|τεσσερα|πεντε|εξι|επτα|εφτα|οκτω|οχτω|εννια|εννεα|δεκα|εντεκα|δωδεκα|δεκατρεις|δεκατρια|δεκατεσσερις|δεκατεσσερα|δεκαπεντε|δεκαεξι|δεκαεπτα|δεκαεφτα|δεκαοκτω|δεκαοχτω|δεκαεννια|δεκαεννεα|εικοσι)";
+  var DE_HOUR_RE = "(?:(?:ein|zwei|drei)undzwanzig|eins|ein|eine|zwei|drei|vier|funf|sechs|sieben|acht|neun|zehn|elf|zwolf|dreizehn|vierzehn|funfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig)";
+  var EL_MIN_RE = "(?:\\d{1,2}|τεταρτο|μισι|μιση|(?:εικοσι|τριαντα|σαραντα|πενηντα)(?:\\s+(?:πεντε|εξι|επτα|εφτα|οκτω|οχτω|εννια|εννεα))?|πεντε|δεκα)";
+  var DE_MIN_RE = "(?:\\d{1,2}|viertel|halb|(?:ein|zwei|drei|vier|funf|sechs|sieben|acht|neun)und(?:dreissig|vierzig|funfzig)|dreissig|vierzig|funfzig|zwanzig|zehn|funf)";
+  var PERIODS = [
+    ["morning", /(?:^|\s)(πρωι|morgens|vormittags|am)(?![α-ωa-z])/],
+    ["midday", /(?:^|\s)(μεσημερι|mittags|mittag)(?![α-ωa-z])/],
+    ["afternoon", /(?:^|\s)(απογευμα|nachmittags|nachmittag)(?![α-ωa-z])/],
+    ["evening", /(?:^|\s)(βραδυ|αποψε|abends|abend|pm)(?![α-ωa-z])/],
+    ["night", /(?:^|\s)(νυχτα|nachts|nacht)(?![α-ωa-z])/]
+  ];
+  function periodNear(text, index, len){
+    var win = text.slice(Math.max(0, index - 28), index + len + 28);
+    for (var i = 0; i < PERIODS.length; i++)
+      if (PERIODS[i][1].test(win)) return PERIODS[i][0];
+    return null;
+  }
+  function fmt(h, min){ return ("0" + h).slice(-2) + ":" + ("0" + min).slice(-2); }
+  function resolve(h, min, period, context, raw){
+    if (h > 23 || min > 59) return {invalid: true, raw: raw};
+    if (h > 12 || period === "explicit24")
+      return {h: h, min: min, raw: raw, text: fmt(h, min)};
+    if (period === "morning") { var mh = h === 12 ? 12 : h; return {h: mh, min: min, raw: raw, text: fmt(mh, min)}; }
+    if (period === "midday") { var dh = h === 12 ? 12 : h + 12; return {h: dh, min: min, raw: raw, text: fmt(dh, min)}; }
+    if (period === "afternoon" || period === "evening") {
+      var eh = h === 12 ? 12 : h + 12;
+      if (eh > 23) return {invalid: true, raw: raw};
+      return {h: eh, min: min, raw: raw, text: fmt(eh, min)};
+    }
+    if (period === "night") {
+      var nh = h === 12 ? 0 : (h <= 5 ? h : h + 12);
+      return {h: nh, min: min, raw: raw, text: fmt(nh, min)};
+    }
+    if (context === "delivery") {
+      if (h >= 6 && h <= 11) return {h: h, min: min, raw: raw, text: fmt(h, min)};
+      if (h === 12 || h <= 3) { var ah = h === 12 ? 12 : h + 12; return {h: ah, min: min, raw: raw, text: fmt(ah, min)}; }
+      /* 4–5 delivery: early morning or afternoon — ask, never guess */
+      return {ambiguous: true, raw: raw, options: [fmt(h, min), fmt(h + 12, min)]};
+    }
+    if (context === "close" && h === 12)
+      return {ambiguous: true, raw: raw, options: ["12:00", "00:00"]};
+    /* restaurant / close / secretary: bare 1–11 is afternoon/evening */
+    var rh = h === 12 ? 12 : h + 12;
+    return {h: rh, min: min, raw: raw, text: fmt(rh, min)};
+  }
+  function parse(text, opts){
+    opts = opts || {};
+    var context = opts.context || "restaurant";
+    var rawText = String(text || "");
+    var t = " " + norm(rawText).replace(/\s+/g, " ") + " ";
+    var m;
+    function done(h, min, match, periodOverride){
+      var period = periodOverride !== undefined ? periodOverride
+        : periodNear(t, match.index, match[0].length);
+      return resolve(h, min, period, context, match[0].trim());
+    }
+    /* German: fünf vor/nach halb acht, viertel nach/vor, halb sieben,
+       fünf/zehn/zwanzig nach/vor acht */
+    m = t.match(new RegExp("\\b(funf|zehn|zwanzig|viertel)\\s+(nach|vor)\\s+halb\\s+(" + DE_HOUR_RE + ")(?![a-z])"));
+    if (m) {
+      var base = wordNum(m[3], "de") - 1, delta = minuteWord(m[1], "de");
+      var total = base * 60 + 30 + (m[2] === "nach" ? delta : -delta);
+      return done(Math.floor(total / 60), total % 60, m);
+    }
+    m = t.match(new RegExp("\\bhalb\\s+(" + DE_HOUR_RE + ")(?![a-z])"));
+    if (m) return done(wordNum(m[1], "de") - 1, 30, m);
+    m = t.match(new RegExp("\\b(viertel|funf|zehn|zwanzig)\\s+(nach|vor)\\s+(" + DE_HOUR_RE + ")(?![a-z])"));
+    if (m) {
+      var tot2 = wordNum(m[3], "de") * 60 + (m[2] === "nach" ? minuteWord(m[1], "de") : -minuteWord(m[1], "de"));
+      return done(Math.floor(tot2 / 60), ((tot2 % 60) + 60) % 60, m);
+    }
+    /* Greek -μισι compounds, accented or not: εξίμισι, οκτώμισι, δυόμισι… */
+    m = t.match(/(?:^|\s)(μιαμισι|δυομισι|τρεισημισι|τεσσεραμισι|πεντεμισι|εξιμισι|επταμισι|εφταμισι|οκτωμισι|οχτωμισι|εννιαμισι|δεκαμισι|εντεκαμισι|δωδεκαμισι)(?![α-ω])/);
+    if (m) {
+      var half = {μιαμισι:1,δυομισι:2,τρεισημισι:3,τεσσεραμισι:4,πεντεμισι:5,εξιμισι:6,
+        επταμισι:7,εφταμισι:7,οκτωμισι:8,οχτωμισι:8,εννιαμισι:9,δεκαμισι:10,
+        εντεκαμισι:11,δωδεκαμισι:12}[m[1]];
+      return done(half, 30, m);
+    }
+    /* Greek: εννέα παρά τέταρτο / επτά και τέταρτο / έξι και μισή /
+       οκτώ και είκοσι πέντε / 9 παρά 5 / 7 και 20 */
+    m = t.match(new RegExp("(?:^|\\s)(" + EL_HOUR_RE + "|\\d{1,2})\\s+(παρα|και)\\s+(" + EL_MIN_RE + ")(?![α-ω0-9])"));
+    if (m && !/^\d+$/.test(m[1]) || (m && /(?:στις|στη|ωρα|κατα τις)\s*$/.test(t.slice(0, m.index + 1)))) {
+      var gh = /^\d+$/.test(m[1]) ? +m[1] : wordNum(m[1], "el");
+      var gm = minuteWord(m[3], "el");
+      if (gh != null && gm != null) {
+        if (gm > 59) return {invalid: true, raw: m[0].trim()};
+        var gt = gh * 60 + (m[2] === "παρα" ? -gm : gm);
+        return done(Math.floor(gt / 60), ((gt % 60) + 60) % 60, m);
+      }
+    }
+    /* German/Greek number-word clock: zwanzig Uhr dreißig, sechs Uhr dreißig,
+       ώρα έξι και τριάντα handled above; στις έξι, um sieben */
+    m = t.match(new RegExp("\\b(" + DE_HOUR_RE + ")\\s+uhr(?:\\s+(" + DE_MIN_RE + "))?(?![a-z0-9])"));
+    if (m) {
+      var dh2 = wordNum(m[1], "de"), dm2 = m[2] ? minuteWord(m[2], "de") : 0;
+      if (dm2 == null || dm2 > 59) return {invalid: true, raw: m[0].trim()};
+      return done(dh2, dm2, m, dh2 > 12 ? "explicit24" : undefined);
+    }
+    /* Numeric h:mm / h.mm / h,mm. Colon is always a time; dot/comma needs
+       a time marker, Uhr/period, delivery context, or minutes > 12, and
+       never a following unit (6,30 κιλά is a quantity) or year (date). */
+    var re = /(\d{1,2})([:.,])(\d{2})(?!\d)/g;
+    while ((m = re.exec(t)) !== null) {
+      var before = t.slice(Math.max(0, m.index - 24), m.index);
+      var after = t.slice(m.index + m[0].length, m.index + m[0].length + 16);
+      if (/^[\/.]\d{2,4}/.test(after)) continue;
+      if (/^\s*(κιλα|κιλο|kg|kilo|κιβωτ|τεμαχ|μπουκαλ|ευρω|€|ατομα|personen)/.test(after)) continue;
+      var marker = /(?:στις|στη|ωρα|κατα τις|um|παραδοση|lieferung)\s*$/.test(before) ||
+        /^\s*(uhr|πρωι|μεσημερι|απογευμα|βραδυ|morgens|mittags|nachmittags|abends|am|pm)(?![α-ωa-z])/.test(after);
+      if (m[2] !== ":" && !marker && +m[3] <= 12 && context !== "delivery") continue;
+      if (m[2] !== ":" && !marker && +m[1] > 23) continue; /* 31.02 bad date */
+      var nh2 = +m[1], nm2 = +m[3];
+      if (nh2 > 23 || nm2 > 59) return {invalid: true, raw: m[0]};
+      return done(nh2, nm2, m, nh2 > 12 ? "explicit24" : undefined);
+    }
+    /* Bare hour with marker/period/Uhr: στις 6, ώρα 18, um 7, 6 Uhr,
+       στις έξι, um sieben, έξι το βράδυ, 6 το απόγευμα */
+    m = t.match(new RegExp("(?:στις|στη|ωρα|κατα τις|um)\\s+(\\d{1,2}|" + EL_HOUR_RE + "|" + DE_HOUR_RE + ")(?:\\s+(uhr))?(?![α-ωa-z0-9])"));
+    if (!m) m = t.match(new RegExp("(?:^|\\s)(\\d{1,2}|" + EL_HOUR_RE + "|" + DE_HOUR_RE + ")\\s+(?:uhr|το\\s+(?:πρωι|μεσημερι|απογευμα|βραδυ)|(?:πρωι|μεσημερι|απογευμα|βραδυ|morgens|mittags|nachmittags|abends))(?![α-ωa-z])"));
+    if (m) {
+      var bh = /^\d+$/.test(m[1]) ? +m[1] : (wordNum(m[1], "el") != null ? wordNum(m[1], "el") : wordNum(m[1], "de"));
+      if (bh == null || bh > 23) return {invalid: true, raw: m[0].trim()};
+      return done(bh, 0, m, bh > 12 ? "explicit24" : undefined);
+    }
+    if (opts.allowBareHour) {
+      m = t.trim().match(/^(\d{1,2})$/);
+      if (m) {
+        if (+m[1] > 23) return {invalid: true, raw: m[0]};
+        return done(+m[1], 0, {index: 0, 0: m[0]}, +m[1] > 12 ? "explicit24" : undefined);
+      }
+    }
+    return null;
+  }
+  return {parse: parse, norm: norm, fmt: fmt};
+})();
+window.AlazaniTime = AlazaniTime;
+
 
 /* ---------- reservations: normalise, seed, persist ---------- */
 var ROOM_CAPS = {main: 62, lounge: 26, terrace: null}; /* terrace capacity unconfirmed: never invent a number */
