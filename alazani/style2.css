@@ -1287,3 +1287,14 @@ body{background:radial-gradient(980px 760px at -14% 112%,rgba(18,163,95,.14),tra
 /* Supplier form: closed until + Νέος προμηθευτής / Επεξεργασία */
 .supplier-form[hidden]{display:none!important}
 .supplier-form{animation:resPop .35s var(--spring) both}
+
+/* Suppliers: compact two-column boxes, many fit without long scroll */
+.supplier-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.supplier-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;border-radius:18px;padding:12px;min-height:118px}
+.supplier-row.on{background:linear-gradient(160deg,#2b3d32,#1c2821 60%);box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 0 0 2px rgba(62,207,142,.75)}
+.supplier-main{flex:1;padding:0;text-align:left}
+.supplier-name{font-size:1rem;line-height:1.2;margin-bottom:4px}
+.supplier-main small{font-size:.82rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.supplier-action{font-size:.78rem;margin-top:6px;color:#7ee2ae}
+.supplier-row .supplier-edit{align-self:flex-start;padding:7px 10px;font-size:.78rem}
+@media(max-width:360px){.supplier-grid{grid-template-columns:1fr 1fr;gap:8px}.supplier-row{padding:10px;min-height:108px}}
