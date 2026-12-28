@@ -1375,3 +1375,65 @@ body[data-mode="customer"] .topbar h1,body[data-mode="customer"] #appScreenTitle
 .order-success b{font-size:1.45rem}.order-success span{color:#d8e6dc;line-height:1.5;overflow-wrap:anywhere}
 .order-success .order-actions{width:100%;margin-top:10px}
 @media(max-width:380px){.orders-tabs button{font-size:.8rem;padding:11px 2px}}
+
+/* Audit v41: presentation spacing/back/customer entry, badges, bookings, PIN */
+body[data-mode="customer"] #soundBtn{display:none!important}
+.pres-screen{max-width:1120px;margin:0 auto;padding-left:16px;padding-right:16px}
+.pres-back{display:flex;align-items:center;gap:14px;margin:14px 0 18px}
+.pres-back span{font-weight:900;color:var(--gold)}
+.pres-backbtn{border:0;border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.10);color:#fff;font-weight:900;cursor:pointer}
+.customer-tools{margin:0 0 14px}
+.channel-tabs{margin-bottom:10px}
+.channel-demo-note{line-height:1.55;margin:10px 2px 16px;color:#d8e6dc}
+.hero{gap:28px;margin:18px 0 24px}
+.facts,.dishes{gap:9px;margin-top:16px}
+.pres-menu{gap:14px;margin:22px 0}
+.pres-note{line-height:1.65;margin:18px 2px 28px}
+.features-head,.rules-head,.pricing-head{margin:10px 0 24px;line-height:1.6}
+.fgrid,.rgrid,.plans,.terms,.cgrid{gap:18px}
+.feat,.rule,.plan,.term,.chart{line-height:1.55}
+.feat .ex{margin-top:14px;display:grid;gap:9px}
+.pricing{padding-bottom:28px}
+footer{line-height:1.65;padding:22px 4px 34px}
+.form-feedback{margin:10px 0;color:#ffb3a6;font-weight:850;line-height:1.45}
+.form-feedback[hidden]{display:none!important}
+.pin-recovery{display:block;width:100%;margin-top:12px;border:0;border-radius:999px;padding:13px;background:rgba(255,255,255,.10);color:#fff;font-weight:900;cursor:pointer}
+.pin-recovery-note{color:var(--muted);line-height:1.45;font-size:.88rem;margin:9px 2px 0}
+.pin-change{display:grid;gap:12px;padding:16px}
+.pin-change[hidden]{display:none!important}
+.pin-change label{display:grid;gap:6px;font-weight:800}
+.oa-active-badge{margin-left:auto;border-radius:999px;padding:5px 10px;background:rgba(62,207,142,.18);color:#bff5d8;font-size:.78rem;font-weight:900;white-space:nowrap}
+.oa-active-badge.warn{background:rgba(255,122,102,.20);color:#ffc4b8}
+.oa-active-badge[hidden]{display:none!important}
+.more-item .oa-active-badge+.chev{margin-left:8px}
+.oa-confirm{border:1px solid rgba(255,190,90,.45);background:rgba(255,190,90,.10);border-radius:20px;padding:18px;margin:16px 0;line-height:1.55}
+.oa-confirm ul{margin:10px 0;padding-left:20px}
+.takeover-list{display:grid;gap:9px;margin:14px 0 18px}
+.takeover-pick{display:grid;gap:2px;text-align:left;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 15px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.takeover-pick small{color:var(--muted)}
+.takeover-pick.on{border-color:var(--gold);background:rgba(255,205,110,.13)}
+.takeover-pick:disabled{opacity:.45;cursor:not-allowed}
+.booking-tools{display:grid;gap:8px;margin:4px 0 14px}
+.booking-count{margin:2px;color:var(--muted);font-weight:800}
+.booking-edit{display:grid;gap:11px;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:17px;margin:0 0 16px;background:rgba(255,255,255,.05)}
+.booking-edit[hidden]{display:none!important}
+.booking-edit h3{margin:0}
+.booking-edit label{display:grid;gap:6px;font-weight:800}
+.booking-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.booking-actions button{border:0;border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.11);color:#fff;font-weight:900;cursor:pointer}
+.booking-actions button.danger{background:rgba(255,122,102,.20);color:#ffc4b8}
+.res[hidden],.day-head[hidden]{display:none!important}
+.res.is-cancelled,.res.is-noshow{opacity:.72}
+.badge.cancelled{background:rgba(255,122,102,.22);color:#ffc4b8}
+.badge.noshow{background:rgba(255,190,90,.22);color:#ffe1ae}
+.badge.past{background:rgba(255,255,255,.13);color:#d8e6dc}
+@media(max-width:640px){
+  .pres-screen{padding-left:12px;padding-right:12px}
+  .hero{gap:18px}
+  .pres-menu{gap:11px}
+  .customer-tools button{padding:9px 11px}
+  .booking-actions button{flex:1 1 auto}
+}
+
+/* v41 integration */
+.supplier-delete{color:#ffb4a2}.order-message-details{margin-top:8px;white-space:pre-wrap}.order-timeline li.problem{color:#ffb4a2}button.listening{outline:2px solid var(--gold,#d8a94e)}button:disabled{opacity:.55}.voice-lang-label{display:flex;gap:8px;align-items:center;margin:8px 0}.voice-lang-label select{min-height:40px;border-radius:12px}

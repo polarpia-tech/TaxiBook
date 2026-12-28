@@ -1,157 +1,1122 @@
-
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
 function lic(n){ return '<svg class="lic" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
 var chatEl = $("chat"), inputEl = $("input");
 
+/* ---------- persistence (demo state survives reload) ----------
+   Keys other files may clear on presentation reset:
+     alazaniDemoReservationsV1, alazaniDemoNotificationsV1,
+     alazaniDemoSoundOnV1, alazaniDemoUndoV1
+   …or simply call window.resetAlazaniDemoState(). A ?reset=1 URL
+   (the existing presentation-reset route) also clears them here. */
+var LS_RES = "alazaniDemoReservationsV1";
+var LS_NOTIF = "alazaniDemoNotificationsV1";
+var LS_SOUND = "alazaniDemoSoundOnV1";
+var LS_UNDO = "alazaniDemoUndoV1";
+function lsGet(key){ try { return localStorage.getItem(key); } catch(e){ return null; } }
+function lsSet(key, val){ try { localStorage.setItem(key, val); } catch(e){} }
+function lsDel(key){ try { localStorage.removeItem(key); } catch(e){} }
+function lsJson(key, fallback){
+  var raw = lsGet(key);
+  if (!raw) return fallback;
+  try { var v = JSON.parse(raw); return v == null ? fallback : v; } catch(e){ return fallback; }
+}
+try {
+  if (/[?&]reset=1(?:&|$)/.test(location.search)) {
+    [LS_RES, LS_NOTIF, LS_SOUND, LS_UNDO].forEach(lsDel);
+  }
+} catch(e){}
+function emitAlazani(name, detail){
+  try { window.dispatchEvent(new CustomEvent(name, {detail: detail})); } catch(e){}
+}
+
 /* ---------- sound ---------- */
-var audioCtx = null, soundOn = false;
-$("soundBtn").addEventListener("click", function(){
+var audioCtx = null;
+var soundOn = lsGet(LS_SOUND) === "1";
+var alertTimer = null, alertNodes = [], alertTestPlaying = false, alertPlaysLeft = 0;
+function ensureAudio(){
   if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  soundOn = !soundOn;
-  this.classList.toggle("on", soundOn);
+  if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e){} }
+  return audioCtx;
+}
+function applySoundButton(){
+  var b = $("soundBtn"); if (!b) return;
+  b.classList.toggle("on", soundOn);
   /* label and width never change, so the top bar cannot overflow;
      the gold colour + aria-pressed carry the on/off state */
-  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  this.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων";
-  if (soundOn) chime(false); else stopApprovalAlert();
-});
-var alertTimer=null, alertNodes=[];
-function stopApprovalAlert(){
-  if(alertTimer){clearInterval(alertTimer);alertTimer=null;}
-  alertNodes.forEach(function(n){try{n.stop();}catch(e){}});alertNodes=[];
+  b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  b.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων";
 }
-window.stopApprovalAlert=stopApprovalAlert;
-function alertTone(freq,start,dur,gainVal){
-  var o=audioCtx.createOscillator(),g=audioCtx.createGain(),comp=audioCtx.createDynamicsCompressor();
-  o.type="triangle";o.frequency.value=freq;
-  g.gain.setValueAtTime(0.0001,start);
-  g.gain.exponentialRampToValueAtTime(gainVal,start+0.03);
-  g.gain.setValueAtTime(gainVal,start+dur-0.08);
-  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
-  o.connect(g);g.connect(comp);comp.connect(audioCtx.destination);
-  o.start(start);o.stop(start+dur+0.05);alertNodes.push(o);
+function setNotificationSound(on, opts){
+  opts = opts || {};
+  soundOn = !!on;
+  lsSet(LS_SOUND, soundOn ? "1" : "0");
+  applySoundButton();
+  if (soundOn) { ensureAudio(); if (opts.preview !== false) chime(false); }
+  else stopApprovalAlert();
+  emitAlazani("alazani:sound-changed", {soundOn: soundOn});
+  return soundOn;
+}
+window.setNotificationSound = setNotificationSound;
+window.isNotificationSoundOn = function(){ return soundOn; };
+if ($("soundBtn")) $("soundBtn").addEventListener("click", function(){
+  setNotificationSound(!soundOn);
+});
+applySoundButton();
+/* A restored "on" preference cannot start audio before a user gesture;
+   unlock the context on the first gesture instead of chiming on load. */
+if (soundOn) {
+  var unlockAudio = function(){
+    ensureAudio();
+    document.removeEventListener("pointerdown", unlockAudio);
+    document.removeEventListener("keydown", unlockAudio);
+  };
+  document.addEventListener("pointerdown", unlockAudio);
+  document.addEventListener("keydown", unlockAudio);
+}
+function updateTestSoundButton(){
+  var b = $("testSoundBtn"); if (!b) return;
+  b.setAttribute("data-testing", alertTestPlaying ? "true" : "false");
+  var sm = b.querySelector("small");
+  if (sm) sm.textContent = alertTestPlaying
+    ? "Δοκιμή ήχου σε εξέλιξη — πάτα ξανά για διακοπή"
+    : (soundOn ? "Ήχος ενεργός — πάτα για δοκιμή" : "Πάτα για ενεργοποίηση και δοκιμή ήχου");
+}
+function stopApprovalAlert(){
+  if (alertTimer) { clearInterval(alertTimer); alertTimer = null; }
+  alertPlaysLeft = 0;
+  alertNodes.forEach(function(n){ try { n.stop(); } catch(e){} });
+  alertNodes = [];
+  if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
+}
+window.stopApprovalAlert = stopApprovalAlert;
+window.isAlertSoundTesting = function(){ return alertTestPlaying; };
+function alertTone(freq, start, dur, gainVal){
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain(),
+      comp = audioCtx.createDynamicsCompressor();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(gainVal, start + 0.03);
+  g.gain.setValueAtTime(gainVal, start + dur - 0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(comp); comp.connect(audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.05); alertNodes.push(o);
 }
 function playAlert(important){
-  if(!soundOn||!audioCtx)return;
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  var t=audioCtx.currentTime+0.02;
-  if(important){
-    [880,1174,880,1318].forEach(function(f,i){alertTone(f,t+i*0.34,0.30,0.55);});
-  }else{
-    [784,1046,1318].forEach(function(f,i){alertTone(f,t+i*0.42,0.38,0.48);});
-  }
-  if(navigator.vibrate)navigator.vibrate(important?[220,90,220,90,320]:[180,80,240]);
+  if (!soundOn || !audioCtx) return;
+  if (audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e){} }
+  var t = audioCtx.currentTime + 0.02;
+  if (important) [880,1174,880,1318].forEach(function(f,i){ alertTone(f, t + i * 0.34, 0.30, 0.55); });
+  else [784,1046,1318].forEach(function(f,i){ alertTone(f, t + i * 0.42, 0.38, 0.48); });
+  if (navigator.vibrate) navigator.vibrate(important ? [220,90,220,90,320] : [180,80,240]);
 }
-function chime(important){
-  if(!soundOn||!audioCtx)return;
+/* chime(true) repeats for an approval until stopped (owner opens
+   approvals / turns sound off). chime(true,{repeats:2,test:true}) is the
+   bounded, stoppable sound test. */
+function chime(important, opts){
+  opts = opts || {};
+  if (!soundOn) return false;
+  ensureAudio();
+  if (!audioCtx) return false;
   stopApprovalAlert();
   playAlert(important);
-  if(important){
-    var repeats=0;
-    alertTimer=setInterval(function(){
-      repeats++;
-      if(repeats>=12){stopApprovalAlert();return;}
+  var repeats = important ? (opts.repeats != null ? opts.repeats : 12) : 1;
+  if (opts.test) { alertTestPlaying = true; updateTestSoundButton(); setTimeout(updateTestSoundButton, 0); }
+  if (repeats > 1) {
+    alertPlaysLeft = repeats - 1;
+    alertTimer = setInterval(function(){
+      if (alertPlaysLeft <= 0) { stopApprovalAlert(); return; }
+      alertPlaysLeft--;
       playAlert(true);
-    },1700);
+      if (alertPlaysLeft <= 0) {
+        /* let the last pattern ring out, then clear the test state */
+        clearInterval(alertTimer); alertTimer = null;
+        setTimeout(function(){
+          if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
+        }, 1500);
+      }
+    }, 1700);
+  } else if (opts.test) {
+    setTimeout(function(){
+      if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
+    }, 1600);
   }
+  return true;
 }
-window.testAlertSound=function(){
-  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  if(!soundOn){var b=$("soundBtn");if(b)b.click();return;}
-  chime(true);
+/* Press once: sound on (preference saved) + the real important pattern,
+   twice. Press again while it plays: stops immediately. It never leaves
+   the 12-repeat approval alarm running. */
+window.testAlertSound = function(){
+  if (alertTestPlaying) { stopApprovalAlert(); return false; }
+  ensureAudio();
+  if (!soundOn) setNotificationSound(true, {preview: false});
+  return chime(true, {repeats: 2, test: true});
 };
 
-/* ---------- owner screen state ---------- */
-function isoDate(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-function dateLabel(iso){
-  var d=new Date(iso+"T12:00:00"),today=new Date();today.setHours(12,0,0,0);
-  var diff=Math.round((d-today)/86400000);
-  var days=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
-  var base=days[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
-  return diff===0?"Σήμερα · "+base:diff===1?"Αύριο · "+base:base;
+/* ---------- dates ---------- */
+function isoDate(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+var WEEKDAYS_EL = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+function parseIsoDate(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0, 0);
+  if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+  return d;
 }
-var TODAY_ISO=isoDate(new Date());
-var reservations = [
-  {date:TODAY_ISO,day:"Σήμερα", time:"18:00", name:"Familie Schneider", persons:2, room:"main", note:"", status:"ok"},
-  {date:TODAY_ISO,day:"Σήμερα", time:"19:00", name:"Γ. Παπαδόπουλος", persons:4, room:"main", note:"", status:"ok"},
-  {date:TODAY_ISO,day:"Σήμερα", time:"20:00", name:"M. Hoffmann", persons:6, room:"main", note:"Αλλεργία: ξηροί καρποί", status:"imp"},
-  {date:TODAY_ISO,day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, room:"lounge", note:"Lounge · γενέθλια · μενού μοιράσματος και τούρτα", status:"wait"},
-  {date:TODAY_ISO,day:"Σήμερα", time:"20:30", name:"K. Wagner", persons:2, room:"main", note:"Ήσυχο τραπέζι", status:"ok"}
-];
-window.AlazaniDates={isoDate:isoDate,dateLabel:dateLabel,today:TODAY_ISO};
-var notifCount = 0;
-function resRow(r, i, showApprove){
-  var div = document.createElement("div");
-  div.className = "res";
-  var badge = r.status === "wait" ? '<span class="badge wait">Για έγκριση</span>'
-    : r.status === "imp" ? '<span class="badge-stack"><span class="badge ok">Επιβεβαιωμένη</span><span class="badge imp">Προσοχή</span></span>'
-    : '<span class="badge ok">Επιβεβαιωμένη</span>';
-  div.innerHTML = '<div class="time">' + r.time + '</div>' +
-    '<div class="who"><b></b><small></small>' +
-    (showApprove && r.status === "wait" ? '<div class="approve"><button type="button" class="yes">' + lic("check") + ' Έγκριση</button><button type="button" class="no">' + lic("x") + ' Απόρριψη</button></div>' : "") +
-    '</div>' + badge;
-  div.querySelector("b").textContent = r.name + " · " + r.persons + " άτομα";
-  div.querySelector("small").textContent = (r.date?dateLabel(r.date):r.day) + (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
-  if (showApprove && r.status === "wait") {
-    div.querySelector(".yes").addEventListener("click", function(){
-      if (r._approving) return;
-      r._approving = true;
-      div.classList.add("approved-now");
-      div.setAttribute("aria-live", "polite");
-      var approveBox = div.querySelector(".approve");
-      if (approveBox) approveBox.innerHTML = '<span class="approved-note">' + lic("check-circle") +
-        ' Εγκρίθηκε — πάει στις Κρατήσεις…</span>';
-      var badgeNow = div.querySelector(".badge");
-      if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "Εγκρίθηκε"; }
-      setTimeout(function(){
-        r.status = r.important ? "imp" : "ok";
-        r.hideFromNext = true;
-        delete r._approving;
-        var idx = reservations.indexOf(r);
-        renderRes(idx);
-        notify("Εγκρίθηκε: " + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα.", false);
-        if(window.sendChannelReply)window.sendChannelReply(r.channel||"WhatsApp","Καλά νέα! Η κράτησή σας εγκρίθηκε: "+(r.date?dateLabel(r.date):r.day)+" "+r.time+", "+r.persons+" άτομα, "+r.name+". Σας περιμένουμε στη Schmellerstraße 17.");
-        else addMsg("sys", "Η ιδιοκτήτρια ενέκρινε την κράτηση " + r.name);
-        if (window.openOwnerTab) window.openOwnerTab("bookings");
-        var highlighted = document.querySelector("#resList .res.new");
-        if (highlighted) highlighted.scrollIntoView({block:"center", behavior:"smooth"});
-      }, 2000);
-    });
-    div.querySelector(".no").addEventListener("click", function(){
-      if(!confirm("Απόρριψη αίτησης "+r.name+", "+r.persons+" άτομα;"))return;
-      var idx=reservations.indexOf(r);reservations.splice(idx,1);
-      window._lastRejected={r:r,idx:idx};
-      renderRes(-1);showUndoReject();
-      notify("Απορρίφθηκε η αίτηση: " + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ".", false);
-      if(window.sendChannelReply)window.sendChannelReply(r.channel||"WhatsApp","Λυπάμαι, δεν μπορούμε να δεχτούμε την ομάδα "+r.persons+" ατόμων "+(r.date?dateLabel(r.date):r.day)+" "+r.time+". Θέλετε άλλη μέρα ή ώρα;");
+function addDaysIso(iso, days){
+  var d = parseIsoDate(iso) || new Date();
+  d.setDate(d.getDate() + days);
+  return isoDate(d);
+}
+function dateLabel(iso){
+  var d = parseIsoDate(iso);
+  if (!d) return String(iso || "");
+  var today = new Date(); today.setHours(12, 0, 0, 0);
+  var diff = Math.round((d - today) / 86400000);
+  var base = WEEKDAYS_EL[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+  return diff === 0 ? "Σήμερα · " + base : diff === 1 ? "Αύριο · " + base : base;
+}
+var TODAY_ISO = isoDate(new Date());
+window.AlazaniDates = {isoDate: isoDate, dateLabel: dateLabel, today: TODAY_ISO,
+  parseIsoDate: parseIsoDate, addDaysIso: addDaysIso};
+function personsLabel(n, lang){
+  n = +n;
+  if (lang === "de") return n + (n === 1 ? " Person" : " Personen");
+  return n + (n === 1 ? " άτομο" : " άτομα");
+}
+window.personsLabel = personsLabel;
+
+/* ---------- reservations: normalise, seed, persist ---------- */
+var ROOM_CAPS = {main: 62, lounge: 26, terrace: null}; /* terrace capacity unconfirmed: never invent a number */
+var ROOM_LABELS = {main: "Κύρια αίθουσα", lounge: "Lounge", terrace: "Βεράντα"};
+var STAY_MINUTES = 120; /* every booking holds its seats for 2 hours */
+var _resSeq = 0;
+function roomKeyOf(room){
+  var s = String(room || "main").toLowerCase();
+  if (/lounge/.test(s)) return "lounge";
+  if (/terrace|βεράντα|βεραντα/.test(s)) return "terrace";
+  return "main";
+}
+function statusKeyOf(status){
+  var s = String(status || "ok").toLowerCase();
+  if (s === "wait" || s === "pending") return "wait";
+  if (s === "imp" || s === "important") return "imp";
+  if (s === "cancelled" || s === "canceled" || s === "cancel") return "cancelled";
+  if (s === "noshow" || s === "no-show" || s === "no_show") return "noshow";
+  if (s === "rejected") return "rejected";
+  return "ok";
+}
+function isActiveStatus(status){ return ["ok","imp","wait"].indexOf(statusKeyOf(status)) !== -1; }
+function isConfirmedStatus(status){ return ["ok","imp"].indexOf(statusKeyOf(status)) !== -1; }
+function dateFromDayLabel(day){
+  var s = String(day || "").trim();
+  if (!s || /^σήμερα/i.test(s)) return TODAY_ISO;
+  if (/^αύριο/i.test(s)) return addDaysIso(TODAY_ISO, 1);
+  if (/^μεθαύριο/i.test(s)) return addDaysIso(TODAY_ISO, 2);
+  var idx = WEEKDAYS_EL.indexOf(s);
+  if (idx === -1) return TODAY_ISO;
+  var now = new Date(); now.setHours(12, 0, 0, 0);
+  var add = (idx - now.getDay() + 7) % 7;
+  return addDaysIso(TODAY_ISO, add);
+}
+function normalizeReservation(r){
+  if (!r || typeof r !== "object") return r;
+  if (!r.id) r.id = "res-" + Date.now().toString(36) + "-" + (++_resSeq) + "-" +
+    Math.floor(Math.random() * 1e6).toString(36);
+  if (!parseIsoDate(r.date)) r.date = dateFromDayLabel(r.day);
+  var d = parseIsoDate(r.date);
+  r.day = r.date === TODAY_ISO ? "Σήμερα" : WEEKDAYS_EL[d.getDay()];
+  r.room = roomKeyOf(r.room || r.note);
+  r.status = statusKeyOf(r.status);
+  r.persons = Math.max(0, parseInt(r.persons, 10) || 0);
+  var tm = /^(\d{1,2}):(\d{2})$/.exec(String(r.time || ""));
+  if (tm) r.time = ("0" + (+tm[1])).slice(-2) + ":" + tm[2];
+  r.name = String(r.name || "Κράτηση");
+  r.note = String(r.note || "");
+  r.important = !!(r.important || r.status === "imp");
+  return r;
+}
+function seedReservations(){
+  return [
+    {id:"seed-1", seed:true, date:TODAY_ISO, time:"18:00", name:"Familie Schneider", persons:2, room:"main", note:"", status:"ok"},
+    {id:"seed-2", seed:true, date:TODAY_ISO, time:"19:00", name:"Γ. Παπαδόπουλος", persons:4, room:"main", note:"", status:"ok"},
+    {id:"seed-3", seed:true, date:TODAY_ISO, time:"20:00", name:"M. Hoffmann", persons:6, room:"main", note:"Αλλεργία: ξηροί καρποί", status:"imp", important:true},
+    {id:"seed-4", seed:true, date:TODAY_ISO, time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, room:"lounge", note:"Lounge · γενέθλια · μενού μοιράσματος και τούρτα", status:"wait"},
+    {id:"seed-5", seed:true, date:TODAY_ISO, time:"20:30", name:"K. Wagner", persons:2, room:"main", note:"Ήσυχο τραπέζι", status:"ok"}
+  ].map(normalizeReservation);
+}
+function loadReservations(){
+  var stored = lsJson(LS_RES, null);
+  var list = Array.isArray(stored) ? stored
+    : (stored && Array.isArray(stored.reservations) ? stored.reservations : null);
+  if (!list) return seedReservations();
+  list = list.filter(function(r){ return r && typeof r === "object"; });
+  list.forEach(function(r){
+    /* Demo seed rows always belong to "today"; real entries keep dates. */
+    if (r.seed && parseIsoDate(r.date) && r.date < TODAY_ISO) r.date = TODAY_ISO;
+    normalizeReservation(r);
+  });
+  return list;
+}
+var reservations = loadReservations();
+function persistReservations(){
+  reservations.forEach(normalizeReservation);
+  var clean = reservations.map(function(r){
+    var copy = {};
+    Object.keys(r).forEach(function(k){ if (k.charAt(0) !== "_") copy[k] = r[k]; });
+    return copy;
+  });
+  lsSet(LS_RES, JSON.stringify({version: 1, savedAt: new Date().toISOString(), reservations: clean}));
+}
+window.persistReservations = persistReservations;
+
+/* ---------- owner state hooks: closed dates / early closing ----------
+   Read, in merge order (later wins for a reason string):
+     1. localStorage "alazaniClosedDates"  ({"2026-12-31":"αργία"} or ["2026-12-31"])
+        localStorage "alazaniAppliedHour"  ({"date":"2026-12-28","hour":21})
+     2. window.AlazaniClosedDates / window.AlazaniAppliedHour (same shapes)
+     3. window.OA.closed / window.OA.appliedHour  (app2 owner state;
+        OA is a top-level var there, so it is window.OA once app2 loads)
+   Tuesdays are always closed. Other files should set OA.closed[iso] /
+   OA.appliedHour as today, or call AlazaniRules.setClosedDate /
+   setAppliedHour, which also persist to the localStorage keys above. */
+function ownerState(){
+  if (window.OA) return window.OA;
+  try { if (typeof OA !== "undefined") return OA; } catch(e){}
+  return null;
+}
+function closedMap(){
+  var map = {};
+  function merge(src){
+    if (!src) return;
+    if (Array.isArray(src)) src.forEach(function(iso){ if (iso) map[iso] = true; });
+    else if (typeof src === "object") Object.keys(src).forEach(function(iso){
+      if (src[iso]) map[iso] = src[iso];
     });
   }
-  return div;
+  merge(lsJson("alazaniClosedDates", null));
+  merge(window.AlazaniClosedDates);
+  if (window.OAState && Array.isArray(window.OAState.closedDates))
+    window.OAState.closedDates.forEach(function(x){
+      if (x && x.date) map[x.date] = x.reason || true;
+    });
+  var oa = ownerState();
+  if (oa) merge(oa.closed);
+  return map;
 }
-/* Live expected occupancy, main room only: official main-room capacity 62.
-   Lounge (26) is separate and is NOT added as blind 88 bookable capacity.
-   Demo bookable denominator = 62 until owner confirms table layout. */
-var OCC_CAP = 62, occLastPct = null;
-function occMins(t){ var p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
+function closedReason(iso){
+  var d = parseIsoDate(iso);
+  if (!d) return null;
+  if (d.getDay() === 2) return "Τρίτη κλειστά";
+  var v = closedMap()[iso];
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  if (v && typeof v === "object" && v.why) return v.why;
+  try {
+    if (typeof OA_CLOSED_DAYS !== "undefined") {
+      var hit = OA_CLOSED_DAYS.filter(function(x){ return x.id === iso; })[0];
+      if (hit) return hit.why;
+    }
+  } catch(e){}
+  return "κλειστά";
+}
+function isClosedDate(iso){ return !!closedReason(iso); }
+function appliedCloseMinutes(iso){
+  if (iso !== TODAY_ISO) return null; /* early closing applies to today only */
+  var oa = ownerState();
+  var minuteCandidates = [oa && oa.appliedMinutes];
+  if (window.OAState && window.OAState.hours && window.OAState.hours.date === iso)
+    minuteCandidates.push(window.OAState.hours.closeMinutes);
+  var stored = lsJson("alazaniAppliedHour", null);
+  if (stored && typeof stored === "object" && (!stored.date || stored.date === iso))
+    minuteCandidates.push(stored.closeMinutes);
+  for (var i = 0; i < minuteCandidates.length; i++) {
+    var mins = parseInt(minuteCandidates[i], 10);
+    if (mins >= 12 * 60 && mins <= 23 * 60) return mins;
+  }
+  var hourCandidates = [oa && oa.appliedHour, window.AlazaniAppliedHour];
+  if (stored && typeof stored === "object") {
+    if (!stored.date || stored.date === iso) hourCandidates.push(stored.hour);
+  } else if (stored != null) hourCandidates.push(stored);
+  for (var j = 0; j < hourCandidates.length; j++) {
+    var h = parseInt(hourCandidates[j], 10);
+    if (h >= 12 && h <= 23) return h * 60;
+  }
+  return null;
+}
+function appliedCloseHour(iso){
+  var mins = appliedCloseMinutes(iso);
+  return mins == null ? null : Math.floor(mins / 60);
+}
+function openingHours(iso){
+  var d = parseIsoDate(iso);
+  if (!d) return {closed: true, reason: "invalid-date", openMin: null, closeMin: null, lastSeatingMin: null};
+  var reason = closedReason(iso);
+  var openMin = d.getDay() === 0 ? 14 * 60 : 17 * 60;
+  var closeMin = 23 * 60, lastSeatingMin = 22 * 60 + 30;
+  var appliedMin = appliedCloseMinutes(iso);
+  if (appliedMin) {
+    closeMin = appliedMin;
+    var last = null;
+    if (window.OAState && window.OAState.hours && window.OAState.hours.date === iso)
+      last = parseInt(window.OAState.hours.lastReservationMinutes, 10);
+    if (!(last >= 0)) {
+      var storedH = lsJson("alazaniAppliedHour", null);
+      if (storedH && typeof storedH === "object" && storedH.date === iso)
+        last = parseInt(storedH.lastReservationMinutes, 10);
+    }
+    lastSeatingMin = Math.min(lastSeatingMin, last >= 0 && last ? last : appliedMin - 60);
+  }
+  return {closed: !!reason || lastSeatingMin < openMin, reason: reason,
+    openMin: openMin, closeMin: closeMin, lastSeatingMin: lastSeatingMin,
+    appliedHour: appliedMin ? Math.floor(appliedMin / 60) : null,
+    appliedCloseMin: appliedMin};
+}
+function setClosedDate(iso, closed, why){
+  var map = lsJson("alazaniClosedDates", {});
+  if (Array.isArray(map)) { var o = {}; map.forEach(function(x){ o[x] = true; }); map = o; }
+  if (closed) map[iso] = why || true; else delete map[iso];
+  lsSet("alazaniClosedDates", JSON.stringify(map));
+  var oa = ownerState();
+  if (oa) { oa.closed = oa.closed || {}; if (closed) oa.closed[iso] = true; else delete oa.closed[iso]; }
+  emitAlazani("alazani:rules-changed", {closedDate: iso, closed: !!closed});
+  return isClosedDate(iso);
+}
+function setAppliedHour(hour, iso){
+  iso = iso || TODAY_ISO;
+  if (hour == null) lsDel("alazaniAppliedHour");
+  else lsSet("alazaniAppliedHour", JSON.stringify({date: iso, hour: +hour}));
+  var oa = ownerState();
+  if (oa && iso === TODAY_ISO) oa.appliedHour = hour == null ? null : +hour;
+  emitAlazani("alazani:rules-changed", {appliedHour: hour, date: iso});
+  return appliedCloseHour(iso);
+}
+
+/* ---------- capacity: true 2-hour overlap, every room and date ---------- */
+function occMins(t){
+  var p = String(t || "").split(":");
+  return (+p[0]) * 60 + (+p[1] || 0);
+}
 function occFmt(min){ return ("0" + Math.floor(min / 60)).slice(-2) + ":" + ("0" + (min % 60)).slice(-2); }
-function occAt(min, dur, room, dateIso){
+function roomCapacity(room){ var cap = ROOM_CAPS[roomKeyOf(room)]; return cap === undefined ? ROOM_CAPS.main : cap; }
+/* Seats already held by bookings whose 2-hour stay overlaps the
+   requested [start, start+duration) window — including bookings that
+   start AFTER the requested time but before it ends. */
+function overlapPersons(opts){
+  opts = opts || {};
+  var dateIso = opts.dateIso || opts.date || TODAY_ISO;
+  var room = roomKeyOf(opts.room);
+  var start = opts.startMin != null ? opts.startMin : occMins(opts.time);
+  var dur = opts.duration || STAY_MINUTES;
   var conf = 0, pend = 0;
   reservations.forEach(function(r){
-    if ((r.date||TODAY_ISO) !== (dateIso||TODAY_ISO)) return;
-    if ((r.room||"main") !== (room||"main")) return;
+    normalizeReservation(r);
+    if (opts.exclude && r === opts.exclude) return;
+    if (opts.excludeId && r.id === opts.excludeId) return;
+    if (!isActiveStatus(r.status)) return;
+    if (r.date !== dateIso || r.room !== room) return;
+    var s = occMins(r.time);
+    if (s < start + dur && start < s + STAY_MINUTES) {
+      if (r.status === "wait") pend += r.persons; else conf += r.persons;
+    }
+  });
+  return {confirmed: conf, pending: pend, total: conf + pend,
+    cap: roomCapacity(room), room: room, dateIso: dateIso, startMin: start, duration: dur};
+}
+function capacityCheck(opts){
+  opts = opts || {};
+  var o = overlapPersons(opts);
+  var persons = Math.max(0, parseInt(opts.persons, 10) || 0);
+  /* Pending groups hold seats against NEW bookings; an approval recheck
+     passes confirmedOnly so other pending groups cannot block it. */
+  var counted = opts.confirmedOnly ? o.confirmed : o.total;
+  o.persons = persons;
+  o.counted = counted;
+  o.free = o.cap == null ? null : Math.max(0, o.cap - counted);
+  o.ok = o.cap == null ? true : counted + persons <= o.cap;
+  return o;
+}
+/* Point occupancy for the live card/chart: who is seated at minute `min`. */
+function occAt(min, dur, room, dateIso){
+  dur = dur || STAY_MINUTES;
+  var conf = 0, pend = 0;
+  reservations.forEach(function(r){
+    normalizeReservation(r);
+    if (!isActiveStatus(r.status)) return;
+    if (r.date !== (dateIso || TODAY_ISO)) return;
+    if (r.room !== roomKeyOf(room)) return;
     var s = occMins(r.time);
     if (min >= s && min < s + dur) {
       if (r.status === "wait") pend += r.persons; else conf += r.persons;
     }
   });
-  return {conf:conf, pend:pend, total:conf + pend};
+  return {conf: conf, pend: pend, total: conf + pend};
 }
+/* One final gate used by the engine, approvals, edits and (via the
+   global hook) manual entry in app3 / owner assistant in app6.
+   opts: {dateIso,time,persons,room,excludeId,confirmedOnly,
+          allowClosed,allowPast,allowOverCapacity,now} */
+function validateReservationSlot(opts){
+  opts = opts || {};
+  var dateIso = opts.dateIso || opts.date || null;
+  var time = opts.time || null;
+  var persons = parseInt(opts.persons, 10);
+  function fail(code, el, de, extra){
+    var out = {ok: false, code: code, messageEl: el, messageDe: de,
+      dateIso: dateIso, time: time, persons: persons, room: roomKeyOf(opts.room)};
+    if (extra) Object.keys(extra).forEach(function(k){ out[k] = extra[k]; });
+    return out;
+  }
+  if (!parseIsoDate(dateIso))
+    return fail("invalid-date", "Αυτή η ημερομηνία δεν υπάρχει. Ποια μέρα σας βολεύει;",
+      "Dieses Datum gibt es nicht. Welcher Tag passt Ihnen?");
+  var tm = /^(\d{1,2}):(\d{2})$/.exec(String(time || ""));
+  if (!tm || +tm[1] > 23 || +tm[2] > 59)
+    return fail("invalid-time", "Αυτή η ώρα δεν υπάρχει. Τι ώρα σας βολεύει;",
+      "Diese Uhrzeit gibt es nicht. Um wie viel Uhr passt es Ihnen?");
+  time = ("0" + (+tm[1])).slice(-2) + ":" + tm[2];
+  if (!persons || persons < 1)
+    return fail("invalid-persons", "Για πόσα άτομα;", "Für wie viele Personen?");
+  var cap = roomCapacity(opts.room);
+  if (cap != null && persons > cap && !opts.allowOverCapacity)
+    return fail("over-capacity",
+      "Για " + persons + " άτομα αυτός ο χώρος (έως " + cap + ") δεν φτάνει. Καλέστε μας στο 0176 7018 7478 για κλειστή εκδήλωση.",
+      "Für " + persons + " Personen reicht dieser Bereich (bis " + cap + ") nicht. Rufen Sie uns für eine geschlossene Veranstaltung an: 0176 7018 7478.",
+      {cap: cap});
+  var now = opts.now || new Date();
+  var startMin = occMins(time);
+  if (!opts.allowPast) {
+    if (dateIso < isoDate(now))
+      return fail("past-date", "Αυτή η ημερομηνία πέρασε. Ποια επόμενη μέρα σας βολεύει;",
+        "Dieses Datum ist schon vorbei. Welcher kommende Tag passt Ihnen?");
+    if (dateIso === isoDate(now) && startMin <= now.getHours() * 60 + now.getMinutes())
+      return fail("past-time", "Αυτή η ώρα σήμερα πέρασε. Ποια μεταγενέστερη ώρα σας βολεύει;",
+        "Diese Uhrzeit ist heute schon vorbei. Welche spätere Uhrzeit passt Ihnen?");
+  }
+  var hours = openingHours(dateIso);
+  if (hours.closed && !opts.allowClosed)
+    return fail(parseIsoDate(dateIso).getDay() === 2 ? "tuesday-closed" : "closed-date",
+      dateLabel(dateIso) + " είμαστε κλειστά" + (hours.reason && hours.reason !== "κλειστά" ? " (" + hours.reason + ")" : "") + ". Ποια άλλη μέρα σας βολεύει;",
+      "An diesem Tag haben wir geschlossen. Welcher andere Tag passt Ihnen?",
+      {reason: hours.reason, hours: hours});
+  if (!opts.allowClosed && startMin < hours.openMin)
+    return fail("too-early",
+      dateLabel(dateIso) + " ανοίγουμε στις " + occFmt(hours.openMin) + ". Να σας κλείσω στις " + occFmt(hours.openMin) + " ή αργότερα;",
+      "Wir öffnen um " + occFmt(hours.openMin) + " Uhr. Soll ich für " + occFmt(hours.openMin) + " Uhr oder später reservieren?",
+      {hours: hours});
+  if (!opts.allowClosed && startMin > hours.lastSeatingMin)
+    return fail(hours.appliedHour ? "early-closing" : "too-late",
+      hours.appliedHour
+        ? "Σήμερα κλείνουμε νωρίτερα, στις " + occFmt(hours.closeMin) + ". Τελευταία κράτηση " + occFmt(hours.lastSeatingMin) + ". Σας βολεύει;"
+        : "Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00). Θέλετε νωρίτερα, π.χ. 20:00 ή 21:00;",
+      hours.appliedHour
+        ? "Heute schließen wir früher, um " + occFmt(hours.closeMin) + " Uhr. Letzte Reservierung " + occFmt(hours.lastSeatingMin) + " Uhr. Passt Ihnen das?"
+        : "Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00). Geht es früher, z. B. 20:00 oder 21:00 Uhr?",
+      {hours: hours});
+  var check = capacityCheck({dateIso: dateIso, time: time, persons: persons,
+    room: opts.room, excludeId: opts.excludeId, exclude: opts.exclude,
+    confirmedOnly: opts.confirmedOnly});
+  if (!check.ok && !opts.allowOverCapacity)
+    return fail("full",
+      "Εκείνη την ώρα αυτός ο χώρος είναι γεμάτος (" + check.counted + "/" + check.cap + " θέσεις κρατημένες). Ποια άλλη ώρα σας βολεύει;",
+      "Zu dieser Zeit ist dieser Bereich voll (" + check.counted + "/" + check.cap + " Plätze reserviert). Welche andere Uhrzeit passt Ihnen?",
+      {capacity: check});
+  return {ok: true, code: "ok", dateIso: dateIso, time: time, persons: persons,
+    room: roomKeyOf(opts.room), hours: hours, capacity: check};
+}
+window.AlazaniCapacity = {caps: ROOM_CAPS, labels: ROOM_LABELS, stayMinutes: STAY_MINUTES,
+  roomCapacity: roomCapacity, overlapPersons: overlapPersons,
+  capacityCheck: capacityCheck, occAt: occAt, validateSlot: validateReservationSlot};
+window.AlazaniRules = {isClosedDate: isClosedDate, closedReason: closedReason,
+  openingHours: openingHours, appliedCloseHour: appliedCloseHour,
+  setClosedDate: setClosedDate, setAppliedHour: setAppliedHour, appliedCloseMinutes: appliedCloseMinutes,
+  validateSlot: validateReservationSlot};
+window.capacityCheck = capacityCheck;
+window.validateReservationSlot = validateReservationSlot;
+
+/* ---------- consistent, labelled totals ----------
+   One definition everywhere (today summary, badges, livebar hook):
+     todayTotal            = active bookings today (confirmed + pending)
+     todayConfirmed        = ok/imp today;  todayPending = wait today
+     todayConfirmedPersons / todayPendingPersons likewise for seats
+     pendingAll            = wait on every date (approval badge/banner)
+   Cancelled / no-show / rejected never count. Other files (livebar in
+   app4, report in app2) should read window.AlazaniTotals() or listen
+   for "alazani:totals" instead of recounting with their own rules. */
+function getReservationTotals(){
+  var t = {today: TODAY_ISO, todayTotal: 0, todayTotalPersons: 0,
+    todayConfirmed: 0, todayConfirmedPersons: 0,
+    todayPending: 0, todayPendingPersons: 0,
+    pendingAll: 0, pendingPersonsAll: 0, confirmedAll: 0,
+    cancelledToday: 0, noshowToday: 0, activeAll: 0};
+  reservations.forEach(function(r){
+    normalizeReservation(r);
+    if (r.status === "wait") { t.pendingAll++; t.pendingPersonsAll += r.persons; }
+    if (isConfirmedStatus(r.status)) t.confirmedAll++;
+    if (isActiveStatus(r.status)) t.activeAll++;
+    if (r.date !== TODAY_ISO) return;
+    if (r.status === "cancelled") t.cancelledToday++;
+    if (r.status === "noshow") t.noshowToday++;
+    if (!isActiveStatus(r.status)) return;
+    t.todayTotal++; t.todayTotalPersons += r.persons;
+    if (r.status === "wait") { t.todayPending++; t.todayPendingPersons += r.persons; }
+    else { t.todayConfirmed++; t.todayConfirmedPersons += r.persons; }
+  });
+  t.labels = {
+    todayTotal: "Σύνολο σήμερα (επιβεβαιωμένες + για έγκριση)",
+    todayConfirmed: "Επιβεβαιωμένες σήμερα",
+    todayConfirmedPersons: "Επιβεβαιωμένα άτομα σήμερα",
+    todayPending: "Για έγκριση σήμερα",
+    pendingAll: "Για έγκριση (όλες οι ημερομηνίες)"
+  };
+  return t;
+}
+window.AlazaniTotals = getReservationTotals;
+function renderTotals(t, opts){
+  opts = opts || {};
+  t = t || getReservationTotals();
+  var summary = $("todaySummary");
+  if (summary) summary.textContent =
+    "Σήμερα: " + t.todayConfirmed + (t.todayConfirmed === 1 ? " επιβεβαιωμένη" : " επιβεβαιωμένες") +
+    " · " + personsLabel(t.todayConfirmedPersons) + " επιβεβαιωμένα" +
+    (t.todayPending
+      ? " · " + t.todayPending + " για έγκριση (" + personsLabel(t.todayPendingPersons) + ")"
+      : " · καμία για έγκριση");
+  if ($("totRes")) $("totRes").textContent = t.todayConfirmed;
+  if ($("totPersons")) $("totPersons").textContent = t.todayConfirmedPersons;
+  if ($("totPending")) $("totPending").textContent = t.pendingAll;
+  document.querySelectorAll("[data-total]").forEach(function(el){
+    var key = el.getAttribute("data-total");
+    if (t[key] != null) el.textContent = t[key];
+    if (t.labels[key]) el.setAttribute("aria-label", t.labels[key] + ": " + t[key]);
+  });
+  var badgeEl = $("approvalsBadge");
+  if (badgeEl) { badgeEl.textContent = t.pendingAll; badgeEl.hidden = t.pendingAll === 0; }
+  var qa = $("quickApprovals");
+  if (qa) qa.innerHTML = lic("users") + (t.pendingAll ? "Εγκρίσεις (" + t.pendingAll + ")" : "Εγκρίσεις");
+  /* Livebar data hook: same numbers, labelled, for app4 to consume.
+     We also paint the existing counters so they can never disagree
+     with the today summary, even before app4 adopts the hook. */
+  window.AlazaniLivebarData = {
+    todayTotal: t.todayTotal, todayConfirmed: t.todayConfirmed,
+    todayPending: t.todayPending, pendingAll: t.pendingAll,
+    todayConfirmedPersons: t.todayConfirmedPersons,
+    label: t.labels.todayTotal, totals: t
+  };
+  if ($("lbRes")) { $("lbRes").textContent = t.todayTotal; $("lbRes").title = t.labels.todayTotal; }
+  if ($("lbResMini")) $("lbResMini").textContent = t.todayTotal;
+  var bar = $("livebar");
+  if (bar) {
+    bar.setAttribute("data-today-total", t.todayTotal);
+    bar.setAttribute("data-today-confirmed", t.todayConfirmed);
+    bar.setAttribute("data-pending-all", t.pendingAll);
+  }
+  if (opts.emit !== false) emitAlazani("alazani:totals", t);
+  return t;
+}
+
+/* ---------- notifications (persisted) ---------- */
+var notifications = (function(){
+  var stored = lsJson(LS_NOTIF, []);
+  return Array.isArray(stored) ? stored.filter(function(n){ return n && n.text; }).slice(0, 60) : [];
+})();
+var notifCount = notifications.length;
+function persistNotifications(){ lsSet(LS_NOTIF, JSON.stringify(notifications.slice(0, 60))); }
+function renderNotifications(){
+  var box = $("notifList");
+  notifCount = notifications.length;
+  if (box) {
+    box.innerHTML = "";
+    if (!notifications.length) {
+      box.innerHTML = '<div class="empty">Καμία ειδοποίηση ακόμα. Νέες κρατήσεις, ομάδες για έγκριση και αλλεργίες θα εμφανίζονται εδώ με ώρα.</div>';
+    } else {
+      notifications.forEach(function(n){
+        var div = document.createElement("div");
+        div.className = "notif" + (n.important ? " imp" : "");
+        div.innerHTML = '<span class="nic">' + lic(n.important ? "alert" : "bell") + '</span>' +
+          '<span><span class="nt"></span><small></small></span>';
+        div.querySelector(".nt").textContent = n.text;
+        div.querySelector("small").textContent = (n.timeLabel || "") +
+          (n.important ? " · σημαντικό — πάει και στο κινητό της ιδιοκτήτριας" : " · οθόνη μπαρ");
+        box.appendChild(div);
+      });
+    }
+  }
+  var tn = $("todayNotif");
+  if (tn && notifications.length) tn.textContent = notifications[0].text;
+}
+function notify(text, important){
+  var now = new Date();
+  notifications.unshift({
+    text: String(text), important: !!important, at: now.toISOString(),
+    timeLabel: ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2)
+  });
+  notifications = notifications.slice(0, 60);
+  persistNotifications();
+  renderNotifications();
+  emitAlazani("alazani:notifications-changed", {count: notifications.length, latest: notifications[0]});
+  chime(important);
+}
+window.AlazaniNotifications = function(){ return notifications.slice(); };
+
+/* ---------- approval banner + undo, on every owner panel ---------- */
+var _undoTimer = null;
+window._lastUndo = null;
+window._lastRejected = null; /* legacy shape {r, idx} for app9 */
+function ensureApprovalChrome(){
+  document.querySelectorAll(".app-panel").forEach(function(panel){
+    var banner = panel.querySelector("[data-approval-banner], .approval-banner");
+    if (!banner) {
+      banner = document.createElement("button");
+      banner.type = "button";
+      banner.className = "approval-banner";
+      banner.hidden = true;
+      banner.innerHTML = '<span data-approval-banner-text>Ομάδα περιμένει έγκριση</span><span aria-hidden="true">›</span>';
+      var back = panel.querySelector(".screen-back");
+      if (back && back.nextSibling) panel.insertBefore(banner, back.nextSibling);
+      else panel.insertBefore(banner, panel.firstChild);
+    }
+    banner.setAttribute("data-approval-banner", "");
+    var bText = banner.querySelector("[data-approval-banner-text]") ||
+      banner.querySelector("#approvalBannerText") || banner.querySelector("span");
+    if (bText) bText.setAttribute("data-approval-banner-text", "");
+    if (!banner._alazaniBound) {
+      banner._alazaniBound = true;
+      banner.addEventListener("click", function(){
+        stopApprovalAlert();
+        if (window.openOwnerTab) window.openOwnerTab("approvals");
+        else emitAlazani("alazani:open-approvals", {});
+      });
+    }
+    var undo = panel.querySelector("[data-undo-bar], .undo-bar");
+    if (!undo) {
+      undo = document.createElement("div");
+      undo.className = "undo-bar";
+      undo.hidden = true;
+      undo.innerHTML = '<span data-undo-text></span><button type="button" data-undo-btn>Αναίρεση</button>';
+      if (banner.nextSibling) panel.insertBefore(undo, banner.nextSibling);
+      else panel.appendChild(undo);
+    }
+    undo.setAttribute("data-undo-bar", "");
+    var uText = undo.querySelector("[data-undo-text]") || undo.querySelector("#undoText") || undo.querySelector("span");
+    if (uText) uText.setAttribute("data-undo-text", "");
+    var uBtn = undo.querySelector("[data-undo-btn]") || undo.querySelector("#undoRejectBtn") || undo.querySelector("button");
+    if (uBtn && !uBtn._alazaniBound) {
+      uBtn._alazaniBound = true;
+      uBtn.setAttribute("data-undo-btn", "");
+      /* The original #undoRejectBtn also has app9's handler; ours runs
+         first (registered earlier) and clears _lastRejected, so app9's
+         handler then no-ops instead of double-restoring. */
+      uBtn.addEventListener("click", function(){ undoLastAction(); });
+    }
+  });
+}
+function renderApprovalChrome(pendingCount){
+  ensureApprovalChrome();
+  document.querySelectorAll("[data-approval-banner]").forEach(function(banner){
+    banner.hidden = !pendingCount;
+    var txt = banner.querySelector("[data-approval-banner-text]");
+    if (txt && pendingCount) txt.textContent = pendingCount === 1
+      ? "1 ομάδα περιμένει έγκριση" : pendingCount + " ομάδες περιμένουν έγκριση";
+  });
+  var undo = window._lastUndo;
+  document.querySelectorAll("[data-undo-bar]").forEach(function(bar){
+    bar.hidden = !undo;
+    var txt = bar.querySelector("[data-undo-text]");
+    if (txt && undo) txt.textContent = undo.label || "";
+  });
+}
+function persistUndo(){
+  if (window._lastUndo) lsSet(LS_UNDO, JSON.stringify(window._lastUndo));
+  else lsDel(LS_UNDO);
+}
+function setUndo(action){
+  window._lastUndo = action;
+  window._lastRejected = action && action.type === "reject"
+    ? {r: action.reservation, idx: action.idx} : null;
+  persistUndo();
+  clearTimeout(_undoTimer);
+  if (action) {
+    var ms = Math.max(1000, (action.expiresAt || (Date.now() + 30000)) - Date.now());
+    _undoTimer = setTimeout(function(){
+      window._lastUndo = null; window._lastRejected = null; persistUndo();
+      renderApprovalChrome(getReservationTotals().pendingAll);
+    }, ms);
+  }
+  renderApprovalChrome(getReservationTotals().pendingAll);
+}
+function restorePersistedUndo(){
+  var stored = lsJson(LS_UNDO, null);
+  if (stored && stored.reservation && stored.expiresAt > Date.now()) setUndo(stored);
+  else if (stored) lsDel(LS_UNDO);
+}
+function showUndoReject(){
+  if (window._lastRejected && !window._lastUndo) {
+    setUndo({type: "reject", label: "Απορρίφθηκε: " + window._lastRejected.r.name,
+      reservation: window._lastRejected.r, idx: window._lastRejected.idx,
+      expiresAt: Date.now() + 30000});
+  } else renderApprovalChrome(getReservationTotals().pendingAll);
+}
+window.showUndoReject = showUndoReject;
+function customerReply(r, text){
+  if (!r || !text) return;
+  if (window.sendChannelReply) window.sendChannelReply(r.channel || "WhatsApp", text, r.customerId || null);
+  else addMsg("sys", text);
+}
+function undoLastAction(){
+  var undo = window._lastUndo;
+  if (!undo) return false;
+  var r = undo.reservation;
+  var existing = reservations.filter(function(x){ return x.id === r.id; })[0];
+  if (undo.type === "reject") {
+    if (!existing) reservations.splice(Math.min(undo.idx == null ? reservations.length : undo.idx, reservations.length), 0, normalizeReservation(r));
+    renderRes(-1);
+    notify("Η απόρριψη αναιρέθηκε. Η αίτηση ξαναμπήκε για έγκριση: " + r.name + ".", false);
+    customerReply(r, "Μικρή διόρθωση: η αίτησή σας (" + dateLabel(r.date) + " " + r.time + ", " +
+      personsLabel(r.persons, r.lang) + ") ξαναμπήκε για έγκριση. Θα σας επιβεβαιώσουμε σύντομα.");
+  } else if (existing && (undo.type === "cancel" || undo.type === "noshow")) {
+    existing.status = undo.prevStatus || "ok";
+    renderRes(reservations.indexOf(existing));
+    notify("Αναιρέθηκε: " + r.name + " ξαναμπήκε στις κρατήσεις.", false);
+    if (undo.type === "cancel") customerReply(existing,
+      "Μικρή διόρθωση: η κράτησή σας (" + dateLabel(existing.date) + " " + existing.time + ", " +
+      personsLabel(existing.persons, existing.lang) + ") ισχύει κανονικά. Σας περιμένουμε!");
+  } else if (existing && undo.type === "edit" && undo.prev) {
+    ["date","time","name","persons","room","note","status","channel"].forEach(function(k){
+      if (undo.prev[k] !== undefined) existing[k] = undo.prev[k];
+    });
+    normalizeReservation(existing);
+    renderRes(reservations.indexOf(existing));
+    notify("Αναιρέθηκε η αλλαγή: " + existing.name + ", " + dateLabel(existing.date) + " " + existing.time + ".", false);
+    customerReply(existing, "Μικρή διόρθωση: η κράτησή σας είναι " + dateLabel(existing.date) + " " +
+      existing.time + ", " + personsLabel(existing.persons, existing.lang) + ", " + existing.name + ".");
+  } else {
+    renderRes(-1);
+  }
+  setUndo(null);
+  emitAlazani("alazani:undo", {type: undo.type, reservation: r});
+  return true;
+}
+window.undoLastAction = undoLastAction;
+window.undoLastReject = undoLastAction;
+
+/* ---------- booking actions: approve / reject / edit / cancel / no-show / search ---------- */
+function findReservation(idOrObj){
+  if (!idOrObj) return null;
+  if (typeof idOrObj === "object") {
+    return reservations.filter(function(r){ return r === idOrObj || (idOrObj.id && r.id === idOrObj.id); })[0] || null;
+  }
+  return reservations.filter(function(r){ return r.id === idOrObj; })[0] || null;
+}
+function bookingLine(r){
+  return r.name + ", " + dateLabel(r.date) + " " + r.time + ", " + personsLabel(r.persons);
+}
+/* Approval recheck: closed date/hours/past + confirmed-seat overlap are
+   verified again at the moment of approval. On failure the request stays
+   "wait", the banner stays visible, and the owner is told why. Approval
+   never navigates the owner to another tab. */
+function approveReservation(idOrObj, opts){
+  opts = opts || {};
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  normalizeReservation(r);
+  if (r.status !== "wait") return {ok: false, code: "not-pending", reservation: r};
+  var check = validateReservationSlot({dateIso: r.date, time: r.time, persons: r.persons,
+    room: r.room, excludeId: r.id, confirmedOnly: true,
+    allowClosed: opts.allowClosed, allowPast: opts.allowPast,
+    allowOverCapacity: opts.allowOverCapacity});
+  if (!check.ok) {
+    notify("Δεν εγκρίθηκε ακόμα: " + bookingLine(r) + " — " + check.messageEl, true);
+    renderRes(-1);
+    emitAlazani("alazani:approval-blocked", {reservation: r, check: check});
+    return {ok: false, code: check.code, check: check, reservation: r};
+  }
+  r.status = r.important ? "imp" : "ok";
+  r.approvedAt = new Date().toISOString();
+  stopApprovalAlert();
+  renderRes(reservations.indexOf(r));
+  notify("Εγκρίθηκε: " + bookingLine(r) + ".", false);
+  customerReply(r, r.lang === "de"
+    ? "Gute Nachrichten! Ihre Reservierung wurde bestätigt: " + dateLabel(r.date) + " " + r.time +
+      " Uhr, " + personsLabel(r.persons, "de") + ", " + r.name + ". Wir freuen uns auf Sie in der Schmellerstraße 17."
+    : "Καλά νέα! Η κράτησή σας εγκρίθηκε: " + dateLabel(r.date) + " " + r.time + ", " +
+      personsLabel(r.persons) + ", " + r.name + ". Σας περιμένουμε στη Schmellerstraße 17.");
+  emitAlazani("alazani:reservation-approved", {reservation: r});
+  return {ok: true, reservation: r};
+}
+function rejectReservation(idOrObj, opts){
+  opts = opts || {};
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  var idx = reservations.indexOf(r);
+  reservations.splice(idx, 1);
+  setUndo({type: "reject", label: "Απορρίφθηκε: " + r.name, reservation: r, idx: idx,
+    expiresAt: Date.now() + 30000});
+  renderRes(-1);
+  notify("Απορρίφθηκε η αίτηση: " + bookingLine(r) + ".", false);
+  customerReply(r, r.lang === "de"
+    ? "Es tut uns leid, wir können die Gruppe von " + personsLabel(r.persons, "de") + " am " +
+      dateLabel(r.date) + " um " + r.time + " Uhr nicht annehmen. Passt Ihnen ein anderer Tag oder eine andere Uhrzeit? Schreiben Sie mir einfach die neue Zeit."
+    : "Λυπάμαι, δεν μπορούμε να δεχτούμε την ομάδα " + personsLabel(r.persons) + " " +
+      dateLabel(r.date) + " " + r.time + ". Θέλετε άλλη μέρα ή ώρα; Γράψτε μου απλώς τη νέα ώρα.");
+  /* Let the engine keep name/persons/notes so the customer's correction
+     ("Σάββατο 20:00") becomes a fresh request without starting over. */
+  if (window.noteRejectedReservation) window.noteRejectedReservation(r);
+  emitAlazani("alazani:reservation-rejected", {reservation: r});
+  return {ok: true, reservation: r};
+}
+function cancelReservation(idOrObj, opts){
+  opts = opts || {};
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  var prevStatus = r.status;
+  r.status = "cancelled";
+  r.cancelledAt = new Date().toISOString();
+  setUndo({type: "cancel", label: "Ακυρώθηκε: " + r.name, reservation: r,
+    prevStatus: prevStatus, expiresAt: Date.now() + 30000});
+  renderRes(-1);
+  notify("Ακυρώθηκε η κράτηση: " + bookingLine(r) + ".", false);
+  if (opts.notifyCustomer !== false && r.channel) customerReply(r, r.lang === "de"
+    ? "Ihre Reservierung (" + dateLabel(r.date) + " " + r.time + " Uhr, " +
+      personsLabel(r.persons, "de") + ") wurde leider storniert. Schreiben Sie mir gern für einen neuen Termin."
+    : "Η κράτησή σας (" + dateLabel(r.date) + " " + r.time + ", " + personsLabel(r.persons) +
+      ") ακυρώθηκε. Γράψτε μου για νέα ημερομηνία όποτε θέλετε.");
+  emitAlazani("alazani:reservation-cancelled", {reservation: r});
+  return {ok: true, reservation: r};
+}
+function markNoShow(idOrObj){
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  var prevStatus = r.status;
+  r.status = "noshow";
+  setUndo({type: "noshow", label: "No-show: " + r.name, reservation: r,
+    prevStatus: prevStatus, expiresAt: Date.now() + 30000});
+  renderRes(-1);
+  notify("Σημειώθηκε no-show: " + bookingLine(r) + ".", false);
+  emitAlazani("alazani:reservation-noshow", {reservation: r});
+  return {ok: true, reservation: r};
+}
+function restoreReservation(idOrObj){
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  r.status = r.important ? "imp" : "ok";
+  renderRes(reservations.indexOf(r));
+  notify("Επαναφέρθηκε η κράτηση: " + bookingLine(r) + ".", false);
+  return {ok: true, reservation: r};
+}
+function updateReservation(idOrObj, patch, opts){
+  opts = opts || {};
+  var r = findReservation(idOrObj);
+  if (!r) return {ok: false, code: "not-found"};
+  patch = patch || {};
+  var prev = {};
+  ["date","time","name","persons","room","note","status","channel"].forEach(function(k){ prev[k] = r[k]; });
+  var candidate = {};
+  Object.keys(r).forEach(function(k){ candidate[k] = r[k]; });
+  ["date","time","name","persons","room","note","channel","customerId","lang"].forEach(function(k){
+    if (patch[k] !== undefined) candidate[k] = patch[k];
+  });
+  normalizeReservation(candidate);
+  if (isActiveStatus(candidate.status)) {
+    var check = validateReservationSlot({dateIso: candidate.date, time: candidate.time,
+      persons: candidate.persons, room: candidate.room, excludeId: r.id,
+      allowClosed: opts.allowClosed, allowPast: opts.allowPast,
+      allowOverCapacity: opts.allowOverCapacity});
+    if (!check.ok) return {ok: false, code: check.code, check: check, reservation: r};
+  }
+  ["date","time","name","persons","room","note","channel","customerId","lang"].forEach(function(k){
+    if (patch[k] !== undefined) r[k] = candidate[k];
+  });
+  /* Growing into a 9+ group needs a fresh owner approval. */
+  if (!opts.keepStatus && prev.persons < 9 && r.persons >= 9 && isConfirmedStatus(r.status))
+    r.status = "wait";
+  normalizeReservation(r);
+  setUndo({type: "edit", label: "Άλλαξε: " + r.name, reservation: r, prev: prev,
+    expiresAt: Date.now() + 30000});
+  renderRes(reservations.indexOf(r));
+  notify("Άλλαξε η κράτηση: " + bookingLine(r) +
+    (r.status === "wait" ? " — περιμένει έγκριση." : "."), r.status === "wait");
+  if (opts.notifyCustomer !== false && r.channel) customerReply(r, r.lang === "de"
+    ? "Ihre Reservierung wurde geändert: " + dateLabel(r.date) + " " + r.time + " Uhr, " +
+      personsLabel(r.persons, "de") + ", " + r.name + (r.status === "wait" ? ". Die Inhaberin bestätigt in Kürze." : ".")
+    : "Η κράτησή σας άλλαξε: " + dateLabel(r.date) + " " + r.time + ", " + personsLabel(r.persons) +
+      ", " + r.name + (r.status === "wait" ? ". Η ιδιοκτήτρια θα επιβεβαιώσει σύντομα." : "."));
+  emitAlazani("alazani:reservation-updated", {reservation: r, prev: prev});
+  return {ok: true, reservation: r};
+}
+function foldText(s){
+  return String(s || "").toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+function searchReservations(query, list){
+  var q = foldText(query).trim();
+  var src = (list || reservations).slice();
+  if (!q) return src;
+  return src.filter(function(r){
+    normalizeReservation(r);
+    var hay = foldText([r.name, r.date, dateLabel(r.date), r.day, r.time,
+      r.persons, r.room, ROOM_LABELS[r.room], r.note, r.channel, r.status].join(" "));
+    return q.split(/\s+/).every(function(word){ return hay.indexOf(word) !== -1; });
+  });
+}
+var bookingSearchQuery = "";
+function setBookingSearch(query){
+  bookingSearchQuery = String(query || "");
+  var input = document.querySelector("[data-booking-search]");
+  if (input && input.value !== bookingSearchQuery) input.value = bookingSearchQuery;
+  renderRes(-1);
+  return searchReservations(bookingSearchQuery);
+}
+function ensureBookingSearch(){
+  var list = $("resList");
+  if (!list || document.querySelector("[data-booking-search]")) return;
+  var input = document.createElement("input");
+  input.type = "search";
+  input.className = "oa-input";
+  input.id = "bookingSearch";
+  input.setAttribute("data-booking-search", "");
+  input.placeholder = "Αναζήτηση κράτησης (όνομα, ημερομηνία, ώρα)…";
+  input.setAttribute("aria-label", "Αναζήτηση κράτησης");
+  input.autocomplete = "off";
+  input.addEventListener("input", function(){ setBookingSearch(input.value); });
+  list.parentNode.insertBefore(input, list);
+}
+window.AlazaniBookings = {
+  list: function(){ return reservations.slice(); },
+  find: findReservation, approve: approveReservation, reject: rejectReservation,
+  cancel: cancelReservation, noShow: markNoShow, restore: restoreReservation,
+  update: updateReservation, search: searchReservations, setSearch: setBookingSearch,
+  undoLast: undoLastAction, totals: getReservationTotals,
+  validateSlot: validateReservationSlot, capacityCheck: capacityCheck
+};
+window.approveReservation = approveReservation;
+window.rejectReservation = rejectReservation;
+window.cancelReservation = cancelReservation;
+window.markNoShow = markNoShow;
+window.updateReservation = updateReservation;
+window.searchReservations = searchReservations;
+window.setBookingSearch = setBookingSearch;
+
+function statusBadge(r){
+  if (r.status === "wait") return '<span class="badge wait">Για έγκριση</span>';
+  if (r.status === "cancelled") return '<span class="badge imp">Ακυρωμένη</span>';
+  if (r.status === "noshow") return '<span class="badge imp">No-show</span>';
+  if (r.status === "imp") return '<span class="badge-stack"><span class="badge ok">Επιβεβαιωμένη</span><span class="badge imp">Προσοχή</span></span>';
+  return '<span class="badge ok">Επιβεβαιωμένη</span>';
+}
+function openEditForm(row, r){
+  var existing = row.parentNode && row.parentNode.querySelector(".res-edit[data-for='" + r.id + "']");
+  if (existing) { existing.remove(); return; }
+  document.querySelectorAll(".res-edit").forEach(function(f){ f.remove(); });
+  var form = document.createElement("form");
+  form.className = "res-edit";
+  form.setAttribute("data-for", r.id);
+  form.innerHTML =
+    '<label class="oa-label">Όνομα<input class="oa-input" name="name"></label>' +
+    '<label class="oa-label">Ημερομηνία<input class="oa-input" name="date" type="date"></label>' +
+    '<label class="oa-label">Ώρα<input class="oa-input" name="time" type="time"></label>' +
+    '<label class="oa-label">Άτομα<input class="oa-input" name="persons" type="number" min="1" max="62"></label>' +
+    '<label class="oa-label">Χώρος<select class="oa-select" name="room">' +
+      '<option value="main">Κύρια αίθουσα (62)</option><option value="lounge">Lounge (26)</option>' +
+      '<option value="terrace">Βεράντα (καλοκαίρι)</option></select></label>' +
+    '<label class="oa-label">Σημείωση<input class="oa-input" name="note"></label>' +
+    '<div class="manual-done" data-edit-error hidden></div>' +
+    '<div class="approve"><button type="submit" class="yes">' + lic("check") + ' Αποθήκευση</button>' +
+    '<button type="button" class="no" data-edit-cancel>' + lic("x") + ' Άκυρο</button></div>';
+  form.elements.name.value = r.name;
+  form.elements.date.value = r.date;
+  form.elements.date.min = TODAY_ISO;
+  form.elements.time.value = r.time;
+  form.elements.persons.value = r.persons;
+  form.elements.room.value = r.room;
+  form.elements.note.value = r.note || "";
+  form.querySelector("[data-edit-cancel]").addEventListener("click", function(){ form.remove(); });
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var result = updateReservation(r.id, {
+      name: form.elements.name.value.trim() || r.name,
+      date: form.elements.date.value, time: form.elements.time.value,
+      persons: +form.elements.persons.value, room: form.elements.room.value,
+      note: form.elements.note.value.trim()
+    });
+    if (!result.ok) {
+      var err = form.querySelector("[data-edit-error]");
+      err.hidden = false;
+      err.textContent = result.check ? result.check.messageEl : "Δεν αποθηκεύτηκε. Έλεγξε τα στοιχεία.";
+    }
+  });
+  row.after(form);
+  form.elements.name.focus({preventScroll: true});
+}
+function resRow(r, i, showApprove, showActions){
+  normalizeReservation(r);
+  var div = document.createElement("div");
+  div.className = "res";
+  div.setAttribute("data-reservation-id", r.id);
+  div.setAttribute("data-status", r.status);
+  var actions = "";
+  if (showApprove && r.status === "wait")
+    actions += '<button type="button" class="yes" data-act="approve">' + lic("check") + ' Έγκριση</button>' +
+      '<button type="button" class="no" data-act="reject">' + lic("x") + ' Απόρριψη</button>';
+  if (showActions) {
+    if (r.status === "cancelled" || r.status === "noshow")
+      actions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
+    else
+      actions += '<button type="button" class="yes" data-act="edit">' + lic("pen") + ' Επεξεργασία</button>' +
+        '<button type="button" class="no" data-act="cancel">' + lic("x") + ' Ακύρωση</button>' +
+        '<button type="button" class="no" data-act="noshow">No-show</button>';
+  }
+  div.innerHTML = '<div class="time">' + r.time + '</div>' +
+    '<div class="who"><b></b><small></small>' +
+    (actions ? '<div class="approve">' + actions + '</div>' : "") +
+    '</div>' + statusBadge(r);
+  div.querySelector("b").textContent = r.name + " · " + personsLabel(r.persons);
+  var roomNote = r.room !== "main" && (r.note || "").indexOf(ROOM_LABELS[r.room]) === -1
+    ? " · " + ROOM_LABELS[r.room] : "";
+  div.querySelector("small").textContent = dateLabel(r.date) + roomNote +
+    (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
+  div.querySelectorAll("[data-act]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var act = btn.getAttribute("data-act");
+      if (act === "approve") {
+        if (r._approving) return;
+        var pre = validateReservationSlot({dateIso: r.date, time: r.time, persons: r.persons,
+          room: r.room, excludeId: r.id, confirmedOnly: true});
+        if (!pre.ok) { approveReservation(r.id); return; } /* notifies + keeps banner */
+        r._approving = true;
+        div.classList.add("approved-now");
+        div.setAttribute("aria-live", "polite");
+        var box = div.querySelector(".approve");
+        if (box) box.innerHTML = '<span class="approved-note">' + lic("check-circle") + ' Εγκρίθηκε</span>';
+        var badgeNow = div.querySelector(".badge");
+        if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "Εγκρίθηκε"; }
+        setTimeout(function(){
+          delete r._approving;
+          approveReservation(r.id); /* final recheck; no navigation */
+        }, 1200);
+      } else if (act === "reject") {
+        if (confirm("Απόρριψη αίτησης " + r.name + ", " + personsLabel(r.persons) + ";"))
+          rejectReservation(r.id);
+      } else if (act === "edit") {
+        openEditForm(div, r);
+      } else if (act === "cancel") {
+        if (confirm("Ακύρωση κράτησης " + bookingLine(r) + ";")) cancelReservation(r.id);
+      } else if (act === "noshow") {
+        if (confirm("Σημείωση no-show για " + bookingLine(r) + ";")) markNoShow(r.id);
+      } else if (act === "restore") {
+        restoreReservation(r.id);
+      }
+    });
+  });
+  return div;
+}
+
+/* ---------- live occupancy (main room; lounge shown separately) ---------- */
+var OCC_CAP = 62, occLastPct = null;
 function renderOccupancy(){
   var card = $("occCard"); if (!card) return;
   var now = new Date(), dow = now.getDay();
-  var dur = (dow === 0 || dow === 6) ? 150 : 120;
+  var dur = STAY_MINUTES;
   var nowMin = now.getHours() * 60 + now.getMinutes(), demo = false;
   var openMin = dow === 0 ? 14 * 60 : 17 * 60;
   if (dow === 2 || nowMin < openMin || nowMin >= 23 * 60) { nowMin = 20 * 60; demo = true; }
@@ -160,97 +1125,102 @@ function renderOccupancy(){
   var confPct = Math.round(cur.conf / OCC_CAP * 100);
   var pendPct = Math.round(cur.pend / OCC_CAP * 100);
   var freeTables = Math.max(0, OCC_CAP - cur.total);
-  $("occPct").textContent = pct + "%";
-  $("occFree").textContent = "ελεύθερες ~" + freeTables + " θέσεις κύριας αίθουσας";
-  $("occNow").textContent = dow === 2 ? "Τρίτη κλειστά · ώρα επίδειξης 20:00" : "Τώρα " + occFmt(nowMin) + (demo ? " · ώρα επίδειξης 20:00" : "");
-  $("occConf").style.width = Math.min(100, cur.conf / OCC_CAP * 100) + "%";
-  $("occPend").style.width = Math.min(100 - Math.min(100, cur.conf / OCC_CAP * 100),
-    cur.pend / OCC_CAP * 100) + "%";
-  $("occBar").setAttribute("aria-label", "Αναμενόμενη πληρότητα τώρα " + pct +
+  if ($("occPct")) $("occPct").textContent = pct + "%";
+  if ($("occFree")) $("occFree").textContent = "ελεύθερες ~" + freeTables + " θέσεις κύριας αίθουσας";
+  if ($("occNow")) $("occNow").textContent = dow === 2
+    ? "Τρίτη κλειστά · ώρα επίδειξης 20:00"
+    : "Τώρα " + occFmt(nowMin) + (demo ? " · ώρα επίδειξης 20:00" : "");
+  if ($("occConf")) $("occConf").style.width = Math.min(100, cur.conf / OCC_CAP * 100) + "%";
+  if ($("occPend")) $("occPend").style.width = Math.min(
+    100 - Math.min(100, cur.conf / OCC_CAP * 100), cur.pend / OCC_CAP * 100) + "%";
+  if ($("occBar")) $("occBar").setAttribute("aria-label", "Αναμενόμενη πληρότητα τώρα " + pct +
     " τοις εκατό: επιβεβαιωμένες " + confPct + " τοις εκατό, για έγκριση " + pendPct + " τοις εκατό");
-  $("occBreak").innerHTML = cur.pend
+  if ($("occBreak")) $("occBreak").innerHTML = cur.pend
     ? "Επιβεβ. <b>" + confPct + "%</b> · έγκριση <b>" + pendPct + "%</b>"
     : "Όλες επιβεβαιωμένες";
-  $("occNext").innerHTML = "Επόμενη " + occFmt(nowMin + 60) + " · <b>" +
+  if ($("occNext")) $("occNext").innerHTML = "Επόμενη " + occFmt(nowMin + 60) + " · <b>" +
     Math.round(nxt.total / OCC_CAP * 100) + "%</b>";
-  var lounge=occAt(nowMin,dur,"lounge");
-  var note=document.querySelector(".occ-note");
-  if(note)note.textContent="Κύρια αίθουσα 62 · Lounge τώρα "+lounge.total+"/26 ξεχωριστά · walk-in δεν μετριούνται";
-  var chart = $("occChart"), html = "", aria = [];
-  if (!chart) { occLastPct = pct; return; }
-  for (var slot = openMin; slot <= 22 * 60 + 30; slot += 30) {
-    var o = occAt(slot, dur), sp = Math.round(o.total / OCC_CAP * 100);
-    var h = Math.min(100, o.total / OCC_CAP * 100);
-    var confH = o.total ? o.conf / o.total * 100 : 0;
-    var pendH = o.total ? o.pend / o.total * 100 : 0;
-    html += '<div class="occ-col' + (slot === Math.floor(nowMin / 30) * 30 ? " now" : "") +
-      '" title="' + occFmt(slot) + " · " + sp + '%"><div class="occ-stack" style="height:' + h + '%">' +
-      '<i class="sc" style="height:' + confH + '%"></i>' +
-      '<i class="sp" style="height:' + pendH + '%;bottom:' + confH + '%"></i></div></div>';
-    aria.push(occFmt(slot) + " " + sp + "%");
+  var lounge = occAt(nowMin, dur, "lounge");
+  var note = document.querySelector(".occ-note");
+  if (note) note.textContent = "Κύρια αίθουσα 62 · Lounge τώρα " + lounge.total +
+    "/26 ξεχωριστά · walk-in δεν μετριούνται";
+  var chart = $("occChart");
+  if (chart) {
+    var html = "", aria = [];
+    for (var slot = openMin; slot <= 22 * 60 + 30; slot += 30) {
+      var o = occAt(slot, dur), sp = Math.round(o.total / OCC_CAP * 100);
+      var h = Math.min(100, o.total / OCC_CAP * 100);
+      var confH = o.total ? o.conf / o.total * 100 : 0;
+      var pendH = o.total ? o.pend / o.total * 100 : 0;
+      html += '<div class="occ-col' + (slot === Math.floor(nowMin / 30) * 30 ? " now" : "") +
+        '" title="' + occFmt(slot) + " · " + sp + '%"><div class="occ-stack" style="height:' + h + '%">' +
+        '<i class="sc" style="height:' + confH + '%"></i>' +
+        '<i class="sp" style="height:' + pendH + '%;bottom:' + confH + '%"></i></div></div>';
+      aria.push(occFmt(slot) + " " + sp + "%");
+    }
+    chart.innerHTML = html;
+    chart.setAttribute("aria-label", "Αναμενόμενη πληρότητα ανά μισάωρο: " + aria.join(", "));
   }
-  chart.innerHTML = html;
-  chart.setAttribute("aria-label", "Αναμενόμενη πληρότητα ανά μισάωρο: " + aria.join(", "));
   if (occLastPct !== null && occLastPct !== pct) {
     card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
   }
   occLastPct = pct;
 }
+
+/* ---------- render everything reservation-shaped ---------- */
 function renderRes(highlightIdx){
-  var today = [], pendingCount = 0, confirmedToday = 0, personsToday = 0;
-  reservations.forEach(function(r, i){
-    if (r.status === "wait") pendingCount++;
-    if ((r.date||TODAY_ISO) === TODAY_ISO) {
-      today.push({r:r, i:i});
-      if (r.status !== "wait") { confirmedToday++; personsToday += r.persons; }
-    }
-  });
-  today.sort(function(a, b){ return a.r.time < b.r.time ? -1 : 1; });
+  reservations.forEach(normalizeReservation);
+  persistReservations();
+  var totals = renderTotals();
+  renderApprovalChrome(totals.pendingAll);
+  ensureBookingSearch();
 
   var tl = $("todayList");
   if (tl) {
     tl.innerHTML = "";
-    var nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
-    var next = null;
-    today.forEach(function(x){
-      if (!next && x.r.status === "wait") next = x;
-    });
+    var pendingSorted = reservations
+      .map(function(r, i){ return {r: r, i: i}; })
+      .filter(function(x){ return x.r.status === "wait"; })
+      .sort(function(a, b){
+        return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
+          (a.r.time < b.r.time ? -1 : 1);
+      });
     var nextBlock = tl.closest(".next-block");
-    if (next) {
+    if (pendingSorted.length) {
       if (nextBlock) nextBlock.hidden = false;
-      tl.appendChild(resRow(next.r, next.i, true));
-    } else if (nextBlock) {
-      nextBlock.hidden = true;
-    }
+      tl.appendChild(resRow(pendingSorted[0].r, pendingSorted[0].i, true, false));
+    } else if (nextBlock) nextBlock.hidden = true;
   }
-  var summary = $("todaySummary");
-  if (summary) {
-    var pendingToday = today.filter(function(x){ return x.r.status === "wait"; }).length;
-    summary.textContent = "Σήμερα: " + confirmedToday + (confirmedToday === 1 ? " επιβεβαιωμένη" : " επιβεβαιωμένες") +
-      " · " + personsToday + " άτομα" +
-      (pendingToday ? " · " + pendingToday + " για έγκριση" : " · καμία για έγκριση");
-  }
-  var banner = $("approvalBanner");
-  if (banner) {
-    banner.hidden = true;
-    if (pendingCount) $("approvalBannerText").textContent =
-      pendingCount === 1 ? "1 ομάδα περιμένει έγκριση" : pendingCount + " ομάδες περιμένουν έγκριση";
-  }
+
   var list = $("resList");
   if (list) {
     list.innerHTML = "";
-    var sorted=reservations.map(function(r,i){return {r:r,i:i};}).sort(function(a,b){
-      var da=a.r.date||TODAY_ISO,db=b.r.date||TODAY_ISO;
-      return da<db?-1:da>db?1:(a.r.time<b.r.time?-1:1);
-    }),lastDate="";
+    var visible = searchReservations(bookingSearchQuery);
+    var sorted = visible.map(function(r){ return {r: r, i: reservations.indexOf(r)}; })
+      .sort(function(a, b){
+        return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
+          (a.r.time < b.r.time ? -1 : 1);
+      });
+    if (!sorted.length) {
+      list.innerHTML = '<div class="empty">' + (bookingSearchQuery
+        ? "Καμία κράτηση δεν ταιριάζει στην αναζήτηση."
+        : "Καμία κράτηση ακόμα.") + '</div>';
+    }
+    var lastDate = "";
     sorted.forEach(function(x){
-      var d=x.r.date||TODAY_ISO;
-      if(d!==lastDate){lastDate=d;var h=document.createElement("h3");h.className="day-head";h.textContent=dateLabel(d);list.appendChild(h);}
-      var row=resRow(x.r,x.i,x.r.status==="wait");
-      if(x.i===highlightIdx)row.classList.add("new");
+      if (x.r.date !== lastDate) {
+        lastDate = x.r.date;
+        var h = document.createElement("h3");
+        h.className = "day-head";
+        h.textContent = dateLabel(x.r.date);
+        list.appendChild(h);
+      }
+      var row = resRow(x.r, x.i, x.r.status === "wait", true);
+      if (x.i === highlightIdx) row.classList.add("new");
       list.appendChild(row);
     });
   }
+
   var ap = $("approvalsList");
   if (ap) {
     ap.innerHTML = "";
@@ -258,56 +1228,88 @@ function renderRes(highlightIdx){
     reservations.forEach(function(r, i){
       if (r.status !== "wait") return;
       any = true;
-      ap.appendChild(resRow(r, i, true));
+      ap.appendChild(resRow(r, i, true, true));
     });
     if (!any) ap.innerHTML = '<div class="oa-result"><b>' + lic("check-circle") + ' Τίποτα δεν περιμένει</b>' +
       'Όταν έρθει ομάδα 9+ ατόμων, θα εμφανιστεί εδώ για έγκριση με ένα πάτημα.</div>';
   }
-  if ($("totRes")) $("totRes").textContent = confirmedToday;
-  if ($("totPersons")) $("totPersons").textContent = personsToday;
-  if ($("totPending")) $("totPending").textContent = pendingCount;
-  var badgeEl = $("approvalsBadge");
-  if (badgeEl) { badgeEl.textContent = pendingCount; badgeEl.hidden = pendingCount === 0; }
-  var qa = $("quickApprovals");
-  if (qa) qa.innerHTML = lic("users") + (pendingCount ? "Εγκρίσεις (" + pendingCount + ")" : "Εγκρίσεις");
   renderOccupancy();
+  /* Repaint counters after any wrapper (app4 livebar) has run, so the
+     labelled totals can never be overwritten by a different recount. */
+  setTimeout(function(){ renderTotals(null, {emit: false}); }, 0);
+  emitAlazani("alazani:reservations-changed", {totals: totals, reservations: reservations.slice()});
+  return totals;
 }
-function showUndoReject(){
-  var bar=$("undoBar");if(!bar||!window._lastRejected)return;
-  bar.hidden=false;$("undoText").textContent="Απορρίφθηκε: "+window._lastRejected.r.name;
-  clearTimeout(window._undoTimer);window._undoTimer=setTimeout(function(){bar.hidden=true;window._lastRejected=null;},15000);
-}
-function notify(text, important){
-  notifCount++;
-  var box = $("notifList");
-  if (notifCount === 1) box.innerHTML = "";
-  var div = document.createElement("div");
-  div.className = "notif" + (important ? " imp" : "");
-  var now = new Date();
-  var hh = ("0" + now.getHours()).slice(-2), mm = ("0" + now.getMinutes()).slice(-2);
-  div.innerHTML = '<span class="nic">' + lic(important ? "alert" : "bell") + '</span><span><span class="nt"></span><small>' +
-    hh + ":" + mm + (important ? " · σημαντικό — πάει και στο κινητό της ιδιοκτήτριας" : " · οθόνη μπαρ") + '</small></span>';
-  div.querySelector(".nt").textContent = text;
-  box.insertBefore(div, box.firstChild);
-  var tn = document.getElementById("todayNotif"); if (tn) tn.textContent = text;
-  chime(important);
-}
-function addReservation(r){
+function addReservation(r, opts){
+  opts = opts || {};
+  normalizeReservation(r);
+  if (opts.validate) {
+    var check = validateReservationSlot({dateIso: r.date, time: r.time, persons: r.persons,
+      room: r.room, confirmedOnly: opts.confirmedOnly,
+      allowClosed: opts.allowClosed, allowPast: opts.allowPast,
+      allowOverCapacity: opts.allowOverCapacity});
+    if (!check.ok) return {ok: false, code: check.code, check: check, reservation: r};
+  }
   reservations.push(r);
   renderRes(reservations.length - 1);
   var important = r.status === "wait" || r.status === "imp";
   var label = r.status === "wait" ? "Αίτηση ομάδας για έγκριση: "
     : r.status === "imp" ? "Νέα κράτηση με σημείωση προσοχής: " : "Νέα κράτηση: ";
-  notify(label + (r.channel ? "[" + r.channel + "] " : "") + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα" +
+  notify(label + (r.channel ? "[" + r.channel + "] " : "") + bookingLine(r) +
     (r.note ? " (" + r.note + ")" : "") + ".", important);
+  emitAlazani("alazani:reservation-added", {reservation: r});
+  return r;
 }
 function tickClock(){
   var now = new Date();
-  $("clock").textContent = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+  var iso = isoDate(now);
+  if (iso !== TODAY_ISO) {
+    TODAY_ISO = iso;
+    window.AlazaniDates.today = iso;
+    reservations.forEach(function(r){ if (r.seed && r.date < TODAY_ISO) r.date = TODAY_ISO; });
+    renderRes(-1);
+  }
+  if ($("clock")) $("clock").textContent =
+    ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
   renderOccupancy();
 }
-tickClock(); setInterval(tickClock, 20000);
+/* Presentation reset hook for app9: clears persisted demo state.
+   Sound preference is kept unless opts.sound === true. */
+window.resetAlazaniDemoState = function(opts){
+  opts = opts || {};
+  [LS_RES, LS_NOTIF, LS_UNDO].forEach(lsDel);
+  if (opts.sound) lsDel(LS_SOUND);
+  reservations = seedReservations();
+  notifications = [];
+  setUndo(null);
+  bookingSearchQuery = "";
+  var input = document.querySelector("[data-booking-search]");
+  if (input) input.value = "";
+  persistReservations();
+  persistNotifications();
+  renderNotifications();
+  renderRes(-1);
+  emitAlazani("alazani:demo-reset", {});
+};
+window.AlazaniState = {
+  reservations: function(){ return reservations.slice(); },
+  notifications: function(){ return notifications.slice(); },
+  totals: getReservationTotals,
+  soundOn: function(){ return soundOn; },
+  persist: function(){ persistReservations(); persistNotifications(); }
+};
+window.addEventListener("beforeunload", function(){
+  persistReservations(); persistNotifications();
+});
+
+ensureApprovalChrome();
+ensureBookingSearch();
+restorePersistedUndo();
+renderNotifications();
+tickClock();
+setInterval(tickClock, 20000);
 renderRes(-1);
+updateTestSoundButton();
 
 /* ---------- chat rendering ---------- */
 function addMsg(who, text){
@@ -321,7 +1323,7 @@ function addMsg(who, text){
   }
   div.appendChild(document.createTextNode(text));
   chatEl.appendChild(div);
-  requestAnimationFrame(function(){div.scrollIntoView({block:"end",behavior:"smooth"});});
+  requestAnimationFrame(function(){ div.scrollIntoView({block: "end", behavior: "smooth"}); });
   return div;
 }
 var typingEl = null;

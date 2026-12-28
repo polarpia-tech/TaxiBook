@@ -7,14 +7,14 @@
   var resEl = document.getElementById("lbRes");
   var callsEl = document.getElementById("lbCalls");
   var respEl = document.getElementById("lbResp");
-  var resToday = reservations.filter(function(r){ return (r.date||window.AlazaniDates.today)===window.AlazaniDates.today; }).length;
+  function todayCount(){return window.AlazaniTotals?window.AlazaniTotals().todayTotal:reservations.filter(function(r){return (r.date||window.AlazaniDates.today)===window.AlazaniDates.today&&r.status!=="cancelled"&&r.status!=="noshow";}).length;} var resToday=todayCount();
   var callsToday = 0;
   var paused = false, eventUntil = 0, idleIdx = 0;
   var IDLE = [
-    "Ακούει WhatsApp",
-    "Έλεγχος τραπεζιών…",
-    "Λίστα αναμονής…",
-    "Υπενθυμίσεις ενεργές"
+    "Προσομοίωση — WhatsApp demo",
+    "Προσομοίωση — έλεγχος τραπεζιών…",
+    "Προσομοίωση — καμία πραγματική σύνδεση",
+    "Demo: υπενθυμίσεις/αναμονή = επόμενη φάση"
   ];
   var miniEl = document.getElementById("lbResMini");
   var detailEl = document.getElementById("lbDetailStatus");
@@ -53,7 +53,7 @@
   var origAdd = addReservation;
   addReservation = function(r){
     origAdd(r);
-    resToday = reservations.filter(function(x){return (x.date||window.AlazaniDates.today)===window.AlazaniDates.today;}).length;
+    resToday=todayCount();
     setCounter(resEl, resToday);
     miniEl.textContent = resToday;
     if (/κλήση|Τηλεφωνική/.test(r.note || "")) {
@@ -74,12 +74,12 @@
       paused = true;
       bar.classList.add("paused");
       bar.classList.remove("event");
-      statusEl.textContent = "Γραμματέας σε παύση από την ιδιοκτήτρια — τα μηνύματα πάνε σε εκείνη";
+      statusEl.textContent = "Γραμματέας σε παύση — μήνυμα αναμονής στον πελάτη, ειδοποίηση στην ιδιοκτήτρια";
       eventUntil = Date.now() + 86400000;
     } else if (/ξαναδουλεύει/.test(text)) {
       paused = false;
       bar.classList.remove("paused");
-      showEvent("Ο γραμματέας ξαναδουλεύει • Ακούει WhatsApp και τηλέφωνο");
+      showEvent("Ο γραμματέας ξαναδουλεύει • Προσομοίωση WhatsApp demo");
     } else if (/^Εγκρίθηκε/.test(text)) {
       showEvent(text + " — ο πελάτης ενημερώθηκε");
     } else if (/^Απορρίφθηκε/.test(text)) {
@@ -91,19 +91,18 @@
   var origHandle = handleUserText;
   handleUserText = function(text, speakBack){
     if (text && text.trim() && !paused) {
-      showEvent(speakBack ? "Κλήση σε εξέλιξη — ο γραμματέας απαντάει στον πελάτη…"
-                          : "Μήνυμα πελάτη — ο γραμματέας απαντάει…", 2600);
+      showEvent(speakBack ? "Προσομοίωση κλήσης — ο γραμματέας απαντάει στον πελάτη…"
+                          : "Προσομοίωση μηνύματος πελάτη — ο γραμματέας απαντάει…", 2600);
     }
     return origHandle(text, speakBack);
   };
 
-  /* voice call started from the mic button */
-  document.getElementById("micBtn").addEventListener("click", function(){
-    if (this.classList.contains("live")) {
-      callsToday++;
-      setCounter(callsEl, callsToday);
-      showEvent("Κλήση σε εξέλιξη — ο γραμματέας μιλάει με πελάτη…", 5000);
-    }
+  /* simulated call started from the customer call screen */
+  var callStartBtn = document.getElementById("callStart");
+  if (callStartBtn) callStartBtn.addEventListener("click", function(){
+    callsToday++;
+    setCounter(callsEl, callsToday);
+    showEvent("Προσομοίωση κλήσης — ο γραμματέας μιλάει με πελάτη…", 5000);
   });
 
   /* charts animate in + KPI count-up */
