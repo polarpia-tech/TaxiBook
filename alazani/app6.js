@@ -188,7 +188,17 @@
     if(!items.length){el("orderVoiceStatus").textContent="Γράψε ή μίλα πρώτα την παραγγελία. Παράδειγμα: "+(selected.example||"");el("orderText").focus();return;}
     makeDraft(selected,items);el("orderPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
   });
-  el("orderApprove").addEventListener("click",approveDraft);
+  var orderSending=false;
+  el("orderApprove").addEventListener("click",function(){
+    if(orderSending||!draft)return;orderSending=true;
+    var b=el("orderApprove");b.disabled=true;b.classList.add("sending");
+    b.innerHTML='<span class="send-plane" aria-hidden="true">➤</span> Στέλνεται…';
+    setTimeout(function(){
+      var order=approveDraft();
+      b.disabled=false;b.classList.remove("sending");b.textContent="Έγκριση και αποστολή";orderSending=false;
+      if(order){el("orderStatus").classList.remove("sent-pop");void el("orderStatus").offsetWidth;el("orderStatus").classList.add("sent-pop");}
+    },900);
+  });
 
 
   function money(n){return Number(n||0).toFixed(2).replace(".",",")+" €";}

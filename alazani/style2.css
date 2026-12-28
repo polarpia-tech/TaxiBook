@@ -1352,3 +1352,12 @@ body[data-mode="customer"] .topbar h1,body[data-mode="customer"] #appScreenTitle
 .undo-bar[hidden]{display:none!important}.undo-bar button{border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#141005;font-weight:900}
 .presentation-checklist{display:grid;gap:5px;background:var(--raise);border-radius:20px;padding:16px;line-height:1.4}
 .presentation-checklist span{color:var(--muted)}
+
+/* Order send animation */
+#orderApprove{position:relative;overflow:hidden}
+#orderApprove.sending{opacity:.92}
+.send-plane{display:inline-block;margin-right:8px;animation:sendPlane .85s ease-in both}
+@keyframes sendPlane{0%{transform:translateX(-18px) translateY(4px) scale(.8);opacity:0}25%{opacity:1}100%{transform:translateX(72px) translateY(-14px) scale(1.15);opacity:0}}
+.sent-pop{animation:sentPop .55s var(--spring) both}
+@keyframes sentPop{0%{opacity:0;transform:translateY(12px) scale(.98)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.send-plane,.sent-pop{animation:none}}
