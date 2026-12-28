@@ -1249,3 +1249,16 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 .customer-shop-head small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
 .customer-shop-head .shop-name{font-size:1.18rem}
 .phone-head b,.call-screen h3{overflow-wrap:anywhere}
+/* dynamic home: occupancy card shrinks when pending next block is visible */
+.app-panel.today{overflow-y:auto!important;scrollbar-width:none}
+.app-panel.today::-webkit-scrollbar{display:none}
+.app-panel.today .occ{flex:none!important;overflow:visible}
+.app-panel.today:has(.next-block:not([hidden])){gap:10px}
+.app-panel.today:has(.next-block:not([hidden])) .occ{padding:16px 18px 14px}
+.app-panel.today:has(.next-block:not([hidden])) .occ-big{margin-top:2px}
+.app-panel.today:has(.next-block:not([hidden])) .occ-big span{font-size:clamp(3rem,9dvh,4.6rem);line-height:1}
+.app-panel.today:has(.next-block:not([hidden])) .occ-free{font-size:1.25rem}
+.app-panel.today:has(.next-block:not([hidden])) .occ-meta,
+.app-panel.today:has(.next-block:not([hidden])) .occ-note{display:none}
+.app-panel.today:has(.next-block:not([hidden])) .today-summary{margin-top:0;padding:12px 14px;font-size:16px}
+.app-panel.today:has(.next-block:not([hidden])) .voice-hero{margin:0;padding:14px}
