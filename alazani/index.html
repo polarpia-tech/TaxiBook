@@ -147,6 +147,13 @@
         </section>
         <section class="app-panel" data-panel="orders" aria-label="Παραγγελίες προμηθευτών" hidden>
           <div class="orders-wrap"><button type="button" class="screen-back" data-back>‹ Πίσω στα Άλλα</button>
+            <nav class="orders-tabs" role="tablist" aria-label="Παραγγελίες">
+              <button type="button" role="tab" data-order-tab="new" aria-selected="true" class="on">Νέα παραγγελία</button>
+              <button type="button" role="tab" data-order-tab="history" aria-selected="false">Ιστορικό</button>
+              <button type="button" role="tab" data-order-tab="invoices" aria-selected="false">Τιμολόγια</button>
+            </nav>
+            <section data-order-panel="new">
+            <div id="newOrderFlow">
             <button type="button" class="voice-hero compact" data-screen="assistant" data-assistant-context="orders"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Παραγγελίες και προμηθευτές — πες τι χρειάζεσαι</small></span><span aria-hidden="true">›</span></button>
             <p class="orders-note">Καμία παραγγελία δεν στέλνεται χωρίς έγκρισή σου.</p>
             <div class="orders-head"><span class="oa-label">Προμηθευτές — πάτα έναν για παραγγελία</span><button type="button" class="mini-action" id="supplierAddBtn">+ Νέος προμηθευτής</button></div>
@@ -155,8 +162,9 @@
               <b id="supplierFormTitle">Προμηθευτής</b>
               <label>Όνομα<input class="oa-input" id="supplierName" required placeholder="π.χ. Όνομα εταιρείας / προμηθευτή"></label>
               <label>Τι αγοράζεις από αυτόν<input class="oa-input" id="supplierCategory" placeholder="π.χ. λαχανικά, φρούτα"></label>
-              <label>Κανάλι<select class="oa-select" id="supplierChannel"><option>WhatsApp</option><option>e-mail</option></select></label>
-              <label>Επαφή<input class="oa-input" id="supplierContact" placeholder="π.χ. 0176 1234567"></label>
+              <label>Κανάλι παραγγελίας<select class="oa-select" id="supplierChannel"><option>WhatsApp</option><option>Email</option><option>SMS</option><option>Τηλέφωνο/τηλεφωνητής</option><option>Portal</option></select></label>
+              <label><span id="supplierContactLabel">Αριθμός WhatsApp</span><input class="oa-input" id="supplierContact" inputmode="tel" placeholder="π.χ. 0176 1234567"></label>
+              <p class="supplier-form-error" id="supplierFormError" role="alert" hidden></p>
               <label>Ημέρες παράδοσης<input class="oa-input" id="supplierDays" placeholder="π.χ. Δευ–Σαβ πρωί"></label>
               <div class="order-actions"><button type="button" class="oa-bigbtn ghost" id="supplierCancel">Άκυρο</button><button type="submit" class="oa-bigbtn main">Αποθήκευση</button></div>
             </form>
@@ -169,13 +177,17 @@
             <div class="order-voice-status" id="orderVoiceStatus" role="status" aria-live="polite">Αν δεν ακούσει σωστά, γράψε την παραγγελία.</div>
             <div class="order-preview" id="orderPreview" hidden>
               <div class="order-preview-head"><b id="orderPreviewTitle">Καθαρή λίστα</b><small>Διόρθωσε πριν φύγει</small></div>
+              <p class="order-destination" id="orderDestination"></p>
               <label class="oa-label" for="orderItemsEdit">Είδη — ένα σε κάθε γραμμή</label>
               <textarea class="oa-input order-items-edit" id="orderItemsEdit" rows="5"></textarea>
               <span class="oa-label">Ακριβώς το μήνυμα που θα φύγει</span>
               <pre class="order-message" id="orderMessagePreview"></pre>
               <button type="button" class="oa-bigbtn yes" id="orderApprove">Έγκριση και αποστολή</button>
             </div>
-            <div class="order-status" id="orderStatus" hidden></div>
+            </div>
+            <div class="order-status order-success" id="orderStatus" hidden></div>
+            </section>
+            <section data-order-panel="invoices" hidden>
             <section class="invoice-box" aria-label="Τιμολόγια προμηθευτών">
               <h3>Τιμολόγιο προμηθευτή</h3>
               <p class="orders-note">Φωτογράφισέ το όποτε θυμηθείς — δεν είναι υποχρεωτικό. Η φωτογραφία μένει μόνο σε αυτή τη συσκευή μέχρι να συνδεθεί το πραγματικό σύστημα.</p>
@@ -188,7 +200,10 @@
               <div id="invoiceResult" class="invoice-result" hidden></div>
               <div class="invoice-archive"><h4>Αρχείο τιμολογίων</h4><div id="invoiceArchive"></div></div>
             </section>
+            </section>
+            <section data-order-panel="history" hidden>
             <div class="orders-history"><h3>Τελευταίες παραγγελίες</h3><div id="ordersHistory"></div></div>
+            </section>
           </div>
         </section>
         <section class="app-panel" data-panel="assistant" aria-label="Μίλα στον γραμματέα" hidden>

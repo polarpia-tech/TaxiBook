@@ -1361,3 +1361,17 @@ body[data-mode="customer"] .topbar h1,body[data-mode="customer"] #appScreenTitle
 .sent-pop{animation:sentPop .55s var(--spring) both}
 @keyframes sentPop{0%{opacity:0;transform:translateY(12px) scale(.98)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.send-plane,.sent-pop{animation:none}}
+
+/* Orders tabs + supplier channels v39 */
+.orders-tabs{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px;margin:12px 0 16px;padding:5px;border-radius:999px;background:rgba(255,255,255,.07)}
+.orders-tabs button{border:0;border-radius:999px;padding:12px 5px;background:transparent;color:#d8e6dc;font-weight:850;font-size:.9rem;min-width:0}
+.orders-tabs button.on{background:var(--gold-grad);color:#141005}
+[data-order-panel][hidden],#newOrderFlow[hidden]{display:none!important}
+.order-destination{margin:10px 0;padding:12px 14px;border-radius:16px;background:rgba(62,207,142,.13);color:#dfffee;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.supplier-form-error{margin:0;color:#ffb3a6;font-weight:800;line-height:1.4}
+.order-success{text-align:center;display:grid;gap:9px;justify-items:center;padding:28px 18px}
+.order-success[hidden]{display:none!important}
+.order-success-check{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--green-grad);color:#04150c;font-size:2.4rem;font-weight:950;box-shadow:0 16px 36px rgba(18,163,95,.35)}
+.order-success b{font-size:1.45rem}.order-success span{color:#d8e6dc;line-height:1.5;overflow-wrap:anywhere}
+.order-success .order-actions{width:100%;margin-top:10px}
+@media(max-width:380px){.orders-tabs button{font-size:.8rem;padding:11px 2px}}
