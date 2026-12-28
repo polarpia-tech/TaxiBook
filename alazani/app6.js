@@ -12,7 +12,7 @@
   function save(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
   var suppliers=load("alazaniDemoSuppliers",DEFAULT_SUPPLIERS);
   if(!Array.isArray(suppliers)||!suppliers.length)suppliers=DEFAULT_SUPPLIERS;
-  var selected=suppliers[0], draft=null, editingId=null, pendingVoiceDraft=false;
+  var selected=suppliers[0], draft=null, editingId=null, pendingVoiceDraft=false, pendingAction=null;
   var history=load("alazaniDemoOrders",[{supplier:"Ποτά",channel:"WhatsApp",items:["2 κιβώτια νερό","1 κιβώτιο αναψυκτικά"],time:"Χθες 18:20",state:"noreply",message:""}]);
   function el(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":">",'"':"&quot;","'":"&#39;"}[c];});}
@@ -91,7 +91,7 @@
     if(!draft)return null;refreshPreview();if(!draft.items.length)return null;
     var order={supplier:draft.supplier.name,channel:draft.supplier.channel,items:draft.items.slice(),time:nowTime(),state:"waiting",message:buildMessage(draft.supplier,draft.items)};
     history.unshift(order);save("alazaniDemoOrders",history);
-    draft=null;pendingVoiceDraft=false;el("orderPreview").hidden=true;el("orderText").value="";el("assistantConfirm").hidden=true;
+    draft=null;pendingVoiceDraft=false;pendingAction=null;el("orderPreview").hidden=true;el("orderText").value="";el("assistantConfirm").hidden=true;
     el("orderStatus").hidden=false;
     el("orderStatus").innerHTML='<b>Στάλθηκε '+esc(order.time)+' (demo) με '+esc(order.channel)+'.</b><span>Περιμένει απάντηση από τον προμηθευτή. Δεν είναι επιβεβαιωμένη μέχρι να απαντήσει ο ίδιος.</span>';
     renderHistory();return order;
@@ -124,40 +124,201 @@
       return t.indexOf(norm(s.name))>-1||norm(s.category).split(/[, ]+/).filter(function(w){return w.length>4;}).some(function(w){return t.indexOf(w.slice(0,6))>-1;});
     })[0]||selected;
   }
+  var NUM_WORDS={ενα:1,ενας:1,μια:1,δυο:2,τρια:3,τρεις:3,τεσσερα:4,τεσσερις:4,πεντε:5,εξι:6,επτα:7,εφτα:7,οκτω:8,εννια:9,εννεα:9,δεκα:10,εντεκα:11,δωδεκα:12,δεκατρια:13,δεκατεσσερα:14,δεκαπεντε:15,εικοσι:20};
+  var DAY_WORDS=[["δευτερα","Δευτέρα"],["τριτη","Τρίτη"],["τεταρτη","Τετάρτη"],["πεμπτη","Πέμπτη"],["παρασκευη","Παρασκευή"],["σαββατο","Σάββατο"],["κυριακη","Κυριακή"]];
+  function parsePersons(t){
+    var m=t.match(/(\d{1,2})\s*(?:ατομα|ατομων|ατομο)(?![α-ω])/);
+    if(m)return +m[1];
+    m=t.match(/(?:^|\s)(ενα|ενας|μια|δυο|τρια|τρεις|τεσσερα|τεσσερις|πεντε|εξι|επτα|εφτα|οκτω|εννια|εννεα|δεκα|εντεκα|δωδεκα)\s+(?:ατομα|ατομων|ατομο)(?![α-ω])/);
+    if(m)return NUM_WORDS[m[1]];
+    m=t.match(/(?:^|\s)για\s+(\d{1,2})(?![\d:.])/);
+    return m?+m[1]:null;
+  }
+  function parseTime(t){
+    var m=t.match(/(?:^|\s)(\d{1,2})[:.](\d{2})(?!\d)/);
+    if(m)return ("0"+(+m[1])).slice(-2)+":"+m[2];
+    if(/οκτωμισι|8\s*μισι/.test(t))return "20:30";
+    if(/εννιαμισι|9\s*μισι/.test(t))return "21:30";
+    if(/επταμισι|εφταμισι|7\s*μισι/.test(t))return "19:30";
+    m=t.match(/(?:^|\s)(?:στις|ωρα|κατα τις)\s+(\d{1,2})(?:\s*(?:το βραδυ|απογευμα))?(?![\d:.])/);
+    if(m){var h=+m[1];if(h>=1&&h<=11)h+=12;return ("0"+h).slice(-2)+":00";}
+    m=t.match(/(?:^|\s)(?:στις|ωρα|κατα τις)\s+(επτα|εφτα|οκτω|εννια|εννεα|δεκα|εντεκα)(?![α-ω])/);
+    if(m)return ("0"+(NUM_WORDS[m[1]]+12)).slice(-2)+":00";
+    return null;
+  }
+  function parseDay(t){
+    if(/(?:^|\s)αυριο(?![α-ω])/.test(t))return "Αύριο";
+    if(/(?:^|\s)μεθαυριο(?![α-ω])/.test(t))return "Μεθαύριο";
+    for(var i=0;i<DAY_WORDS.length;i++)if(new RegExp("(?:^|\\s)"+DAY_WORDS[i][0]+"(?![α-ω])").test(t))return DAY_WORDS[i][1];
+    var m=t.match(/(?:^|\s)(\d{1,2})[\/](\d{1,2})(?!\d)/);
+    if(m)return m[1]+"/"+m[2];
+    return "Σήμερα";
+  }
+  function parseName(raw,t){
+    var m=raw.match(/(?:όνομα|ονομα|στο όνομα|στο ονομα)\s+([^,.;]+)/i);
+    if(m)return m[1].trim().replace(/\s+(?:στις|για)\s+.*$/i,"").trim();
+    m=raw.match(/\bγια\s+(?:τον|την|το)\s+([A-Za-zΑ-Ωα-ωΆ-ώ][^,.;]*?)(?=\s+(?:στις|αύριο|αυριο|σήμερα|σημερα|απόψε|αποψε|\d)|[,.;]|$)/i);
+    if(m&&!/^\d/.test(m[1].trim()))return m[1].trim();
+    return "";
+  }
+  function parseAssistantCommand(raw){
+    var text=String(raw||"").trim(), t=norm(text);
+    if(!text)return {intent:"empty"};
+    if(/^(ναι|ενταξει|οκ|ok|κανε το|καντο|στειλ|στειλε|προχωρα)(?![α-ωa-z])/.test(t))return {intent:"confirm"};
+    if(/^(οχι|ακυρο|σταματα|μην)(?![α-ω])/.test(t))return {intent:"cancel"};
+    var nav=null;
+    if(/(ανοιξε|πηγαινε|γυρνα|βαλε με|δειξε μου την καρτελα|δειξε την καρτελα)/.test(t)){
+      if(/κρατησ/.test(t))nav="bookings";
+      else if(/παραγγελ/.test(t))nav="orders";
+      else if(/εγκρισ/.test(t))nav="approvals";
+      else if(/(?:^|\s)αλλα(?![α-ω])|περισσοτερα/.test(t))nav="more";
+      else if(/σημερα|αρχικη/.test(t))nav="today";
+    }
+    if(nav)return {intent:"navigate",screen:nav};
+    if(/(κλεινουμε|κλεισιμο|ωραριο)/.test(t)&&parseTime(t)&&/(σημερα|αποψε|νωριτερα|κλεινουμε)/.test(t))
+      return {intent:"hours",time:parseTime(t),hour:+parseTime(t).slice(0,2)};
+    if(/(κλεισε|κλεισιμο|κλειστη|κλειστα)/.test(t)&&/(ημερομηνια|μερα|δευτερα|τριτη|τεταρτη|πεμπτη|παρασκευη|σαββατο|κυριακη|\d{1,2}\s+(?:δεκεμβριου|ιανουαριου))/.test(t))
+      return {intent:"closeDay",day:parseDay(t),text:text};
+    if(/(βαλε|προσθεσε|κλεισε τραπεζι|νεα κρατηση|κρατηση για|κρατηση αυριο|κρατηση σημερα|κρατηση αποψε)/.test(t)&&/(κρατηση|τραπεζι)/.test(t))
+      return {intent:"addReservation",day:parseDay(t),time:parseTime(t),persons:parsePersons(t),name:parseName(text,t)};
+    if(/εγκρισ|περιμενουν|περιμενει|ομαδα για/.test(t))return {intent:"approvals"};
+    if(/πληροτητα|γεματ|ελευθερα τραπεζ|ποσα τραπεζια|χωραμε/.test(t))return {intent:"occupancy"};
+    if(/παραγγελ/.test(t)||/\d+\s*(κιλα|κιλο|κιβωτ|τεμαχ|μπουκαλ)/.test(t))return {intent:"supplierOrder",text:text};
+    if(/κρατησ|ποιοι ερχονται|λιστα βραδιας|αποψε|σημερα|αυριο/.test(t))
+      return {intent:"reservations",day:/αυριο/.test(t)?"Αύριο":"Σήμερα"};
+    return {intent:"unknown"};
+  }
+  function statusLabel(r){return r.status==="wait"?"για έγκριση":r.status==="imp"?"επιβεβαιωμένη, προσοχή":"επιβεβαιωμένη";}
+  function reservationCapacity(day,time,persons){
+    if(typeof reservations==="undefined")return {used:0,cap:36,ok:true};
+    var cap=(typeof OCC_CAP!=="undefined"?OCC_CAP:36), used=0;
+    if(day==="Σήμερα"&&typeof occAt==="function"&&typeof occMins==="function")used=occAt(occMins(time),120).total;
+    else{
+      var start=typeof occMins==="function"?occMins(time):0;
+      reservations.forEach(function(r){
+        if(r.day!==day||typeof occMins!=="function")return;
+        var s=occMins(r.time);
+        if(start>=s&&start<s+120)used+=r.persons;
+      });
+    }
+    return {used:used,cap:cap,ok:used+persons<=cap};
+  }
+  function askConfirm(action,question){
+    pendingAction=action;pendingVoiceDraft=action.type==="supplierOrder";
+    el("assistantConfirm").hidden=false;
+    assistantReply(question+" Πες ναι ή πάτα «Ναι, κάν' το».");
+  }
+  function clearPending(){pendingAction=null;pendingVoiceDraft=false;el("assistantConfirm").hidden=true;}
+  function executePending(){
+    if(!pendingAction){assistantReply("Δεν υπάρχει κάτι που περιμένει επιβεβαίωση.");return;}
+    var a=pendingAction;clearPending();
+    if(a.type==="supplierOrder"){
+      var sent=approveDraft();
+      assistantReply(sent?"Έφυγε στο demo προς "+sent.supplier+". Περιμένει απάντηση· δεν είναι επιβεβαιωμένη ακόμα.":"Δεν υπάρχει παραγγελία για αποστολή.");
+    }else if(a.type==="addReservation"){
+      addReservation({day:a.day,time:a.time,name:a.name,persons:a.persons,
+        note:"Χειροκίνητη — μέσω γραμματέα ιδιοκτήτριας",status:"ok"});
+      assistantReply("Μπήκε η κράτηση: "+a.name+", "+a.day.toLowerCase()+" "+a.time+", "+a.persons+" άτομα. Είναι επιβεβαιωμένη στη λίστα.");
+    }else if(a.type==="closeDay"){
+      OA.closed[a.id]=true;
+      notify("Κλείστηκε ημερομηνία: "+a.label+" ("+a.why+").",false);
+      if(typeof oaRender==="function")oaRender();
+      assistantReply("Έκλεισα "+a.label+". Ο γραμματέας δεν θα κλείνει κρατήσεις για τότε.");
+    }else if(a.type==="hours"){
+      OA.closeHour=a.hour;OA.appliedHour=a.hour;
+      notify("Ωράριο σήμερα: κλείνουμε "+a.hour+":00 (μέσω γραμματέα).",false);
+      if(typeof oaRender==="function")oaRender();
+      assistantReply("Έγινε. Σήμερα κλείνουμε στις "+a.hour+":00. Τελευταία κράτηση "+(a.hour-1)+":00.");
+    }
+  }
   function handleCommand(raw){
     var text=String(raw||"").trim();if(!text)return;
     el("assistantTranscript").textContent="Εσύ: «"+text+"»";
-    var t=norm(text);
-    if(pendingVoiceDraft&&/^(ναι|ναι στείλ|στείλ|στειλ|εντάξει|οκ|ok)/.test(t)){
-      var sent=approveDraft();
-      assistantReply(sent?"Έφυγε στο demo προς "+sent.supplier+". Περιμένει απάντηση· δεν είναι επιβεβαιωμένη ακόμα.":"Δεν υπάρχει παραγγελία για αποστολή.");
+    var cmd=parseAssistantCommand(text), t=norm(text);
+    if(cmd.intent==="confirm"){executePending();return;}
+    if(cmd.intent==="cancel"){
+      var had=!!pendingAction;clearPending();draft=null;el("orderPreview").hidden=true;
+      assistantReply(had?"Εντάξει, δεν έγινε καμία αλλαγή. Διόρθωσέ το και πες το ξανά.":"Εντάξει.");
       return;
     }
-    if(pendingVoiceDraft&&/^(οχι|όχι|ακυρο|άκυρο)/.test(t)){
-      pendingVoiceDraft=false;el("assistantConfirm").hidden=true;
-      assistantReply("Εντάξει, δεν έφυγε. Διόρθωσέ την στην καρτέλα Παραγγελίες.");
-      if(window.openOwnerScreen)window.openOwnerScreen("orders");return;
+    if(cmd.intent==="navigate"){
+      var labels={today:"Σήμερα",bookings:"Κρατήσεις",orders:"Παραγγελίες",approvals:"Εγκρίσεις",more:"Άλλα"};
+      assistantReply("Ανοίγω "+labels[cmd.screen]+".");
+      if(window.openOwnerTab)window.openOwnerTab(cmd.screen);
+      return;
     }
-    if(t.indexOf("πληροτητα")>-1||t.indexOf("γεματ")>-1){
+    if(cmd.intent==="approvals"){
+      var pending=(typeof reservations!=="undefined"?reservations:[]).filter(function(r){return r.status==="wait";});
+      assistantReply(pending.length?
+        "Έχουμε "+pending.length+(pending.length===1?" κράτηση":" κρατήσεις")+" για έγκριση: "+
+          pending.map(function(r){return r.name+", "+r.day.toLowerCase()+" "+r.time+", "+r.persons+" άτομα";}).join(" · ")+".":
+        "Δεν έχουμε τίποτα για έγκριση αυτή τη στιγμή.");
+      return;
+    }
+    if(cmd.intent==="occupancy"){
       var pct=el("occPct")?el("occPct").textContent:"—",free=el("occFree")?el("occFree").textContent:"";
-      assistantReply("Η αναμενόμενη πληρότητα από κρατήσεις είναι "+pct+". "+free+". Τα walk-in δεν μετριούνται.");return;
+      var summary=el("todaySummary")?el("todaySummary").textContent:"";
+      assistantReply("Η αναμενόμενη πληρότητα από κρατήσεις είναι "+pct+". "+free+". "+summary+". Τα walk-in δεν μετριούνται.");return;
     }
-    if(t.indexOf("κρατησ")>-1){
-      var list=el("resList")?el("resList").innerText.replace(/\s+/g," ").trim():"";
-      assistantReply(list?"Οι κρατήσεις που φαίνονται τώρα: "+list.slice(0,420):"Δεν βλέπω κρατήσεις στη λίστα αυτή τη στιγμή.");return;
+    if(cmd.intent==="addReservation"){
+      var missing=[];
+      if(!cmd.time)missing.push("ώρα");
+      if(!cmd.persons)missing.push("πόσα άτομα");
+      if(!cmd.name)missing.push("όνομα");
+      if(missing.length){
+        assistantReply("Για να βάλω την κράτηση μου λείπει: "+missing.join(", ")+". Πες το όλο μαζί, π.χ. «Βάλε κράτηση αύριο 20:00 για 4 άτομα, όνομα Παπαδόπουλος».");
+        return;
+      }
+      var capCheck=reservationCapacity(cmd.day,cmd.time,cmd.persons);
+      if(!capCheck.ok){
+        assistantReply("Δεν τη βάζω: "+cmd.day.toLowerCase()+" "+cmd.time+" είναι ήδη κλεισμένα "+capCheck.used+" άτομα και με "+cmd.persons+" ακόμα ξεπερνάμε τα "+capCheck.cap+" του demo. Διάλεξε άλλη ώρα.");
+        return;
+      }
+      askConfirm({type:"addReservation",day:cmd.day,time:cmd.time,persons:cmd.persons,name:cmd.name},
+        "Να βάλω κράτηση "+cmd.name+", "+cmd.day.toLowerCase()+" "+cmd.time+", "+cmd.persons+" άτομα;");
+      return;
     }
-    if(t.indexOf("παραγγελ")>-1||/\d+\s*(κιλα|κιλο|κιβωτ|τεμαχ|μπουκαλ)/.test(t)){
+    if(cmd.intent==="closeDay"){
+      var match=(typeof OA_CLOSED_DAYS!=="undefined"?OA_CLOSED_DAYS:[]).filter(function(d){
+        return t.indexOf(norm(d.label))>-1||norm(d.label).split(" ").some(function(w){return w.length>3&&t.indexOf(w)>-1&&/\d/.test(norm(d.label));});
+      })[0];
+      if(!match){
+        assistantReply("Στο demo μπορώ να κλείσω: "+OA_CLOSED_DAYS.map(function(d){return d.label;}).join(", ")+". Πες π.χ. «Κλείσε Τετάρτη 31 Δεκεμβρίου».");
+        return;
+      }
+      if(OA.closed[match.id]){assistantReply(match.label+" είναι ήδη κλειστά.");return;}
+      askConfirm({type:"closeDay",id:match.id,label:match.label,why:match.why},
+        "Να κλείσω "+match.label+" ("+match.why+");");
+      return;
+    }
+    if(cmd.intent==="hours"){
+      if(cmd.hour<19||cmd.hour>23){assistantReply("Στο demo η ώρα κλεισίματος μπαίνει από 19:00 έως 23:00.");return;}
+      askConfirm({type:"hours",hour:cmd.hour},"Να βάλω για σήμερα κλείσιμο στις "+cmd.hour+":00;");
+      return;
+    }
+    if(cmd.intent==="supplierOrder"){
       var supplier=findSupplier(text);selected=supplier;renderSuppliers();
       var body=text.replace(/^.*?παραγγελ\S*\s*/i,"");
       if(body.indexOf(":")>-1&&body.indexOf(":")<28)body=body.slice(body.indexOf(":")+1);
       body=body.replace(new RegExp("^"+supplier.name+"\\s*:?\\s*","i"),"").replace(/^[:\-]\s*/,"");
       var items=parseOrder(body);
       if(!items.length){assistantReply("Σε ποιον προμηθευτή και τι ακριβώς να παραγγείλω; Πες το όπως: παραγγελία λαχανικών, δέκα κιλά ντομάτες.");return;}
-      makeDraft(supplier,items);pendingVoiceDraft=true;el("assistantConfirm").hidden=false;
-      assistantReply("Ετοίμασα παραγγελία για "+supplier.name+": "+items.join(", ")+". Να τη στείλω; Πες ναι ή πάτα «Ναι, στείλ' τη».");
+      makeDraft(supplier,items);
+      askConfirm({type:"supplierOrder"},"Ετοίμασα παραγγελία για "+supplier.name+": "+items.join(", ")+". Να τη στείλω στο demo;");
       return;
     }
-    assistantReply("Στο demo καταλαβαίνω παραγγελίες προμηθευτών, κρατήσεις απόψε και πληρότητα. Δοκίμασε: «Παραγγελία λαχανικών: 10 κιλά ντομάτες, παράδοση αύριο πρωί».");
+    if(cmd.intent==="reservations"){
+      var list=(typeof reservations!=="undefined"?reservations:[])
+        .filter(function(r){return r.day===cmd.day;})
+        .slice().sort(function(a,b){return a.time<b.time?-1:1;});
+      var persons=list.reduce(function(n,r){return n+r.persons;},0);
+      assistantReply(list.length?
+        cmd.day+" έχουμε "+list.length+(list.length===1?" κράτηση":" κρατήσεις")+", "+persons+" άτομα: "+
+          list.map(function(r){return r.time+" "+r.name+" "+r.persons+" άτομα ("+statusLabel(r)+")";}).join(" · ")+".":
+        cmd.day+" δεν βλέπω κρατήσεις στη λίστα.");
+      return;
+    }
+    assistantReply("Στο demo ο γραμματέας βοηθάει σε όλη την εφαρμογή: κρατήσεις απόψε, πληρότητα, εγκρίσεις, νέα κράτηση, κλείσιμο ημέρας ή ωραρίου, άνοιγμα καρτέλας και παραγγελίες προμηθευτών. Δοκίμασε: «Τι κρατήσεις έχουμε απόψε;»");
   }
   function listen(onText,statusEl){
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -185,8 +346,8 @@
   });
   el("assistantMic").addEventListener("click",function(){listen(handleCommand,el("assistantTranscript"));});
   el("assistantSend").addEventListener("click",function(){handleCommand(el("assistantText").value);el("assistantText").value="";});
-  el("assistantYes").addEventListener("click",function(){handleCommand("ναι στείλ' τη");});
+  el("assistantYes").addEventListener("click",function(){handleCommand("ναι κάν' το");});
   el("assistantNo").addEventListener("click",function(){handleCommand("όχι");});
-  window.AlazaniAssistant={handleCommand:handleCommand,parseOrder:parseOrder,buildMessage:buildMessage};
+  window.AlazaniAssistant={handleCommand:handleCommand,parseOrder:parseOrder,buildMessage:buildMessage,parseCommand:parseAssistantCommand,reservationCapacity:reservationCapacity};
   renderSuppliers();renderHistory();
 })();

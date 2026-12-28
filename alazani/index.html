@@ -89,7 +89,7 @@
             <div class="next-label">Επόμενη κράτηση</div>
             <div id="todayList"></div>
           </div>
-          <button type="button" class="voice-hero" data-screen="assistant"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Παραγγελίες, κρατήσεις, πληρότητα</small></span><span aria-hidden="true">›</span></button>
+          <button type="button" class="voice-hero" data-screen="assistant"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Κρατήσεις, πληρότητα, εγκρίσεις, παραγγελίες</small></span><span aria-hidden="true">›</span></button>
           <button type="button" class="approval-banner" id="approvalBanner" data-screen="approvals" hidden>
             <span id="approvalBannerText">Ομάδα περιμένει έγκριση</span><span aria-hidden="true">›</span>
           </button>
@@ -140,7 +140,7 @@
         </section>
         <section class="app-panel" data-panel="orders" aria-label="Παραγγελίες προμηθευτών" hidden>
           <div class="orders-wrap">
-            <button type="button" class="voice-hero compact" data-screen="assistant"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Πες την παραγγελία όπως θα την έλεγες</small></span><span aria-hidden="true">›</span></button>
+            <button type="button" class="voice-hero compact" data-screen="assistant"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Κρατήσεις, εγκρίσεις ή παραγγελία — πες τι χρειάζεσαι</small></span><span aria-hidden="true">›</span></button>
             <p class="orders-note">Οι προμηθευτές σου, όπως στην πραγματικότητα. Στο demo είναι παραδείγματα και τίποτα δεν φεύγει πραγματικά. Καμία παραγγελία δεν στέλνεται χωρίς έγκρισή σου.</p>
             <div class="orders-head"><span class="oa-label">Προμηθευτής</span><button type="button" class="mini-action" id="supplierAddBtn">+ Προμηθευτής</button></div>
             <div class="supplier-grid" id="supplierGrid" role="radiogroup" aria-label="Επιλογή προμηθευτή"></div>
@@ -177,7 +177,7 @@
           <div class="assistant-wrap">
             <button type="button" class="assistant-mic" id="assistantMic" aria-label="Μίλα στον γραμματέα"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></button>
             <h2>Μίλα στον γραμματέα</h2>
-            <p class="orders-note">Πες π.χ. «Παραγγελία λαχανικών: 10 κιλά ντομάτες, 5 κιλά αγγούρια, παράδοση αύριο πρωί», «Τι κρατήσεις έχουμε απόψε;» ή «Πόσο γεμάτοι είμαστε;»</p>
+            <p class="orders-note">Πες π.χ. «Τι κρατήσεις έχουμε απόψε;», «Πόσο γεμάτοι είμαστε;», «Έχουμε κάτι για έγκριση;», «Βάλε κράτηση αύριο 20:00 για 4 άτομα, όνομα Παπαδόπουλος», «Σήμερα κλείνουμε στις 22:00» ή, για προμηθευτή, «Παραγγελία λαχανικών: 10 κιλά ντομάτες, παράδοση αύριο πρωί».</p>
             <div class="assistant-transcript" id="assistantTranscript" role="status" aria-live="polite">Πάτα το μικρόφωνο και μίλα. Στο demo η κατανόηση γίνεται στη συσκευή, χωρίς πραγματικό AI backend.</div>
             <div class="assistant-reply" id="assistantReply" hidden></div>
             <label class="oa-label" for="assistantText">Ή γράψε εδώ</label>
@@ -185,7 +185,7 @@
             <button type="button" class="oa-bigbtn main assistant-send" id="assistantSend">Εκτέλεση</button>
             <div class="order-actions" id="assistantConfirm" hidden>
               <button type="button" class="oa-bigbtn ghost" id="assistantNo">Όχι, διόρθωση</button>
-              <button type="button" class="oa-bigbtn yes" id="assistantYes">Ναι, στείλ' τη</button>
+              <button type="button" class="oa-bigbtn yes" id="assistantYes">Ναι, κάν' το</button>
             </div>
           </div>
         </section>
