@@ -1283,3 +1283,7 @@ body{background:radial-gradient(980px 760px at -14% 112%,rgba(18,163,95,.14),tra
 .app{background:radial-gradient(620px 520px at -18% 108%,rgba(18,163,95,.12),transparent 62%),#0d1410!important}
 .res,.oa-res,.notif,.more-item,.today-summary,.occ{box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important}
 .res.new{background:linear-gradient(160deg,#28342d,#1a231e 60%)!important;box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)!important}
+
+/* Supplier form: closed until + Νέος προμηθευτής / Επεξεργασία */
+.supplier-form[hidden]{display:none!important}
+.supplier-form{animation:resPop .35s var(--spring) both}
