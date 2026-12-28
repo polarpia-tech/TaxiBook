@@ -7,8 +7,8 @@
   var resEl = document.getElementById("lbRes");
   var callsEl = document.getElementById("lbCalls");
   var respEl = document.getElementById("lbResp");
-  var resToday = reservations.filter(function(r){ return r.day === "Σήμερα"; }).length;
-  var callsToday = 6;
+  var resToday = reservations.filter(function(r){ return (r.date||window.AlazaniDates.today)===window.AlazaniDates.today; }).length;
+  var callsToday = 0;
   var paused = false, eventUntil = 0, idleIdx = 0;
   var IDLE = [
     "Ακούει WhatsApp",
@@ -33,6 +33,8 @@
   }
   resEl.textContent = resToday;
   miniEl.textContent = resToday;
+  callsEl.textContent = callsToday;
+  respEl.textContent = "—";
   function showEvent(text, holdMs){
     statusEl.textContent = text;
     eventUntil = Date.now() + (holdMs || 6500);
@@ -51,10 +53,9 @@
   var origAdd = addReservation;
   addReservation = function(r){
     origAdd(r);
-    resToday++;
+    resToday = reservations.filter(function(x){return (x.date||window.AlazaniDates.today)===window.AlazaniDates.today;}).length;
     setCounter(resEl, resToday);
     miniEl.textContent = resToday;
-    setCounter(respEl, (7 + (resToday % 3)) + "″");
     if (/κλήση|Τηλεφωνική/.test(r.note || "")) {
       callsToday++;
       setCounter(callsEl, callsToday);
@@ -62,7 +63,7 @@
     var label = r.status === "wait" ? "Αίτηση ομάδας για έγκριση: "
       : r.status === "imp" ? "Νέα κράτηση με σημείωση προσοχής: "
       : "Νέα κράτηση μπήκε στη λίστα: ";
-    showEvent(label + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα");
+    showEvent(label + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα");
   };
 
   /* approvals / rejections / pause from the owner screen */

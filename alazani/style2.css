@@ -1339,3 +1339,16 @@ body[data-mode="presentation"]{height:auto;overflow-y:auto;touch-action:pan-y}
 .pres-screen .msg{scroll-margin-bottom:190px}
 .pres-screen .composer,.pres-screen .email-form{scroll-margin-bottom:calc(var(--lbh,64px) + 24px)}
 .pres-screen{padding-bottom:calc(var(--lbh,64px) + 140px)}
+
+/* Audit v37: presentation clean */
+.demo-badge{font-size:.72rem;vertical-align:middle;opacity:.75;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 8px}
+body[data-mode="customer"] .topbar h1,body[data-mode="customer"] #appScreenTitle,body[data-mode="customer"] #clock{display:none!important}
+.customer-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.customer-tools span{font-weight:900;color:var(--gold);margin-right:auto}
+.customer-tools button,.call-lang button{border:0;border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.10);color:#fff;font-weight:800}
+.call-lang button.on{background:var(--gold-grad);color:#141005}
+.day-head{margin:18px 2px 8px;color:var(--gold);font-size:1rem}
+.undo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,122,102,.16);border-radius:16px;padding:12px 14px;margin-top:10px}
+.undo-bar[hidden]{display:none!important}.undo-bar button{border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#141005;font-weight:900}
+.presentation-checklist{display:grid;gap:5px;background:var(--raise);border-radius:20px;padding:16px;line-height:1.4}
+.presentation-checklist span{color:var(--muted)}

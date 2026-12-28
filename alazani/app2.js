@@ -19,11 +19,19 @@ var OA_TABS = [
   {id:"takeover", ic:"user-check", b:"Παίρνει συνομιλία",         s:"Απαντάει η ίδια όποτε θέλει"},
   {id:"pause",    ic:"pause", b:"Σταματάει τον γραμματέα",   s:"Προσωρινή παύση, όποτε χρειαστεί"}
 ];
-var OA_CLOSED_DAYS = [
-  {id:"d31", label:"Τετάρτη 31 Δεκεμβρίου", why:"παραμονή Πρωτοχρονιάς"},
-  {id:"d1",  label:"Πέμπτη 1 Ιανουαρίου",   why:"Πρωτοχρονιά"},
-  {id:"priv",label:"Σάββατο 10 Ιανουαρίου", why:"ιδιωτική εκδήλωση"}
-];
+var OA_CLOSED_DAYS = (function(){
+  var days=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+  var months=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
+  var out=[],d=new Date();d.setHours(12,0,0,0);
+  for(var add=1;out.length<7&&add<21;add++){
+    var x=new Date(d);x.setDate(x.getDate()+add);
+    if(x.getDay()===2)continue;
+    var iso=x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2);
+    var why=(x.getMonth()===11&&x.getDate()===31)?"παραμονή Πρωτοχρονιάς":(x.getMonth()===0&&x.getDate()===1)?"Πρωτοχρονιά":"αργία / ιδιωτική εκδήλωση";
+    out.push({id:iso,label:days[x.getDay()]+" "+x.getDate()+" "+months[x.getMonth()],why:why});
+  }
+  return out;
+})();
 function oaEsc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function oaStage(){ return document.getElementById("stage-" + OA.tab) || document.getElementById("stage-closeDay"); }
@@ -239,22 +247,26 @@ var OA_VIEWS = {
   },
 
   report: function(){
-    var days = [["Δευτέρα",4],["Τρίτη · κλειστά",0],["Τετάρτη",5],["Πέμπτη",6],
-                ["Παρασκευή",9],["Σάββατο",11],["Κυριακή",3]];
+    var dayNames=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+    var counts=[0,0,0,0,0,0,0];
+    reservations.forEach(function(r){var d=new Date((r.date||window.AlazaniDates.today)+"T12:00:00");counts[d.getDay()]++;});
+    var days = [["Δευτέρα",counts[1]],["Τρίτη · κλειστά",counts[2]],["Τετάρτη",counts[3]],["Πέμπτη",counts[4]],
+                ["Παρασκευή",counts[5]],["Σάββατο",counts[6]],["Κυριακή",counts[0]]];
+    var totalRes=reservations.length,totalPersons=reservations.reduce(function(n,r){return n+r.persons;},0),pendingRes=reservations.filter(function(r){return r.status==="wait";}).length;
     var h = '<h3>' + lic("chart") + ' Εβδομαδιαία αναφορά</h3>' +
-      '<p class="lead">Κάθε Δευτέρα, μία σύντομη σύνοψη στο κινητό της: τι έπιασε ο γραμματέας ' +
-      'και τι θα είχε χαθεί χωρίς αυτόν. (Παράδειγμα εβδομάδας.)</p>' +
+      '<p class="lead">Μία σύντομη σύνοψη από τις κρατήσεις που βλέπει τώρα το σύστημα. ' +
+      'Τα ιστορικά νούμερα εβδομάδας θα έρχονται από πραγματικά δεδομένα λειτουργίας.</p>' +
       '<div class="oa-totals">' +
-      '<div class="oa-total"><div class="num">38</div><div class="cap">κρατήσεις από τον γραμματέα</div></div>' +
-      '<div class="oa-total"><div class="num">11</div><div class="cap">κλήσεις εκτός ωραρίου που σώθηκαν</div></div>' +
-      '<div class="oa-total"><div class="num">2</div><div class="cap">ακυρώσεις ξαναγεμίστηκαν από αναμονή</div></div></div>';
+      '<div class="oa-total"><div class="num">'+totalRes+'</div><div class="cap">κρατήσεις στη λίστα</div></div>' +
+      '<div class="oa-total"><div class="num">'+totalPersons+'</div><div class="cap">άτομα συνολικά</div></div>' +
+      '<div class="oa-total"><div class="num">'+pendingRes+'</div><div class="cap">περιμένουν έγκριση</div></div></div>';
     days.forEach(function(d){
       h += '<div class="oa-bar-row"><span>' + d[0] + '</span>' +
-        '<span class="oa-bar"><i style="width:' + Math.round(d[1] / 11 * 100) + '%"></i></span>' +
+        '<span class="oa-bar"><i style="width:' + Math.round(d[1] / Math.max(1,Math.max.apply(null,days.map(function(x){return x[1];}))) * 100) + '%"></i></span>' +
         '<span>' + d[1] + '</span></div>';
     });
-    h += '<p class="lead" style="margin-top:18px">Αιχμή ζήτησης: <b>Σάββατο 19:00–21:00</b>. ' +
-      'Οι 11 κλήσεις εκτός ωραρίου ήρθαν κυρίως το μεσημέρι και την Τρίτη — ώρες που το μαγαζί είναι κλειστό.</p>';
+    h += '<p class="lead" style="margin-top:18px">Η αναφορά ενημερώνεται από την ίδια λίστα κρατήσεων. ' +
+      'Κλήσεις εκτός ωραρίου, no-show και αναμονή θα μετριούνται στην πραγματική λειτουργία.</p>';
     oaStage().innerHTML = h;
   },
 
@@ -290,7 +302,7 @@ var OA_VIEWS = {
     var send = document.getElementById("oaOwnerSend");
     if (send) send.addEventListener("click", function(){
       var v = document.getElementById("oaOwnerText").value.trim();
-      if (v) { OA.ownerMsgs.push(v); oaRender(); }
+      if (v) { OA.ownerMsgs.push(v); if(window.sendChannelReply)window.sendChannelReply("WhatsApp",v); oaRender(); }
     });
     var back = document.getElementById("oaGiveBack");
     if (back) back.addEventListener("click", function(){

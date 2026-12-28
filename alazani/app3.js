@@ -6,7 +6,7 @@
     more:"Άλλα", orders:"Παραγγελίες", assistant:"Γραμματέας", charts:"Γραφήματα", report:"Αναφορά", notifs:"Ειδοποιήσεις",
     closeDay:"Κλείσιμο ημέρας", hours:"Ωράριο ημέρας", takeover:"Συνομιλία", pause:"Παύση"};
   var PARENT = {today:"today", bookings:"bookings", manual:"bookings", approvals:"approvals",
-    more:"more", orders:"orders", assistant:"today", charts:"more", report:"more", notifs:"more", closeDay:"more",
+    more:"more", orders:"more", assistant:"today", charts:"more", report:"more", notifs:"more", closeDay:"more",
     hours:"more", takeover:"more", pause:"more"};
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
   var stack = ["today"];
@@ -18,7 +18,7 @@
 
   function idleBlocked(){
     if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked) return true;
-    if (currentScreen === "today" || currentScreen === "assistant" || currentScreen === "manual") return true;
+    if (currentScreen === "today" || currentScreen === "assistant" || currentScreen === "manual" || currentScreen === "orders") return true;
     var pin = document.getElementById("pinLock");
     var install = document.getElementById("installSheet");
     if ((pin && !pin.hidden) || (install && !install.hidden)) return true;
@@ -201,32 +201,37 @@
   document.getElementById("manualAdd").addEventListener("click", function(){
     var name = document.getElementById("manualName").value.trim() || "Τηλεφωνική κράτηση";
     var time = document.getElementById("manualTime").value;
+    var dateIso = document.getElementById("manualDate")&&document.getElementById("manualDate").value?document.getElementById("manualDate").value:window.AlazaniDates.today;
+    var dateObj=new Date(dateIso+"T12:00:00");
     var room = document.getElementById("manualRoom") ? document.getElementById("manualRoom").value : "Κύρια αίθουσα (62)";
     var note = document.getElementById("manualNote") ? document.getElementById("manualNote").value.trim() : "";
     var warn = document.getElementById("manualDone");
-    var dow = new Date().getDay(), openH = dow === 0 ? 14 : 17;
+    var dow = dateObj.getDay(), openH = dow === 0 ? 14 : 17;
     if (dow === 2) {
       warn.hidden = false;
-      warn.textContent = "Σήμερα Τρίτη το Alazani είναι κλειστά. Κανονική κράτηση δεν μπαίνει· κλειστή εκδήλωση μόνο κατόπιν συνεννόησης με την ιδιοκτήτρια.";
+      warn.textContent = dateLabel(dateIso)+" Τρίτη το Alazani είναι κλειστά. Κανονική κράτηση δεν μπαίνει· κλειστή εκδήλωση μόνο κατόπιν συνεννόησης με την ιδιοκτήτρια.";
       return;
     }
     if (+time.slice(0,2) < openH) {
       warn.hidden = false;
-      warn.textContent = "Σήμερα ανοίγουμε στις " + openH + ":00. Διάλεξε ώρα από " + openH + ":00 και μετά.";
+      warn.textContent = dateLabel(dateIso)+" ανοίγουμε στις " + openH + ":00. Διάλεξε ώρα από " + openH + ":00 και μετά.";
       return;
     }
-    var occ = (typeof occAt === "function" && typeof occMins === "function") ? occAt(occMins(time), 120).total : 0;
-    var cap = typeof OCC_CAP !== "undefined" ? OCC_CAP : 62;
-    if (room.indexOf("Κύρια") === 0 && occ + persons > cap) {
+    if(dateIso===window.AlazaniDates.today){var nowD=new Date();if(occMins(time)<=nowD.getHours()*60+nowD.getMinutes()){warn.hidden=false;warn.textContent="Αυτή η ώρα σήμερα πέρασε. Διάλεξε μεταγενέστερη ώρα.";return;}}
+    if(typeof OA!=="undefined"&&OA.closed[dateIso]){warn.hidden=false;warn.textContent=dateLabel(dateIso)+" είναι κλειστά. Διάλεξε άλλη ημερομηνία.";return;}
+    var roomKey=room.indexOf("Lounge")===0?"lounge":room.indexOf("Βεράντα")===0?"terrace":"main";
+    var occ = (typeof occAt === "function" && typeof occMins === "function") ? occAt(occMins(time), 120, roomKey, dateIso).total : 0;
+    var cap = roomKey==="lounge"?26:roomKey==="terrace"?40:62;
+    if (occ + persons > cap) {
       warn.hidden = false;
-      warn.textContent = "Προσοχή: στις " + time + " είναι ήδη κλεισμένα " + occ + " άτομα στην κύρια αίθουσα. Με " + persons + " ακόμα ξεπερνάμε τις " + cap + " θέσεις. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα, Lounge ή λιγότερα άτομα.";
+      warn.textContent = "Προσοχή: "+dateLabel(dateIso)+" στις " + time + " είναι ήδη κλεισμένα " + occ + " άτομα σε αυτόν τον χώρο. Με " + persons + " ακόμα ξεπερνάμε τις " + cap + " θέσεις. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα/χώρο ή λιγότερα άτομα.";
       return;
     }
-    addReservation({day:"Σήμερα", time:time, name:name, persons:persons,
+    addReservation({date:dateIso,room:roomKey,day:dateLabel(dateIso), time:time, name:name, persons:persons,
       note:[room, note, "Χειροκίνητη — την έβαλε η ιδιοκτήτρια"].filter(Boolean).join(" · "), status:persons>=9?"wait":"ok"});
     var done = document.getElementById("manualDone");
     done.hidden = false;
-    done.textContent = "Μπήκε στη λίστα: " + name + ", σήμερα " + time + ", " + persons +
+    done.textContent = "Μπήκε στη λίστα: " + name + ", " + dateLabel(dateIso) + " " + time + ", " + persons +
       " άτομα. Ο γραμματέας το ξέρει ήδη — διπλοκράτηση δεν γίνεται. Πάτα «Πίσω» για τη λίστα.";
     document.getElementById("manualName").value = "";
     if (document.getElementById("manualNote")) document.getElementById("manualNote").value = "";

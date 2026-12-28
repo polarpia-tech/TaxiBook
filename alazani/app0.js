@@ -64,13 +64,23 @@ window.testAlertSound=function(){
 };
 
 /* ---------- owner screen state ---------- */
+function isoDate(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dateLabel(iso){
+  var d=new Date(iso+"T12:00:00"),today=new Date();today.setHours(12,0,0,0);
+  var diff=Math.round((d-today)/86400000);
+  var days=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+  var base=days[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
+  return diff===0?"Σήμερα · "+base:diff===1?"Αύριο · "+base:base;
+}
+var TODAY_ISO=isoDate(new Date());
 var reservations = [
-  {day:"Σήμερα", time:"18:00", name:"Familie Schneider", persons:2, note:"", status:"ok"},
-  {day:"Σήμερα", time:"19:00", name:"Γ. Παπαδόπουλος", persons:4, note:"", status:"ok"},
-  {day:"Σήμερα", time:"20:00", name:"M. Hoffmann", persons:6, note:"Αλλεργία: ξηροί καρποί", status:"imp"},
-  {day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, note:"Lounge · γενέθλια · μενού μοιράσματος και τούρτα", status:"wait"},
-  {day:"Σήμερα", time:"20:30", name:"K. Wagner", persons:2, note:"Ήσυχο τραπέζι", status:"ok"}
+  {date:TODAY_ISO,day:"Σήμερα", time:"18:00", name:"Familie Schneider", persons:2, room:"main", note:"", status:"ok"},
+  {date:TODAY_ISO,day:"Σήμερα", time:"19:00", name:"Γ. Παπαδόπουλος", persons:4, room:"main", note:"", status:"ok"},
+  {date:TODAY_ISO,day:"Σήμερα", time:"20:00", name:"M. Hoffmann", persons:6, room:"main", note:"Αλλεργία: ξηροί καρποί", status:"imp"},
+  {date:TODAY_ISO,day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, room:"lounge", note:"Lounge · γενέθλια · μενού μοιράσματος και τούρτα", status:"wait"},
+  {date:TODAY_ISO,day:"Σήμερα", time:"20:30", name:"K. Wagner", persons:2, room:"main", note:"Ήσυχο τραπέζι", status:"ok"}
 ];
+window.AlazaniDates={isoDate:isoDate,dateLabel:dateLabel,today:TODAY_ISO};
 var notifCount = 0;
 function resRow(r, i, showApprove){
   var div = document.createElement("div");
@@ -83,7 +93,7 @@ function resRow(r, i, showApprove){
     (showApprove && r.status === "wait" ? '<div class="approve"><button type="button" class="yes">' + lic("check") + ' Έγκριση</button><button type="button" class="no">' + lic("x") + ' Απόρριψη</button></div>' : "") +
     '</div>' + badge;
   div.querySelector("b").textContent = r.name + " · " + r.persons + " άτομα";
-  div.querySelector("small").textContent = r.day + (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
+  div.querySelector("small").textContent = (r.date?dateLabel(r.date):r.day) + (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
   if (showApprove && r.status === "wait") {
     div.querySelector(".yes").addEventListener("click", function(){
       if (r._approving) return;
@@ -101,18 +111,21 @@ function resRow(r, i, showApprove){
         delete r._approving;
         var idx = reservations.indexOf(r);
         renderRes(idx);
-        notify("Εγκρίθηκε: " + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα.", false);
-        addMsg("sys", "Η ιδιοκτήτρια ενέκρινε την κράτηση " + r.name + " (" + r.day + " " + r.time + ")");
+        notify("Εγκρίθηκε: " + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα.", false);
+        if(window.sendChannelReply)window.sendChannelReply(r.channel||"WhatsApp","Καλά νέα! Η κράτησή σας εγκρίθηκε: "+(r.date?dateLabel(r.date):r.day)+" "+r.time+", "+r.persons+" άτομα, "+r.name+". Σας περιμένουμε στη Schmellerstraße 17.");
+        else addMsg("sys", "Η ιδιοκτήτρια ενέκρινε την κράτηση " + r.name);
         if (window.openOwnerTab) window.openOwnerTab("bookings");
         var highlighted = document.querySelector("#resList .res.new");
         if (highlighted) highlighted.scrollIntoView({block:"center", behavior:"smooth"});
       }, 2000);
     });
     div.querySelector(".no").addEventListener("click", function(){
-      reservations.splice(i, 1);
-      renderRes(-1);
-      notify("Απορρίφθηκε η αίτηση: " + r.name + ", " + r.day + " " + r.time + ".", false);
-      addMsg("sys", "Η κράτηση " + r.name + " δεν εγκρίθηκε — ο γραμματέας θα ενημερώσει τον πελάτη.");
+      if(!confirm("Απόρριψη αίτησης "+r.name+", "+r.persons+" άτομα;"))return;
+      var idx=reservations.indexOf(r);reservations.splice(idx,1);
+      window._lastRejected={r:r,idx:idx};
+      renderRes(-1);showUndoReject();
+      notify("Απορρίφθηκε η αίτηση: " + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ".", false);
+      if(window.sendChannelReply)window.sendChannelReply(r.channel||"WhatsApp","Λυπάμαι, δεν μπορούμε να δεχτούμε την ομάδα "+r.persons+" ατόμων "+(r.date?dateLabel(r.date):r.day)+" "+r.time+". Θέλετε άλλη μέρα ή ώρα;");
     });
   }
   return div;
@@ -123,10 +136,11 @@ function resRow(r, i, showApprove){
 var OCC_CAP = 62, occLastPct = null;
 function occMins(t){ var p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
 function occFmt(min){ return ("0" + Math.floor(min / 60)).slice(-2) + ":" + ("0" + (min % 60)).slice(-2); }
-function occAt(min, dur){
+function occAt(min, dur, room, dateIso){
   var conf = 0, pend = 0;
   reservations.forEach(function(r){
-    if (r.day !== "Σήμερα") return;
+    if ((r.date||TODAY_ISO) !== (dateIso||TODAY_ISO)) return;
+    if ((r.room||"main") !== (room||"main")) return;
     var s = occMins(r.time);
     if (min >= s && min < s + dur) {
       if (r.status === "wait") pend += r.persons; else conf += r.persons;
@@ -148,7 +162,7 @@ function renderOccupancy(){
   var freeTables = Math.max(0, OCC_CAP - cur.total);
   $("occPct").textContent = pct + "%";
   $("occFree").textContent = "ελεύθερες ~" + freeTables + " θέσεις κύριας αίθουσας";
-  $("occNow").textContent = dow === 2 ? "Τρίτη κλειστά · demo" : "Τώρα " + occFmt(nowMin) + (demo ? " · demo" : "");
+  $("occNow").textContent = dow === 2 ? "Τρίτη κλειστά · ώρα επίδειξης 20:00" : "Τώρα " + occFmt(nowMin) + (demo ? " · ώρα επίδειξης 20:00" : "");
   $("occConf").style.width = Math.min(100, cur.conf / OCC_CAP * 100) + "%";
   $("occPend").style.width = Math.min(100 - Math.min(100, cur.conf / OCC_CAP * 100),
     cur.pend / OCC_CAP * 100) + "%";
@@ -159,6 +173,9 @@ function renderOccupancy(){
     : "Όλες επιβεβαιωμένες";
   $("occNext").innerHTML = "Επόμενη " + occFmt(nowMin + 60) + " · <b>" +
     Math.round(nxt.total / OCC_CAP * 100) + "%</b>";
+  var lounge=occAt(nowMin,dur,"lounge");
+  var note=document.querySelector(".occ-note");
+  if(note)note.textContent="Κύρια αίθουσα 62 · Lounge τώρα "+lounge.total+"/26 ξεχωριστά · walk-in δεν μετριούνται";
   var chart = $("occChart"), html = "", aria = [];
   if (!chart) { occLastPct = pct; return; }
   for (var slot = openMin; slot <= 22 * 60 + 30; slot += 30) {
@@ -183,7 +200,7 @@ function renderRes(highlightIdx){
   var today = [], pendingCount = 0, confirmedToday = 0, personsToday = 0;
   reservations.forEach(function(r, i){
     if (r.status === "wait") pendingCount++;
-    if (r.day === "Σήμερα") {
+    if ((r.date||TODAY_ISO) === TODAY_ISO) {
       today.push({r:r, i:i});
       if (r.status !== "wait") { confirmedToday++; personsToday += r.persons; }
     }
@@ -201,31 +218,36 @@ function renderRes(highlightIdx){
     var nextBlock = tl.closest(".next-block");
     if (next) {
       if (nextBlock) nextBlock.hidden = false;
-      tl.appendChild(resRow(next.r, next.i, false));
+      tl.appendChild(resRow(next.r, next.i, true));
     } else if (nextBlock) {
       nextBlock.hidden = true;
     }
   }
   var summary = $("todaySummary");
   if (summary) {
-    var allPersons = today.reduce(function(n,x){ return n + x.r.persons; }, 0);
     var pendingToday = today.filter(function(x){ return x.r.status === "wait"; }).length;
-    summary.textContent = "Σήμερα: " + today.length + (today.length === 1 ? " κράτηση" : " κρατήσεις") +
-      " · " + allPersons + " άτομα" +
+    summary.textContent = "Σήμερα: " + confirmedToday + (confirmedToday === 1 ? " επιβεβαιωμένη" : " επιβεβαιωμένες") +
+      " · " + personsToday + " άτομα" +
       (pendingToday ? " · " + pendingToday + " για έγκριση" : " · καμία για έγκριση");
   }
   var banner = $("approvalBanner");
   if (banner) {
-    banner.hidden = pendingCount === 0;
+    banner.hidden = true;
     if (pendingCount) $("approvalBannerText").textContent =
       pendingCount === 1 ? "1 ομάδα περιμένει έγκριση" : pendingCount + " ομάδες περιμένουν έγκριση";
   }
   var list = $("resList");
   if (list) {
     list.innerHTML = "";
-    reservations.forEach(function(r, i){
-      var row = resRow(r, i, false);
-      if (i === highlightIdx) row.classList.add("new");
+    var sorted=reservations.map(function(r,i){return {r:r,i:i};}).sort(function(a,b){
+      var da=a.r.date||TODAY_ISO,db=b.r.date||TODAY_ISO;
+      return da<db?-1:da>db?1:(a.r.time<b.r.time?-1:1);
+    }),lastDate="";
+    sorted.forEach(function(x){
+      var d=x.r.date||TODAY_ISO;
+      if(d!==lastDate){lastDate=d;var h=document.createElement("h3");h.className="day-head";h.textContent=dateLabel(d);list.appendChild(h);}
+      var row=resRow(x.r,x.i,x.r.status==="wait");
+      if(x.i===highlightIdx)row.classList.add("new");
       list.appendChild(row);
     });
   }
@@ -250,6 +272,11 @@ function renderRes(highlightIdx){
   if (qa) qa.innerHTML = lic("users") + (pendingCount ? "Εγκρίσεις (" + pendingCount + ")" : "Εγκρίσεις");
   renderOccupancy();
 }
+function showUndoReject(){
+  var bar=$("undoBar");if(!bar||!window._lastRejected)return;
+  bar.hidden=false;$("undoText").textContent="Απορρίφθηκε: "+window._lastRejected.r.name;
+  clearTimeout(window._undoTimer);window._undoTimer=setTimeout(function(){bar.hidden=true;window._lastRejected=null;},15000);
+}
 function notify(text, important){
   notifCount++;
   var box = $("notifList");
@@ -271,7 +298,7 @@ function addReservation(r){
   var important = r.status === "wait" || r.status === "imp";
   var label = r.status === "wait" ? "Αίτηση ομάδας για έγκριση: "
     : r.status === "imp" ? "Νέα κράτηση με σημείωση προσοχής: " : "Νέα κράτηση: ";
-  notify(label + (r.channel ? "[" + r.channel + "] " : "") + r.name + ", " + r.day + " " + r.time + ", " + r.persons + " άτομα" +
+  notify(label + (r.channel ? "[" + r.channel + "] " : "") + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα" +
     (r.note ? " (" + r.note + ")" : "") + ".", important);
 }
 function tickClock(){
