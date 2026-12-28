@@ -1,7 +1,8 @@
 "use strict";
 (function(){
   function el(id){return document.getElementById(id);}
-  var md=el("manualDate");if(md){md.value=window.AlazaniDates.today;md.min=window.AlazaniDates.today;}
+  var md=el("manualDate");
+  if(md&&window.AlazaniDates){md.value=window.AlazaniDates.today;md.min=window.AlazaniDates.today;}
   var undo=el("undoRejectBtn");
   if(undo)undo.addEventListener("click",function(){
     if(window.AlazaniBookings&&window.AlazaniBookings.undoLast){window.AlazaniBookings.undoLast();return;}
@@ -11,19 +12,67 @@
     notify("Η απόρριψη αναιρέθηκε. Η αίτηση ξαναμπήκε για έγκριση.",false);
   });
 
-  /* ---- reset presentation: current version v41, explicit confirm ---- */
+  /* ---- reset presentation: version-neutral, explicit confirm ---- */
   function resetPresentation(){
-    if(!confirm("Επαναφορά παρουσίασης (v41);\n\nΘα καθαρίσουν από αυτή τη συσκευή: κρατήσεις, ειδοποιήσεις, προμηθευτές, παραγγελίες, τιμολόγια, συνομιλίες, κλειστές ημερομηνίες/ωράριο/παύση/συνομιλία ιδιοκτήτριας και ο κωδικός (ξαναγίνεται demo 1234).\n\nΣυνέχεια;"))return;
+    if(!confirm("Επαναφορά παρουσίασης;\n\nΘα καθαρίσουν από αυτή τη συσκευή: κρατήσεις, ειδοποιήσεις, προμηθευτές, παραγγελίες, τιμολόγια και φωτογραφία τιμολογίου, συνομιλίες, κλειστές ημερομηνίες/ωράριο/παύση/συνομιλία ιδιοκτήτριας και ο κωδικός (ξαναγίνεται demo 1234).\n\nΣυνέχεια;"))return;
     ["alazaniDemoSuppliers","alazaniDemoOrders","alazaniDemoPriceHistory","alazaniDemoInvoices",
+     "alazaniDemoInvoicePhoto","alazaniDemoVoiceLang",
      "alazaniOwnerPinHashV1","alazaniOAStateV1","alazaniClosedDates","alazaniAppliedHour",
      "alazaniDemoReservationsV1","alazaniDemoNotificationsV1","alazaniDemoUndoV1",
      "alazaniDemoSoundOnV1"].forEach(function(k){
       try{localStorage.removeItem(k);}catch(e){}
     });
-    location.href=location.pathname+"?v=41&reset=1";
+    if(window.AlazaniAssistant&&window.AlazaniAssistant.clearInvoicePhoto)
+      window.AlazaniAssistant.clearInvoicePhoto();
+    location.href=location.pathname+"?reset=1";
   }
   var rb=el("resetPresentationBtn");if(rb)rb.addEventListener("click",resetPresentation);
   window.resetPresentation=resetPresentation;
+
+  /* ---- install handler: native prompt when offered, sheet otherwise ---- */
+  var deferredInstall=null;
+  var installBtn=el("installBtn"),installSheet=el("installSheet"),installClose=el("installSheetClose");
+  var installReturnFocus=null;
+  function isStandalone(){
+    return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+      ||window.navigator.standalone===true;
+  }
+  function syncInstallBtn(){
+    if(installBtn)installBtn.hidden=isStandalone();
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();deferredInstall=e;syncInstallBtn();
+  });
+  window.addEventListener("appinstalled",function(){
+    deferredInstall=null;syncInstallBtn();
+    if(installSheet)installSheet.hidden=true;
+  });
+  function closeInstallSheet(){
+    if(installSheet)installSheet.hidden=true;
+    if(installReturnFocus&&document.contains(installReturnFocus))installReturnFocus.focus();
+    installReturnFocus=null;
+  }
+  if(installBtn)installBtn.addEventListener("click",function(){
+    if(deferredInstall){
+      var promptEvent=deferredInstall;deferredInstall=null;
+      promptEvent.prompt();
+      if(promptEvent.userChoice)promptEvent.userChoice.then(function(){syncInstallBtn();}).catch(function(){});
+      return;
+    }
+    if(installSheet){
+      installReturnFocus=document.activeElement;
+      installSheet.hidden=false;
+      if(installClose)installClose.focus();
+    }
+  });
+  if(installClose)installClose.addEventListener("click",closeInstallSheet);
+  if(installSheet)installSheet.addEventListener("click",function(e){
+    if(e.target===installSheet)closeInstallSheet();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&installSheet&&!installSheet.hidden)closeInstallSheet();
+  });
+  syncInstallBtn();
 
   var sb=el("soundBtn");
   function syncSound(){
@@ -40,7 +89,7 @@
     window._unseenNotifs=0;
     if(window.oaUpdateBadges)window.oaUpdateBadges();
   };
-  if(typeof notify==="function"){
+  if(typeof notify==="function"&&!notify._unseenWrapped){
     var origNotify=notify;
     notify=function(text,important){
       origNotify(text,important);
@@ -48,6 +97,7 @@
       if(!panel||panel.hidden)window._unseenNotifs++;
       if(window.oaUpdateBadges)window.oaUpdateBadges();
     };
+    notify._unseenWrapped=true;
   }
 
   /* ---- bookings UI layer: filter + past/year labels ----
@@ -59,6 +109,7 @@
   var MONTHS=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
   function fullLabel(iso){
     var d=new Date(iso+"T12:00:00"),today=window.AlazaniDates.today;
+    if(isNaN(d.getTime()))return String(iso||"");
     var base=DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();
     if(iso===today)return "Σήμερα · "+base;
     var t=new Date(today+"T12:00:00");t.setDate(t.getDate()+1);
@@ -76,7 +127,7 @@
     var list=el("resList");if(!list||typeof reservations==="undefined")return;
     var byId={};
     reservations.forEach(function(r){if(r.id)byId[r.id]=r;});
-    var filter="all";
+    var filter=(el("bookingFilter")&&el("bookingFilter").value)||"all";
     var visible=0,headDate=null;
     /* walk children in order: day-head then its rows */
     var heads=[];

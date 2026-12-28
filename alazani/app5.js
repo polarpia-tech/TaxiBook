@@ -1,7 +1,7 @@
 
 /* premium micro-motion: island pop on live event, occupancy number pop on change */
 (function(){
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   function pop(el, cls){
     if (!el) return;
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);

@@ -14,7 +14,18 @@ var LS_NOTIF = "alazaniDemoNotificationsV1";
 var LS_SOUND = "alazaniDemoSoundOnV1";
 var LS_UNDO = "alazaniDemoUndoV1";
 function lsGet(key){ try { return localStorage.getItem(key); } catch(e){ return null; } }
-function lsSet(key, val){ try { localStorage.setItem(key, val); } catch(e){} }
+function lsSet(key, val){
+  try { localStorage.setItem(key, val); return true; }
+  catch(e){
+    /* Quota / private mode: never throw into booking flow. Signal once
+       per key so the owner layer can warn; in-memory state stays valid. */
+    if (!window._alazaniStorageError) {
+      window._alazaniStorageError = key;
+      try { window.dispatchEvent(new CustomEvent("alazani:storage-error", {detail:{key:key}})); } catch(e2){}
+    }
+    return false;
+  }
+}
 function lsDel(key){ try { localStorage.removeItem(key); } catch(e){} }
 function lsJson(key, fallback){
   var raw = lsGet(key);
@@ -23,7 +34,8 @@ function lsJson(key, fallback){
 }
 try {
   if (/[?&]reset=1(?:&|$)/.test(location.search)) {
-    [LS_RES, LS_NOTIF, LS_SOUND, LS_UNDO].forEach(lsDel);
+    [LS_RES, LS_NOTIF, LS_SOUND, LS_UNDO, "alazaniDemoInvoicePhoto",
+     "alazaniOAStateV1", "alazaniClosedDates", "alazaniAppliedHour"].forEach(lsDel);
   }
 } catch(e){}
 function emitAlazani(name, detail){
@@ -259,12 +271,12 @@ var AlazaniTime = (function(){
   function fmt(h, min){ return ("0" + h).slice(-2) + ":" + ("0" + min).slice(-2); }
   function resolve(h, min, period, context, raw){
     if (h > 23 || min > 59) return {invalid: true, raw: raw};
-    if (h > 12 || period === "explicit24")
-      return {h: h, min: min, raw: raw, text: fmt(h, min)};
-    if (period === "morning") { var mh = h === 12 ? 12 : h; return {h: mh, min: min, raw: raw, text: fmt(mh, min)}; }
+    if (h > 12 || h === 0 || period === "explicit24")
+      return {h: h, min: min, raw: raw, text: fmt(h, min)}; /* 0:30 is 00:30, never 12:30 */
+    if (period === "morning") { var mh = h === 12 ? 0 : h; return {h: mh, min: min, raw: raw, text: fmt(mh, min)}; } /* 12 το πρωί / 12 Uhr morgens = 00:xx */
     if (period === "midday") { var dh = h === 12 ? 12 : h + 12; return {h: dh, min: min, raw: raw, text: fmt(dh, min)}; }
     if (period === "afternoon" || period === "evening") {
-      var eh = h === 12 ? 12 : h + 12;
+      var eh = h === 12 ? (period === "evening" ? 0 : 12) : h + 12; /* 12 το βράδυ = 00:xx, 12 το απόγευμα = 12:xx */
       if (eh > 23) return {invalid: true, raw: raw};
       return {h: eh, min: min, raw: raw, text: fmt(eh, min)};
     }
@@ -321,7 +333,8 @@ var AlazaniTime = (function(){
     /* Greek: εννέα παρά τέταρτο / επτά και τέταρτο / έξι και μισή /
        οκτώ και είκοσι πέντε / 9 παρά 5 / 7 και 20 */
     m = t.match(new RegExp("(?:^|\\s)(" + EL_HOUR_RE + "|\\d{1,2})\\s+(παρα|και)\\s+(" + EL_MIN_RE + ")(?![α-ω0-9])"));
-    if (m && !/^\d+$/.test(m[1]) || (m && /(?:στις|στη|ωρα|κατα τις)\s*$/.test(t.slice(0, m.index + 1)))) {
+    if (m && (!/^\d+$/.test(m[1]) || m[2] === "παρα" ||
+        /(?:στις|στη|ωρα|κατα τις)\s*$/.test(t.slice(0, m.index + 1)))) { /* bare "9 παρά 5" = 20:55 restaurant time */
       var gh = /^\d+$/.test(m[1]) ? +m[1] : wordNum(m[1], "el");
       var gm = minuteWord(m[3], "el");
       if (gh != null && gm != null) {
@@ -442,7 +455,16 @@ function loadReservations(){
   var list = Array.isArray(stored) ? stored
     : (stored && Array.isArray(stored.reservations) ? stored.reservations : null);
   if (!list) return seedReservations();
-  list = list.filter(function(r){ return r && typeof r === "object"; });
+  var seenIds = {};
+  list = list.filter(function(r){
+    if (!r || typeof r !== "object" || Array.isArray(r)) return false;
+    var tm = /^(\d{1,2}):(\d{2})$/.exec(String(r.time || ""));
+    if (!tm || +tm[1] > 23 || +tm[2] > 59) return false; /* corrupt row: drop, never crash occupancy */
+    if (!(parseInt(r.persons, 10) >= 1)) return false;
+    if (r.id && seenIds[r.id]) delete r.id; /* duplicate id: regenerate in normalize */
+    if (r.id) seenIds[r.id] = true;
+    return true;
+  });
   list.forEach(function(r){
     /* Demo seed rows always belong to "today"; real entries keep dates. */
     if (r.seed && parseIsoDate(r.date) && r.date < TODAY_ISO) r.date = TODAY_ISO;
@@ -458,7 +480,13 @@ function persistReservations(){
     Object.keys(r).forEach(function(k){ if (k.charAt(0) !== "_") copy[k] = r[k]; });
     return copy;
   });
-  lsSet(LS_RES, JSON.stringify({version: 1, savedAt: new Date().toISOString(), reservations: clean}));
+  var payload = JSON.stringify({version: 1, savedAt: new Date().toISOString(), reservations: clean});
+  if (!lsSet(LS_RES, payload)) {
+    /* Quota: free the (rebuildable) notification log and retry once.
+       Reservations themselves are never silently trimmed. */
+    lsDel(LS_NOTIF);
+    lsSet(LS_RES, payload);
+  }
 }
 window.persistReservations = persistReservations;
 
@@ -481,9 +509,9 @@ function closedMap(){
   var map = {};
   function merge(src){
     if (!src) return;
-    if (Array.isArray(src)) src.forEach(function(iso){ if (iso) map[iso] = true; });
+    if (Array.isArray(src)) src.forEach(function(iso){ if (iso && parseIsoDate(iso)) map[iso] = true; });
     else if (typeof src === "object") Object.keys(src).forEach(function(iso){
-      if (src[iso]) map[iso] = src[iso];
+      if (src[iso] && parseIsoDate(iso)) map[iso] = src[iso];
     });
   }
   merge(lsJson("alazaniClosedDates", null));
@@ -545,7 +573,7 @@ function openingHours(iso){
   if (!d) return {closed: true, reason: "invalid-date", openMin: null, closeMin: null, lastSeatingMin: null};
   var reason = closedReason(iso);
   var openMin = d.getDay() === 0 ? 14 * 60 : 17 * 60;
-  var closeMin = 23 * 60, lastSeatingMin = 22 * 60 + 30;
+  var closeMin = 23 * 60, lastSeatingMin = 22 * 60; /* SINGLE RULE: last booking 22:00 (close 23:00 minus 1h), same for customer/manual/secretary/hours */
   var appliedMin = appliedCloseMinutes(iso);
   if (appliedMin) {
     closeMin = appliedMin;
@@ -700,10 +728,10 @@ function validateReservationSlot(opts){
     return fail(hours.appliedHour ? "early-closing" : "too-late",
       hours.appliedHour
         ? "Σήμερα κλείνουμε νωρίτερα, στις " + occFmt(hours.closeMin) + ". Τελευταία κράτηση " + occFmt(hours.lastSeatingMin) + ". Σας βολεύει;"
-        : "Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00). Θέλετε νωρίτερα, π.χ. 20:00 ή 21:00;",
+        : "Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00, τελευταία κράτηση 22:00). Θέλετε νωρίτερα, π.χ. 20:00 ή 21:00;",
       hours.appliedHour
         ? "Heute schließen wir früher, um " + occFmt(hours.closeMin) + " Uhr. Letzte Reservierung " + occFmt(hours.lastSeatingMin) + " Uhr. Passt Ihnen das?"
-        : "Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00). Geht es früher, z. B. 20:00 oder 21:00 Uhr?",
+        : "Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00, letzte Reservierung 22:00 Uhr). Geht es früher, z. B. 20:00 oder 21:00 Uhr?",
       {hours: hours});
   var check = capacityCheck({dateIso: dateIso, time: time, persons: persons,
     room: opts.room, excludeId: opts.excludeId, exclude: opts.exclude,
@@ -810,7 +838,9 @@ function renderTotals(t, opts){
 /* ---------- notifications (persisted) ---------- */
 var notifications = (function(){
   var stored = lsJson(LS_NOTIF, []);
-  return Array.isArray(stored) ? stored.filter(function(n){ return n && n.text; }).slice(0, 60) : [];
+  return Array.isArray(stored) ? stored.filter(function(n){
+    return n && typeof n === "object" && typeof n.text === "string" && n.text;
+  }).slice(0, 60) : [];
 })();
 var notifCount = notifications.length;
 function persistNotifications(){ lsSet(LS_NOTIF, JSON.stringify(notifications.slice(0, 60))); }
@@ -909,7 +939,9 @@ function setUndo(action){
 }
 function restorePersistedUndo(){
   var stored = lsJson(LS_UNDO, null);
-  if (stored && stored.reservation && stored.expiresAt > Date.now()) setUndo(stored);
+  if (stored && stored.reservation && typeof stored.reservation === "object" &&
+      ["reject","cancel","noshow","edit"].indexOf(stored.type) !== -1 &&
+      stored.expiresAt > Date.now()) setUndo(stored);
   else if (stored) lsDel(LS_UNDO);
 }
 function showUndoReject(){
@@ -937,6 +969,16 @@ function undoLastAction(){
     customerReply(r, "Μικρή διόρθωση: η αίτησή σας (" + dateLabel(r.date) + " " + r.time + ", " +
       personsLabel(r.persons, r.lang) + ") ξαναμπήκε για έγκριση. Θα σας επιβεβαιώσουμε σύντομα.");
   } else if (existing && (undo.type === "cancel" || undo.type === "noshow")) {
+    if (undo.type === "cancel") {
+      var undoCheck = capacityCheck({dateIso: existing.date, time: existing.time,
+        persons: existing.persons, room: existing.room, excludeId: existing.id, confirmedOnly: true});
+      if (!undoCheck.ok) {
+        notify("Δεν αναιρέθηκε η ακύρωση: " + bookingLine(existing) +
+          " — ο χώρος γέμισε εν τω μεταξύ (" + undoCheck.counted + "/" + undoCheck.cap + ").", true);
+        setUndo(null);
+        return false;
+      }
+    }
     existing.status = undo.prevStatus || "ok";
     renderRes(reservations.indexOf(existing));
     notify("Αναιρέθηκε: " + r.name + " ξαναμπήκε στις κρατήσεις.", false);
@@ -1010,6 +1052,7 @@ function rejectReservation(idOrObj, opts){
   opts = opts || {};
   var r = findReservation(idOrObj);
   if (!r) return {ok: false, code: "not-found"};
+  if (r.status !== "wait") return {ok: false, code: "not-pending", reservation: r};
   var idx = reservations.indexOf(r);
   reservations.splice(idx, 1);
   setUndo({type: "reject", label: "Απορρίφθηκε: " + r.name, reservation: r, idx: idx,
@@ -1031,6 +1074,7 @@ function cancelReservation(idOrObj, opts){
   opts = opts || {};
   var r = findReservation(idOrObj);
   if (!r) return {ok: false, code: "not-found"};
+  if (r.status === "cancelled") return {ok: false, code: "already-cancelled", reservation: r};
   var prevStatus = r.status;
   r.status = "cancelled";
   r.cancelledAt = new Date().toISOString();
@@ -1049,6 +1093,7 @@ function cancelReservation(idOrObj, opts){
 function markNoShow(idOrObj){
   var r = findReservation(idOrObj);
   if (!r) return {ok: false, code: "not-found"};
+  if (!isActiveStatus(r.status)) return {ok: false, code: "not-active", reservation: r};
   var prevStatus = r.status;
   r.status = "noshow";
   setUndo({type: "noshow", label: "No-show: " + r.name, reservation: r,
@@ -1061,6 +1106,13 @@ function markNoShow(idOrObj){
 function restoreReservation(idOrObj){
   var r = findReservation(idOrObj);
   if (!r) return {ok: false, code: "not-found"};
+  if (isActiveStatus(r.status)) return {ok: false, code: "already-active", reservation: r};
+  var restoreCheck = validateReservationSlot({dateIso: r.date, time: r.time, persons: r.persons,
+    room: r.room, excludeId: r.id, confirmedOnly: true, allowPast: true, allowClosed: true});
+  if (!restoreCheck.ok) {
+    notify("Δεν επαναφέρθηκε: " + bookingLine(r) + " — " + restoreCheck.messageEl, true);
+    return {ok: false, code: restoreCheck.code, check: restoreCheck, reservation: r};
+  }
   r.status = r.important ? "imp" : "ok";
   renderRes(reservations.indexOf(r));
   notify("Επαναφέρθηκε η κράτηση: " + bookingLine(r) + ".", false);
@@ -1191,6 +1243,12 @@ function openEditForm(row, r){
   form.elements.time.value = r.time;
   form.elements.persons.value = r.persons;
   form.elements.room.value = r.room;
+  function syncPersonsMax(){
+    var cap = roomCapacity(form.elements.room.value);
+    form.elements.persons.max = cap == null ? 62 : cap; /* terrace unknown: UI limit only, no capacity claim */
+  }
+  syncPersonsMax();
+  form.elements.room.addEventListener("change", syncPersonsMax);
   form.elements.note.value = r.note || "";
   form.querySelector("[data-edit-cancel]").addEventListener("click", function(){ form.remove(); });
   form.addEventListener("submit", function(e){
@@ -1200,7 +1258,7 @@ function openEditForm(row, r){
       date: form.elements.date.value, time: form.elements.time.value,
       persons: +form.elements.persons.value, room: form.elements.room.value,
       note: form.elements.note.value.trim()
-    });
+    }, {keepStatus: true}); /* owner herself edits: a 9+ group she confirms stays confirmed (manual rule) */
     if (!result.ok) {
       var err = form.querySelector("[data-edit-error]");
       err.hidden = false;
@@ -1223,6 +1281,10 @@ function resRow(r, i, showApprove, showActions){
   if (showActions) {
     if (r.status === "cancelled" || r.status === "noshow")
       actions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
+    else if (isActiveStatus(r.status))
+      actions += '<button type="button" class="mini-action" data-act="edit">Αλλαγή</button>' +
+        '<button type="button" class="mini-action" data-act="cancel">Ακύρωση</button>' +
+        '<button type="button" class="mini-action" data-act="noshow">No-show</button>';
   }
   div.innerHTML = '<div class="time">' + r.time + '</div>' +
     '<div class="who"><b></b><small></small>' +
@@ -1305,7 +1367,7 @@ function renderOccupancy(){
   var chart = $("occChart");
   if (chart) {
     var html = "", aria = [];
-    for (var slot = openMin; slot <= 22 * 60 + 30; slot += 30) {
+    for (var slot = openMin; slot <= 22 * 60; slot += 30) { /* last seating 22:00; 2h stay definition as capacity */
       var o = occAt(slot, dur), sp = Math.round(o.total / OCC_CAP * 100);
       var h = Math.min(100, o.total / OCC_CAP * 100);
       var confH = o.total ? o.conf / o.total * 100 : 0;
@@ -1345,6 +1407,9 @@ function renderRes(highlightIdx){
     var nextBlock = tl.closest(".next-block");
     if (pendingSorted.length) {
       if (nextBlock) nextBlock.hidden = false;
+      var nextLabel = nextBlock && nextBlock.querySelector(".next-label");
+      if (nextLabel) nextLabel.textContent = "Προς έγκριση" +
+        (pendingSorted.length > 1 ? " (+" + (pendingSorted.length - 1) + " ακόμη)" : "");
       tl.appendChild(resRow(pendingSorted[0].r, pendingSorted[0].i, true, false));
     } else if (nextBlock) nextBlock.hidden = true;
   }
@@ -1385,7 +1450,7 @@ function renderRes(highlightIdx){
     reservations.forEach(function(r, i){
       if (r.status !== "wait") return;
       any = true;
-      ap.appendChild(resRow(r, i, true, true));
+      ap.appendChild(resRow(r, i, true, false));
     });
     if (!any) ap.innerHTML = '<div class="oa-result"><b>' + lic("check-circle") + ' Τίποτα δεν περιμένει</b>' +
       'Όταν έρθει ομάδα 9+ ατόμων, θα εμφανιστεί εδώ για έγκριση με ένα πάτημα.</div>';
@@ -1434,7 +1499,11 @@ function tickClock(){
    Sound preference is kept unless opts.sound === true. */
 window.resetAlazaniDemoState = function(opts){
   opts = opts || {};
-  [LS_RES, LS_NOTIF, LS_UNDO].forEach(lsDel);
+  [LS_RES, LS_NOTIF, LS_UNDO, "alazaniDemoInvoicePhoto",
+   "alazaniOAStateV1", "alazaniClosedDates", "alazaniAppliedHour"].forEach(lsDel);
+  if (window.resetOwnerActionsState) window.resetOwnerActionsState();
+  if (window.resetCustomerEngineState) window.resetCustomerEngineState();
+  if (window.resetManualReservationForm) window.resetManualReservationForm();
   if (opts.sound) lsDel(LS_SOUND);
   reservations = seedReservations();
   notifications = [];

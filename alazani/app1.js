@@ -106,13 +106,14 @@ window.isTakeoverFor = function(channel, customerId){
 function freshPending(lang){
   return {day: null, dateIso: null, explicitDate: null, time: null, persons: null,
     name: null, notes: [], room: null, lang: lang || "el", awaiting: null,
-    proposed: null, rejectedFrom: null};
+    proposed: null, rejectedFrom: null, handoff: null,
+    existingAction: null, existingId: null, existingPatch: null, existingCandidates: null};
 }
 function isGreek(t){ return /[Ͱ-Ͽ]/.test(t); }
 function detectLang(text, p){
   var low = text.toLowerCase();
-  var deHits = (low.match(/\b(ich|wir|möchte|moechte|reservierung|reservieren|tisch|personen|für|fuer|und|bitte|danke|uhr|samstag|sonntag|montag|dienstag|mittwoch|donnerstag|freitag|ja|nein|aber|auf den namen|guten|hallo|haben sie|gibt es)\b/g) || []).length;
-  var elHits = (low.match(/(κράτηση|κρατηση|θέλω|θελω|άτομα|ατομα|για|στις|όνομα|ονομα|ναι|όχι|οχι|αλλά|αλλα|ευχαριστώ|ευχαριστω|καλησπέρα|καλημερα|σαββατο|σάββατο|κυριακή|δευτέρα|τρίτη|τετάρτη|πέμπτη|παρασκευή)/g) || []).length;
+  var deHits = (low.match(/\b(ich|wir|möchte|moechte|reservierung|reservieren|tisch|personen|für|fuer|und|bitte|danke|uhr|samstag|sonntag|montag|dienstag|mittwoch|donnerstag|freitag|ja|nein|aber|auf den namen|guten|hallo|haben sie|gibt es|beschwerde|rechnung|verloren|stornieren|ändern|aendern|heute|morgen)\b/g) || []).length;
+  var elHits = (low.match(/(κράτηση|κρατηση|θέλω|θελω|άτομα|ατομα|για|στις|όνομα|ονομα|ναι|όχι|οχι|αλλά|αλλα|ευχαριστώ|ευχαριστω|καλησπέρα|καλημερα|σαββατο|σάββατο|κυριακή|δευτέρα|τρίτη|τετάρτη|πέμπτη|παρασκευή|παράπονο|παραπονο|τιμολόγιο|τιμολογιο|ακύρωση|ακυρωση|αλλαγή|αλλαγη|ξέχασα|ξεχασα)/g) || []).length;
   if (deHits > elHits && deHits > 0) return "de";
   if (elHits > 0 || isGreek(text)) return "el";
   if (p && p.lang) return p.lang; /* short answers / names keep the language */
@@ -154,7 +155,24 @@ function validIso(y, m, d){
 /* Returns {iso, invalid, raw, past, hasYear} or null.
    31/02 and 29/02/2026 are invalid (never rolled into March);
    "19.30 Uhr" is a time, never a date. */
+var MONTH_NAMES = {
+  "ιανουαρίου":1,"ιανουαριου":1,"ιανουάριο":1,"φεβρουαρίου":2,"φεβρουαριου":2,"φεβρουάριο":2,
+  "μαρτίου":3,"μαρτιου":3,"μάρτιο":3,"απριλίου":4,"απριλιου":4,"απρίλιο":4,
+  "μαΐου":5,"μαιου":5,"μάιο":5,"ιουνίου":6,"ιουνιου":6,"ιούνιο":6,
+  "ιουλίου":7,"ιουλιου":7,"ιούλιο":7,"αυγούστου":8,"αυγουστου":8,"αύγουστο":8,
+  "σεπτεμβρίου":9,"σεπτεμβριου":9,"σεπτέμβριο":9,"οκτωβρίου":10,"οκτωβριου":10,"οκτώβριο":10,
+  "νοεμβρίου":11,"νοεμβριου":11,"νοέμβριο":11,"δεκεμβρίου":12,"δεκεμβριου":12,"δεκέμβριο":12,
+  "januar":1,"februar":2,"märz":3,"maerz":3,"april":4,"mai":5,"juni":6,"juli":7,
+  "august":8,"september":9,"oktober":10,"november":11,"dezember":12
+};
 function parseExplicitDateDetailed(t){
+  var monthM = t.toLowerCase().match(/(\d{1,2})\.?\s*(?:η|ης)?\s+([a-zäöüßά-ώ]+)(?:\s+(\d{4}))?/);
+  if (monthM && MONTH_NAMES[monthM[2]]) {
+    var mYear = monthM[3] ? +monthM[3] : new Date().getFullYear();
+    var mIso = validIso(mYear, MONTH_NAMES[monthM[2]], +monthM[1]);
+    return mIso ? {iso: mIso, raw: monthM[0], hasYear: !!monthM[3], past: mIso < window.AlazaniDates.today}
+      : {invalid: true, raw: monthM[0], hasYear: !!monthM[3]};
+  }
   var isoM = t.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
   if (isoM) {
     var iso1 = validIso(+isoM[1], +isoM[2], +isoM[3]);
@@ -211,7 +229,10 @@ function parseDayDetailed(t){
     return {day: DAY_BY_KEY[DOW_KEYS[(today + add) % 7]], dateIso: iso, explicit: null};
   }
   if (/μεθαύριο|μεθαυριο|übermorgen|ubermorgen/.test(low)) return rel(2);
-  if (/αύριο|αυριο|\bmorgen\b/.test(low)) return rel(1);
+  var hasWeekday = DAYS.some(function(d){ return d.words.some(function(w){ return low.indexOf(w) !== -1; }); });
+  if (/heute\s+morgen/.test(low) && !hasWeekday) return rel(0); /* heute Morgen = today morning */
+  if (/guten\s+morgen/.test(low) && !hasWeekday && !/αύριο|αυριο/.test(low)) return rel(0); /* greeting, not tomorrow */
+  if ((/αύριο|αυριο/.test(low) || (/\bmorgen\b/.test(low) && !/guten\s+morgen|heute\s+morgen/.test(low))) && !hasWeekday) return rel(1);
   if (/σήμερα|σημερα|απόψε|αποψε|\bheute\b/.test(low)) return rel(0);
   for (var i = 0; i < DAYS.length; i++)
     for (var j = 0; j < DAYS[i].words.length; j++)
@@ -242,6 +263,8 @@ function parseTime(t){
 
 /* ---------- persons / name ---------- */
 function parsePersons(t){
+  var zu = t.toLowerCase().match(/\bzu\s+(zweit|dritt|viert|fünft|funft|sechst|siebt|acht|neunt|zehnt)\b/);
+  if (zu) return {zweit:2,dritt:3,viert:4,"fünft":5,funft:5,sechst:6,siebt:7,acht:8,neunt:9,zehnt:10}[zu[1]];
   var m = t.match(/(\d{1,3})\s*(άτομα|ατόμων|ατομα|personen|leute|gäste|gaeste|personenanzahl)/i);
   if (m) return +m[1];
   m = t.toLowerCase().match(/(?:για|für|fuer|είμαστε|ειμαστε|wir sind|tisch für|τραπέζι για)\s+(\d{1,3})(?![\d\/.:])/);
@@ -302,7 +325,7 @@ var T = {
       (p.time ? " στις " + fmtTime(p.time) : "") + ";"; },
     tooEarly:function(p, openMin){ return dayArticle(p.day).replace(/^τ/, "Τ") + " " + p.day.el +
       " ανοίγουμε στις " + occFmt(openMin) + ". Να σας κλείσω στις " + occFmt(openMin) + " ή αργότερα;"; },
-    tooLate:"Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00). Να σας κλείσω στις 22:30 ή νωρίτερα, π.χ. 20:00 ή 21:00;",
+    tooLate:"Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00). Τελευταία κράτηση 22:00. Να σας κλείσω στις 22:00 ή νωρίτερα, π.χ. 20:00 ή 21:00;",
     earlyClosing:function(hour, lastMin){ return "Σήμερα κλείνουμε νωρίτερα, στις " + (String(hour).indexOf(":")>-1?hour:hour+":00") +
       ". Τελευταία κράτηση " + occFmt(lastMin) + ". Σας βολεύει;"; },
     invalidDate:function(raw){ return "Η ημερομηνία «" + raw + "» δεν υπάρχει. Ποια μέρα σας βολεύει; Π.χ. «Σάββατο» ή «14/02»."; },
@@ -333,12 +356,12 @@ var T = {
     group:function(p){ return "Για ομάδα " + personsLabel(p.persons) + " χρειάζεται έγκριση της ιδιοκτήτριας. " +
       "Έστειλα την αίτησή σας (" + pendingDateLabel(p, "el") + " " + fmtTime(p.time) + ", " + p.name +
       ") και θα σας επιβεβαιώσουμε σύντομα. Ευχαριστούμε!"; },
-    allergy:"Το σημείωσα και το έστειλα στην κουζίνα σαν σημαντική σημείωση. ",
+    allergy:"Το σημείωσα στην κράτηση σαν σημαντική σημείωση για την κουζίνα — θα περάσει μαζί με την επιβεβαιωμένη κράτηση. ",
     hours:"Ωράρια: Δευτέρα και Τετάρτη–Σάββατο 17:00–23:00, Κυριακή 14:00–23:00. Τρίτη κλειστά. Στις αργίες καλέστε μας στο 0176 7018 7478. Θέλετε να κλείσω κράτηση;",
     address:"Είμαστε Schmellerstraße 17, 80337 München, κοντά Theresienwiese και Goetheplatz. U-Bahn Goetheplatz U3/U6, λίγα λεπτά περπάτημα. Parking γύρω είναι δύσκολο. Τηλέφωνο 0176 7018 7478, email kontakt@alazani-restaurant.de. Θέλετε να κλείσω κράτηση;",
     menu:"Κλασικά μας: Adjaruli Chatschapuri, Chinkali, Mtsvadi από σχάρα, Phali, Badridschani και Tabaka. Έχουμε παιδικό μενού και γεωργιανά κρασιά. Ενδεικτικά από επίσημο μενού 28/12/2026: Adjaruli 19,50 €, Chinkali 13,50 € — τιμές μπορεί να αλλάξουν. Θέλετε κράτηση;",
     rooms:"Κύρια αίθουσα έως 62 άτομα, private Lounge 26 για γιορτές/οικογενειακά/εταιρικά, καλοκαίρι και βεράντα. Για ομάδες φτιάχνουμε μενού μοιράσματος, vegetarian/vegan και αλλεργίες κατόπιν συνεννόησης. Θέλετε να στείλω αίτημα για έγκριση ιδιοκτήτριας;",
-    veg:"Έχουμε πολλά vegetarian/vegan: Phali, Badridschani με καρύδι, Lobio και Chatschapuri. Αλλεργιογόνα υπάρχουν στο ψηφιακό μενού· πείτε μας αλλεργία και τη σημειώνω στην κουζίνα. Θέλετε κράτηση;",
+    veg:"Έχουμε πολλά vegetarian/vegan: Phali, Badridschani με καρύδι, Lobio και Chatschapuri. Αλλεργιογόνα υπάρχουν στο ψηφιακό μενού· πείτε μας αλλεργία και τη σημειώνω στην κράτηση για την κουζίνα. Θέλετε κράτηση;",
     wine:"Σερβίρουμε γεωργιανά κρασιά από Καχετία, μεταξύ άλλων Rkatsiteli Qvevri σε πήλινο αμφορέα, Borjomi και γεωργιανές λεμονάδες. Θέλετε κράτηση;",
     fallback:"Μπορώ να σας βοηθήσω με κράτηση, ωράρια και πληροφορίες για τα πιάτα μας. Π.χ. γράψτε: «Κράτηση Σάββατο 19:30 για 4 άτομα»."
   },
@@ -355,7 +378,7 @@ var T = {
       (p.time ? " um " + fmtTime(p.time) + " Uhr" : "") + " reservieren?"; },
     tooEarly:function(p, openMin){ return "Am " + p.day.de + " öffnen wir um " + occFmt(openMin) +
       " Uhr. Soll ich für " + occFmt(openMin) + " Uhr oder später reservieren?"; },
-    tooLate:"Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00). Soll ich für 22:30 Uhr oder früher reservieren, z. B. 20:00 oder 21:00 Uhr?",
+    tooLate:"Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00). Letzte Reservierung 22:00 Uhr. Soll ich für 22:00 Uhr oder früher reservieren, z. B. 20:00 oder 21:00 Uhr?",
     earlyClosing:function(hour, lastMin){ return "Heute schließen wir früher, um " + (String(hour).indexOf(":")>-1?hour:hour+":00") +
       " Uhr. Letzte Reservierung " + occFmt(lastMin) + " Uhr. Passt Ihnen das?"; },
     invalidDate:function(raw){ return "Das Datum „" + raw + "“ gibt es nicht. Welcher Tag passt Ihnen? Z. B. „Samstag“ oder „14.02.“."; },
@@ -386,25 +409,39 @@ var T = {
     group:function(p){ return "Für eine Gruppe von " + personsLabel(p.persons, "de") +
       " braucht es die Bestätigung der Inhaberin. Ich habe Ihre Anfrage (" + pendingDateLabel(p, "de") +
       " " + fmtTime(p.time) + " Uhr, " + p.name + ") weitergeleitet und wir melden uns in Kürze. Vielen Dank!"; },
-    allergy:"Ich habe es notiert und als wichtigen Hinweis an die Küche geschickt. ",
+    allergy:"Ich habe es als wichtigen Hinweis in der Reservierung notiert — er geht mit der bestätigten Reservierung an die Küche. ",
     hours:"Öffnungszeiten: Montag und Mittwoch–Samstag 17:00–23:00, Sonntag 14:00–23:00. Dienstag geschlossen. An Feiertagen bitte kurz anrufen: 0176 7018 7478. Möchten Sie reservieren?",
     address:"Sie finden uns in der Schmellerstraße 17, 80337 München, nahe Theresienwiese und Goetheplatz. U-Bahn Goetheplatz U3/U6, wenige Gehminuten. Parkplätze sind knapp. Telefon 0176 7018 7478, E-Mail kontakt@alazani-restaurant.de. Möchten Sie reservieren?",
     menu:"Unsere Klassiker: Adjaruli Chatschapuri, Chinkali, Mtsvadi vom Grill, Phali, Badridschani und Tabaka. Es gibt ein Kindermenü und georgische Weine. Beispielpreise aus der offiziellen Karte vom 28.12.2026: Adjaruli 19,50 €, Chinkali 13,50 € — Preise können sich ändern. Möchten Sie reservieren?",
     rooms:"Hauptraum bis 62 Gäste, private Lounge für 26 Gäste für Feiern/Familie/Firmen, im Sommer auch Terrasse. Für Gruppen stellen wir Menüs zum Teilen zusammen, vegetarisch/vegan und Allergien nach Absprache. Soll ich eine Anfrage an die Inhaberin schicken?",
-    veg:"Wir haben viele vegetarische/vegane Gerichte: Phali, Badridschani mit Walnuss, Lobio und Chatschapuri. Allergene stehen in der digitalen Karte; nennen Sie uns Allergien, ich notiere sie für die Küche. Möchten Sie reservieren?",
+    veg:"Wir haben viele vegetarische/vegane Gerichte: Phali, Badridschani mit Walnuss, Lobio und Chatschapuri. Allergene stehen in der digitalen Karte; nennen Sie uns Allergien, ich notiere sie in der Reservierung für die Küche. Möchten Sie reservieren?",
     wine:"Wir servieren georgische Weine aus Kachetien, u. a. Rkatsiteli Qvevri aus Tonamphoren, Borjomi und georgische Limonaden. Möchten Sie reservieren?",
     fallback:"Ich helfe gern bei Reservierung, Öffnungszeiten und Fragen zu unseren Gerichten. Schreiben Sie z. B.: „Reservierung Samstag 19.30 Uhr für 4 Personen“."
   }
 };
 function yesNo(t){
   var low = " " + t.toLowerCase().trim() + " ";
-  if (/(^|\s)(ναι|σωστά|σωστα|εντάξει|ενταξει|οκ|ok|ja|genau|richtig|gerne|bitte|passt)(\s|[.!]|$)/.test(low)) return "yes";
-  if (/(^|\s)(όχι|οχι|nein)(\s|[.!]|$)/.test(low)) return "no";
+  if (/(^|\s)(όχι|οχι|nein)(\s|[.!]|$)/.test(low)) return "no"; /* "Nein, bitte…" is never yes */
+  if (/(^|\s)(ναι|σωστά|σωστα|εντάξει|ενταξει|οκ|ok|ja|genau|richtig|gerne|passt)(\s|[.!]|$)/.test(low)) return "yes";
   return null;
 }
 function hasCorrectionMarker(t){ return /(αλλά|αλλα|όμως|ομως|\baber\b|\bjedoch\b|αντί|αντι|stattdessen)/i.test(t); }
 function isCancelRequest(t){
-  return /(ακύρωσ|ακυρωσ|ακύρωση|δεν θέλω πια|stornier|absagen|doch nicht mehr)/i.test(t);
+  return /(ακύρωσ|ακυρώσ|ακυρωσ|ακύρωση|ακυρωση|δεν θέλω πια|stornier|absagen|doch nicht mehr|reservierung.*löschen|buchung.*löschen)/i.test(t);
+}
+function isChangeRequest(t){
+  return /(αλλάξ|αλλαξ|αλλαγή κράτησης|αλλαγη κρατησης|μεταφέρ|μεταφερ|verschieben|reservierung.*ändern|buchung.*ändern|termin.*ändern|umbuchen)/i.test(t);
+}
+function handoffKind(t){
+  var low = t.toLowerCase();
+  if (/(παράπονο|παραπονο|δυσαρεστημ|κακό φαγητό|κακο φαγητο|κακή εξυπηρέτηση|κακη εξυπηρετηση|beschwerde|unzufrieden|schlechtes essen|schlechter service|reklamation)/.test(low))
+    return "complaint";
+  if (/(ξέχασα|ξεχασα|ξεχάσαμε|ξεχασαμε|έχασα|εχασα|αφήσαμε|αφησαμε|verloren|liegen gelassen|liegen lassen|vergessen.*(tasche|jacke|handy|schlüssel|geldbeutel|portemonnaie))/.test(low))
+    return "lost";
+  if (/(τιμολόγιο|τιμολογιο|απόδειξη|αποδειξη|rechnung|quittung)/.test(low) &&
+      /(λάθος|λαθος|ερώτηση|ερωτηση|frage|falsch|χρειάζομαι|χρειαζομαι|brauche|korrig|διορθ)/.test(low))
+    return "invoice";
+  return null;
 }
 function nextQuestion(p){
   var t = T[p.lang];
@@ -420,10 +457,23 @@ function nextQuestion(p){
 function parseNotes(text, lang){
   var low = text.toLowerCase(), notes = [], allergy = false;
   function add(note){ if (notes.indexOf(note) === -1) notes.push(note); }
-  if (/αλλεργ|allerg|γλουτέν|γλουτεν|gluten|ξηροί καρποί|ξηροι καρποι|nüsse|nusse/.test(low)) {
+  if (/αλλεργ|allerg|γλουτέν|γλουτεν|gluten|ξηροί καρποί|ξηροι καρποι|nüsse|nusse|φιστίκ|erdnuss/.test(low)) {
     allergy = true;
-    add(lang === "de" ? "Allergie-Hinweis" : "Σημείωση αλλεργίας");
+    var detail = null;
+    var dm = text.match(/(?:αλλεργία|αλλεργια|allergie|allergisch)\s+(?:σε|στα|στην|στο|gegen|auf)\s+([^,.!;]+)/i);
+    if (dm) detail = dm[1].trim().replace(/\s+(για|für|fuer|στις|um)\s+.*$/i, "").slice(0, 60);
+    if (!detail) {
+      var known = ["φιστίκια","ξηροί καρποί","ξηροι καρποι","γλουτένη","γλουτενη","γαλακτοκομικά","αυγό","αυγο","σόγια","σογια","οστρακοειδή",
+        "erdnüsse","erdnusse","nüsse","nusse","gluten","milch","ei","soja","schalentiere"];
+      for (var ki = 0; ki < known.length; ki++)
+        if (low.indexOf(known[ki]) !== -1) { detail = known[ki]; break; }
+    }
+    add(detail
+      ? (lang === "de" ? "Allergie: " : "Αλλεργία: ") + detail
+      : (lang === "de" ? "Allergie-Hinweis" : "Σημείωση αλλεργίας"));
   }
+  if (/τιμολόγιο|τιμολογιο|rechnung/.test(low))
+    add(lang === "de" ? "Rechnung gewünscht" : "Ζητήθηκε τιμολόγιο");
   var pairs = [
     [/παιδικό κάθισμα|παιδικο καθισμα|kinderstuhl/, lang === "de" ? "Kinderstuhl" : "Παιδικό κάθισμα"],
     [/lounge|ιδιωτικό|ιδιωτικο/, "Lounge"],
@@ -535,13 +585,13 @@ function slotGate(p){
     p.day = null; p.dateIso = null; p.explicitDate = null; p.awaiting = "day";
     return msg;
   }
-  if (p.persons && p.persons > 62) {
+  if (p.persons && p.persons > 62 && roomOfPending(p) === "main") {
     var n = p.persons; p.persons = null; p.awaiting = "persons";
     return t.tooMany(n);
   }
   if (p.persons && roomOfPending(p) !== "main") {
     var cap = window.AlazaniCapacity.roomCapacity(roomOfPending(p));
-    if (p.persons > cap) {
+    if (cap != null && p.persons > cap) { /* terrace cap is null (unknown): owner approval, never a fake limit */
       p.awaiting = "roomChoice";
       p.proposed = {room: "main"};
       return t.roomTooSmall(p, cap);
@@ -597,6 +647,24 @@ function finishBooking(p, ctx){
   if (!check.ok) { savePending(); return p.lang === "de" ? check.messageDe : check.messageEl; }
   var group = p.persons >= 9;
   var hasAllergy = p.notes.some(function(n){ return /λλεργ|llerg/.test(n); });
+  var dupName = String(p.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  var duplicate = (typeof reservations !== "undefined" ? reservations : []).filter(function(r){
+    return r.date === p.dateIso && r.time === fmtTime(p.time) && r.persons === p.persons &&
+      r.room === roomOfPending(p) && ["ok","imp","wait"].indexOf(r.status) !== -1 &&
+      String(r.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === dupName &&
+      ((ctx && ctx.customerId && r.customerId === ctx.customerId) ||
+       (ctx && r.channel === ctx.channel) || !ctx);
+  })[0];
+  if (duplicate) {
+    pending = null; savePending();
+    return p.lang === "de"
+      ? "Diese Reservierung haben wir schon: " + pendingDateLabel(p, "de") + " um " + fmtTime(p.time) +
+        " Uhr, " + personsLabel(p.persons, "de") + ", " + p.name +
+        (duplicate.status === "wait" ? ". Sie wartet noch auf die Bestätigung der Inhaberin." : ". Sie ist bestätigt.")
+      : "Αυτή την κράτηση την έχουμε ήδη: " + pendingDateLabel(p, "el") + " στις " + fmtTime(p.time) +
+        ", " + personsLabel(p.persons) + ", " + p.name +
+        (duplicate.status === "wait" ? ". Περιμένει ακόμα έγκριση της ιδιοκτήτριας." : ". Είναι επιβεβαιωμένη.");
+  }
   addReservation({
     date: p.dateIso, room: roomOfPending(p), day: p.day.el, time: fmtTime(p.time),
     name: p.name, persons: p.persons, note: p.notes.join(", "),
@@ -605,6 +673,14 @@ function finishBooking(p, ctx){
     status: group ? "wait" : (hasAllergy ? "imp" : "ok"), important: hasAllergy
   });
   var reply = group ? T[p.lang].group(p) : T[p.lang].booked(p);
+  if (hasAllergy) {
+    var allergyNote = p.notes.filter(function(n){ return /λλεργ|llerg/.test(n); }).join(", ");
+    reply += group
+      ? (p.lang === "de" ? " Die Allergie (" + allergyNote + ") sieht die Inhaberin mit der Anfrage."
+                         : " Την αλλεργία (" + allergyNote + ") θα τη δει η ιδιοκτήτρια μαζί με την αίτηση.")
+      : (p.lang === "de" ? " Die Allergie (" + allergyNote + ") ist in der Reservierung für die Küche notiert."
+                         : " Η αλλεργία (" + allergyNote + ") σημειώθηκε στην κράτηση για την κουζίνα.");
+  }
   pending = null;
   savePending();
   return reply;
@@ -676,6 +752,247 @@ function engineReply(rawText, opts){
     return proceed(prefix);
   }
 
+
+  /* --- human handoff: complaint / lost item / invoice question ---
+     Owner gets an important alert; the secretary does not improvise an
+     answer and does not turn it into a booking. */
+  function handoffReply(kind){
+    var labels = {complaint:"παράπονο πελάτη", lost:"απωλεσθέν αντικείμενο", invoice:"ερώτηση για τιμολόγιο/απόδειξη"};
+    if (typeof notify === "function")
+      notify("Χρειάζεται η ιδιοκτήτρια (" + labels[kind] + ", " + ctx.channel + "): «" + text + "»", true);
+    p.handoff = kind;
+    savePending();
+    return p.lang === "de"
+      ? "Vielen Dank für Ihre Nachricht. Das gebe ich direkt an die Inhaberin weiter — sie meldet sich persönlich bei Ihnen. Für Eiliges erreichen Sie uns unter 0176 7018 7478."
+      : "Ευχαριστούμε για το μήνυμα. Το προωθώ κατευθείαν στην ιδιοκτήτρια — θα σας απαντήσει η ίδια προσωπικά. Για κάτι επείγον καλέστε μας στο 0176 7018 7478.";
+  }
+  var hk = handoffKind(text);
+  if (hk) return handoffReply(hk);
+  if (p.handoff && !isCancelRequest(text) && !isChangeRequest(text)) {
+    var newBookingIntent = /(κράτηση|κρατηση|reservierung|reservieren|τραπέζι|tisch)/i.test(text) &&
+      (fields.dayInfo || fields.timeInfo || fields.persons);
+    if (!newBookingIntent) {
+      if (typeof notify === "function")
+        notify("Νέο μήνυμα πελάτη που περιμένει την ιδιοκτήτρια (" + ctx.channel + "): «" + text + "»", true);
+      savePending();
+      return p.lang === "de"
+        ? "Ihre Nachricht ist bei der Inhaberin — sie antwortet Ihnen persönlich in Kürze."
+        : "Το μήνυμά σας είναι στην ιδιοκτήτρια — θα σας απαντήσει η ίδια σε λίγο.";
+    }
+    p.handoff = null;
+  }
+
+  /* --- existing booking: cancel / change, never a new booking --- */
+  function foldName(x){
+    return String(x || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function existingLine(r){
+    return p.lang === "de"
+      ? dateLabelDe(r.date) + " um " + r.time + " Uhr, " + personsLabel(r.persons, "de") + ", " + r.name
+      : dateLabel(r.date) + " στις " + r.time + ", " + personsLabel(r.persons) + ", " + r.name;
+  }
+  function existingCandidates(action){
+    var pool = (typeof reservations !== "undefined" ? reservations : []).filter(function(r){
+      return ["ok","imp","wait"].indexOf(r.status) !== -1;
+    });
+    if (ctx.customerId) {
+      var byCustomer = pool.filter(function(r){ return r.customerId === ctx.customerId; });
+      if (byCustomer.length) pool = byCustomer;
+    }
+    var nameGuess = fields.name || p.name;
+    var byName = [];
+    if (nameGuess) byName = pool.filter(function(r){
+      return foldName(r.name).indexOf(foldName(nameGuess)) !== -1 ||
+             foldName(nameGuess).indexOf(foldName(r.name)) !== -1;
+    });
+    if (!byName.length) {
+      var foldedText = foldName(text);
+      byName = pool.filter(function(r){
+        return foldName(r.name).length >= 3 && foldedText.indexOf(foldName(r.name)) !== -1;
+      });
+    }
+    if (byName.length) pool = byName;
+    else if (!ctx.customerId && ctx.channel) {
+      var byChannel = pool.filter(function(r){ return r.channel === ctx.channel; });
+      if (byChannel.length && byChannel.length < pool.length) pool = byChannel;
+    }
+    if (action === "cancel") {
+      if (fields.dayInfo && fields.dayInfo.dateIso)
+        pool = pool.filter(function(r){ return r.date === fields.dayInfo.dateIso; });
+      if (fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous)
+        pool = pool.filter(function(r){ return r.time === fmtTime(fields.timeInfo); });
+    }
+    return pool.sort(function(a, b){
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time < b.time ? -1 : 1);
+    });
+  }
+  function patchFromFields(r){
+    var patch = {};
+    if (fields.dayInfo && fields.dayInfo.dateIso && fields.dayInfo.dateIso !== r.date)
+      patch.date = fields.dayInfo.dateIso;
+    if (fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous &&
+        fmtTime(fields.timeInfo) !== r.time)
+      patch.time = fmtTime(fields.timeInfo);
+    if (fields.persons && fields.persons !== r.persons) patch.persons = fields.persons;
+    if (fields.room && fields.room !== r.room) patch.room = fields.room;
+    if (fields.name && foldName(fields.name) !== foldName(r.name)) patch.name = fields.name;
+    var extraNotes = (fields.notes || []).filter(function(n){
+      return (r.note || "").indexOf(n) === -1;
+    });
+    if (extraNotes.length)
+      patch.note = [r.note].concat(extraNotes).filter(Boolean).join(", ");
+    return patch;
+  }
+  function startExisting(action, r){
+    p.existingAction = action;
+    p.existingId = r.id;
+    p.existingCandidates = null;
+    if (action === "cancel") {
+      p.awaiting = "existingCancelConfirm";
+      savePending();
+      return p.lang === "de"
+        ? "Soll ich diese Reservierung stornieren: " + existingLine(r) + "? Ja oder Nein?"
+        : "Να ακυρώσω αυτή την κράτηση: " + existingLine(r) + "; Ναι ή όχι;";
+    }
+    var patch = patchFromFields(r);
+    if (Object.keys(patch).length) {
+      p.existingPatch = patch;
+      p.awaiting = "existingChangeConfirm";
+      savePending();
+      var merged = {date: patch.date || r.date, time: patch.time || r.time,
+        persons: patch.persons || r.persons, name: patch.name || r.name};
+      return p.lang === "de"
+        ? "Soll ich die Reservierung ändern auf: " + existingLine(merged) + "? Ja oder Nein?"
+        : "Να αλλάξω την κράτηση σε: " + existingLine(merged) + "; Ναι ή όχι;";
+    }
+    p.awaiting = "existingChange";
+    savePending();
+    return p.lang === "de"
+      ? "Gern. Ihre Reservierung ist: " + existingLine(r) + ". Was soll ich ändern — Tag, Uhrzeit oder Personen?"
+      : "Βεβαίως. Η κράτησή σας είναι: " + existingLine(r) + ". Τι να αλλάξω — μέρα, ώρα ή άτομα;";
+  }
+  function findExistingById(id){
+    return (typeof reservations !== "undefined" ? reservations : [])
+      .filter(function(r){ return r.id === id; })[0] || null;
+  }
+  if (p.awaiting === "existingCancelConfirm" || p.awaiting === "existingChangeConfirm" ||
+      p.awaiting === "existingChange" || p.awaiting === "existingPick" ||
+      p.awaiting === "existingLookup") {
+    var target = findExistingById(p.existingId);
+    if (p.awaiting === "existingPick") {
+      var pickNum = text.match(/\b(\d{1,2})\b/);
+      var candIds = p.existingCandidates || [];
+      var picked = null;
+      if (pickNum && candIds[+pickNum[1] - 1]) picked = findExistingById(candIds[+pickNum[1] - 1]);
+      if (!picked) {
+        var matches = existingCandidates(p.existingAction).filter(function(r){
+          return candIds.indexOf(r.id) !== -1;
+        });
+        if (matches.length === 1) picked = matches[0];
+      }
+      if (picked) return startExisting(p.existingAction, picked);
+      savePending();
+      return p.lang === "de" ? "Welche Reservierung meinen Sie? Schreiben Sie bitte die Nummer."
+                             : "Ποια κράτηση εννοείτε; Γράψτε μου τον αριθμό.";
+    }
+    if (p.awaiting === "existingLookup") {
+      var found = existingCandidates(p.existingAction);
+      if (found.length === 1) return startExisting(p.existingAction, found[0]);
+      if (found.length > 1) {
+        p.existingCandidates = found.map(function(r){ return r.id; });
+        p.awaiting = "existingPick";
+        savePending();
+        return (p.lang === "de" ? "Welche Reservierung?\n" : "Ποια κράτηση;\n") +
+          found.map(function(r, i){ return (i + 1) + ". " + existingLine(r); }).join("\n");
+      }
+      savePending();
+      return p.lang === "de"
+        ? "Ich finde sie noch nicht. Schreiben Sie mir bitte Name, Tag und Uhrzeit der Reservierung."
+        : "Δεν τη βρίσκω ακόμα. Γράψτε μου όνομα, μέρα και ώρα της κράτησης.";
+    }
+    if (!target) {
+      p.awaiting = null; p.existingId = null; p.existingAction = null;
+      savePending();
+      return p.lang === "de"
+        ? "Diese Reservierung finde ich nicht mehr. Schreiben Sie mir Name, Tag und Uhrzeit, dann schaue ich noch einmal."
+        : "Αυτή την κράτηση δεν τη βρίσκω πια. Γράψτε μου όνομα, μέρα και ώρα να ξανακοιτάξω.";
+    }
+    if (p.awaiting === "existingChange") {
+      if (fields.dayInfo && fields.dayInfo.invalidDate) { savePending(); return t.invalidDate(fields.dayInfo.invalidDate); }
+      if (fields.timeInfo && fields.timeInfo.invalid) { savePending(); return t.invalidTime(fields.timeInfo.raw); }
+      if (fields.dayInfo && fields.dayInfo.pastDate) { savePending(); return t.pastDate(fields.dayInfo.pastDate); }
+      var newPatch = patchFromFields(target);
+      if (!Object.keys(newPatch).length) {
+        savePending();
+        return p.lang === "de" ? "Was genau soll ich ändern — Tag, Uhrzeit oder Personen?"
+                               : "Τι ακριβώς να αλλάξω — μέρα, ώρα ή άτομα;";
+      }
+      return startExisting("change", target);
+    }
+    if (yn === "yes" && !correction) {
+      if (p.awaiting === "existingCancelConfirm") {
+        var cancelled = cancelReservation(target.id, {notifyCustomer: false});
+        pending = null; savePending();
+        return cancelled.ok
+          ? (p.lang === "de" ? "Erledigt, storniert: " + existingLine(target) + ". Schreiben Sie mir gern für einen neuen Termin."
+                             : "Έγινε, ακυρώθηκε: " + existingLine(target) + ". Γράψτε μου όποτε θέλετε για νέα κράτηση.")
+          : (p.lang === "de" ? "Die Stornierung ging nicht durch. Die Inhaberin wurde informiert."
+                             : "Η ακύρωση δεν πέρασε. Η ιδιοκτήτρια ενημερώθηκε.");
+      }
+      var updated = updateReservation(target.id, p.existingPatch || {}, {notifyCustomer: false});
+      if (!updated.ok) {
+        p.awaiting = "existingChange";
+        savePending();
+        return (p.lang === "de" ? updated.check.messageDe : updated.check.messageEl) +
+          (p.lang === "de" ? " Was soll ich stattdessen ändern?" : " Τι να αλλάξω αντί γι' αυτό;");
+      }
+      var changedLine = existingLine(updated.reservation);
+      var needsApproval = updated.reservation.status === "wait";
+      pending = null; savePending();
+      return p.lang === "de"
+        ? "Erledigt, geändert: " + changedLine + (needsApproval ? ". Für die Gruppe bestätigt die Inhaberin in Kürze." : ".")
+        : "Έγινε, άλλαξε: " + changedLine + (needsApproval ? ". Για την ομάδα θα επιβεβαιώσει η ιδιοκτήτρια σύντομα." : ".");
+    }
+    if (yn === "no" && !fieldChange) {
+      var keptLine = existingLine(target);
+      pending = null; savePending();
+      return p.lang === "de" ? "In Ordnung, die Reservierung bleibt: " + keptLine + "."
+                             : "Εντάξει, η κράτηση μένει όπως είναι: " + keptLine + ".";
+    }
+    if (fieldChange) {
+      p.awaiting = "existingChange";
+      return startExisting("change", target);
+    }
+    savePending();
+    return p.lang === "de" ? "Ja oder Nein?" : "Ναι ή όχι;";
+  }
+  var existingActionWanted = isCancelRequest(text) ? "cancel"
+    : isChangeRequest(text) ? "change" : null;
+  if (existingActionWanted &&
+      !(p.awaiting === "confirm" && !fields.name && !fields.dayInfo && !fields.timeInfo)) {
+    if (existingActionWanted === "change" && p.awaiting === "confirm" && fieldChange)
+      return applyAndProceed(); /* correcting the half-booking, not an existing one */
+    var candidates = existingCandidates(existingActionWanted);
+    if (candidates.length === 1) return startExisting(existingActionWanted, candidates[0]);
+    if (candidates.length > 1) {
+      p.existingAction = existingActionWanted;
+      p.existingCandidates = candidates.map(function(r){ return r.id; });
+      p.awaiting = "existingPick";
+      savePending();
+      return (p.lang === "de" ? "Welche Reservierung?\n" : "Ποια κράτηση;\n") +
+        candidates.map(function(r, i){ return (i + 1) + ". " + existingLine(r); }).join("\n");
+    }
+    if (!(existingActionWanted === "cancel" && (p.awaiting || hasAnyField(p)))) {
+      p.existingAction = existingActionWanted;
+      p.awaiting = "existingLookup";
+      savePending();
+      return p.lang === "de"
+        ? "Gern — damit ich die richtige Reservierung finde: Auf welchen Namen, welchen Tag und um wie viel Uhr ist sie?"
+        : "Βεβαίως — για να βρω τη σωστή κράτηση: σε ποιο όνομα, ποια μέρα και τι ώρα είναι;";
+    }
+  }
+
   if (isCancelRequest(text) && (p.awaiting || hasAnyField(p))) {
     if (typeof notify === "function" && (p.name || p.dateIso))
       notify("Ο πελάτης ακύρωσε την αίτηση: " + (p.name || "") + " " +
@@ -684,6 +1001,10 @@ function engineReply(rawText, opts){
     return t.cancelled;
   }
 
+  /* Invalid/past correction values are handled below and must never
+     fall through to a "yes" that books the uncorrected version. */
+  var hasInvalidField = (fields.dayInfo && (fields.dayInfo.invalidDate || fields.dayInfo.pastDate)) ||
+    (fields.timeInfo && (fields.timeInfo.invalid || fields.timeInfo.ambiguous));
   /* --- pending choices: yes / no / yes-but-correction --- */
   if (p.awaiting === "tuesday") {
     if (fieldChange && (correction || yn || !fields.dayInfo)) {
@@ -694,7 +1015,7 @@ function engineReply(rawText, opts){
       }
       return applyAndProceed();
     }
-    if (yn === "yes" && p.proposed) {
+    if (yn === "yes" && !hasInvalidField && p.proposed) {
       /* Shift BOTH the weekday and the calendar date to Wednesday. */
       p.dateIso = p.proposed.dateIso;
       p.day = DAY_BY_KEY[p.proposed.dayKey];
@@ -709,7 +1030,7 @@ function engineReply(rawText, opts){
     }
   }
   if (p.awaiting === "pastDate") {
-    if (yn === "yes" && p.proposed) {
+    if (yn === "yes" && !hasInvalidField && p.proposed) {
       p.dateIso = p.proposed.dateIso;
       p.day = dayObjForIso(p.dateIso);
       p.proposed = null;
@@ -724,7 +1045,7 @@ function engineReply(rawText, opts){
   }
   if (p.awaiting === "earlyChoice" || p.awaiting === "lateChoice") {
     if (fields.timeInfo && !fields.timeInfo.invalid) return applyAndProceed();
-    if (yn === "yes" && p.proposed) {
+    if (yn === "yes" && !hasInvalidField && p.proposed) {
       p.time = p.proposed.time; p.proposed = null;
       return applyAndProceed();
     }
@@ -752,7 +1073,7 @@ function engineReply(rawText, opts){
     }
   }
   if (p.awaiting === "roomChoice") {
-    if (yn === "yes") {
+    if (yn === "yes" && !hasInvalidField) {
       p.room = "main";
       p.notes = p.notes.filter(function(n){ return n !== "Lounge" && n !== "Βεράντα" && n !== "Terrasse"; });
       if (p.notes.indexOf(p.lang === "de" ? "Hauptraum" : "Κύρια αίθουσα") === -1)
@@ -773,7 +1094,7 @@ function engineReply(rawText, opts){
          and re-confirm — never book the uncorrected version. */
       return applyAndProceed();
     }
-    if (yn === "yes") return finishBooking(p, ctx);
+    if (yn === "yes" && !correction && !hasInvalidField) return finishBooking(p, ctx);
     if (yn === "no") {
       p.awaiting = "correction";
       savePending();
@@ -828,7 +1149,8 @@ function engineReply(rawText, opts){
 
   /* --- FAQ questions (incl. chips) without losing a half booking --- */
   var keys = faqKeys(text);
-  var strongBooking = !!(fields.persons ||
+  var strongBooking = !!(fields.persons || fields.room ||
+    (fields.dayInfo && !fields.dayInfo.invalidDate && /(θέλω|θελω|κράτηση|κρατηση|reservierung|möchte|moechte)/i.test(text)) ||
     (fields.timeInfo && !fields.timeInfo.invalid && !fields.timeInfo.ambiguous) ||
     (/(κράτηση|κρατηση|reservierung|reservieren|τραπέζι|tisch)/i.test(text) && fields.dayInfo));
   if (keys.length && (isQuestionText(text) || !strongBooking) && !strongBooking) {
@@ -858,6 +1180,12 @@ function engineReply(rawText, opts){
   }
   return proceed(fields.allergy ? t.allergy : "");
 }
+window.resetCustomerEngineState = function(){
+  pending = null;
+  pendingByChannel = {};
+  if (window.clearComposerQueue) window.clearComposerQueue();
+  if (typeof endCustomerCall === "function") endCustomerCall("reset");
+};
 window.AlazaniEngine = {
   reply: engineReply, parseDay: parseDay, parseDayDetailed: parseDayDetailed,
   parseTime: parseTime, parseTimeDetailed: parseTimeDetailed,

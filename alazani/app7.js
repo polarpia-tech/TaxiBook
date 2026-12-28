@@ -4,7 +4,10 @@
    Nothing here sends a real WhatsApp/SMS/email or places a real call. */
 (function(){
   window.currentCustomerChannel="WhatsApp";
-  var greeted={};
+  var greeted={},generation={},sendInFlight={};
+  function clearHalf(channel){
+    if(window.clearPendingBooking)window.clearPendingBooking(channel,window.currentCustomerId||null);
+  }
   function el(id){return document.getElementById(id);}
   function add(thread,who,text){
     if(!thread)return;
@@ -22,7 +25,8 @@
   var timer=null,seconds=0,callActive=false,rec=null,callLang="el-GR";
   function speakCall(text,done){
     if(!("speechSynthesis" in window)){if(done)done();return;}
-    var u=new SpeechSynthesisUtterance(text);u.lang=(typeof isGreek==="function"&&isGreek(text))?"el-GR":"de-DE";
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=(typeof isGreek==="function"&&isGreek(text))?"el-GR":callLang;
     var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf(u.lang.slice(0,2))===0;})[0];if(v)u.voice=v;
     u.onend=function(){if(done)done();};u.onerror=function(){if(done)done();};
     speechSynthesis.cancel();speechSynthesis.speak(u);
@@ -55,6 +59,9 @@
     else if(typeof addMsg==="function")addMsg("ai",text);
   };
   window.resetAllConversations=function(){
+    generation={};sendInFlight={};
+    if(callActive&&el("callEnd"))el("callEnd").click();
+    ["WhatsApp","Κλήση","SMS","Email"].forEach(clearHalf);
     ["chat","smsThread","emailThread","callThread"].forEach(function(id){if(el(id))el(id).innerHTML="";});
     ["input","smsInput","emailSubject","emailInput","callInput"].forEach(function(id){if(el(id))el(id).value="";});
     var fb=el("emailFeedback");if(fb){fb.hidden=true;fb.textContent="";}
@@ -89,13 +96,22 @@
     b.addEventListener("click",function(){switchChannel(b.getAttribute("data-channel"));});
   });
   function send(channel,thread,text,subject){
-    text=(text||"").trim();if(!text)return;
+    text=(text||"").trim();if(!text||sendInFlight[channel])return;
+    sendInFlight[channel]=true;
     window.currentCustomerChannel=channel;
     add(thread,"me",(subject?"Θέμα: "+subject+"\n":"")+text);
-    var reply=engineReply(subject?subject+". "+text:text);
+    /* channel+subject go to the engine separately: an Email half-booking
+       must never conflict/leak into WhatsApp/SMS/call pending state. */
+    var reply;
+    try{reply=engineReply(text,{channel:channel,customerId:window.currentCustomerId||null,subject:subject||undefined});}
+    catch(e){reply="Συγγνώμη, κάτι πήγε στραβά στην προσομοίωση. Δοκίμασε ξανά.";}
+    var gen=generation[channel]||0,wasCall=channel==="Κλήση";
     setTimeout(function(){
+      sendInFlight[channel]=false;
+      if(gen!==(generation[channel]||0))return; /* reset meanwhile: stale reply dropped */
+      if(wasCall&&!callActive)return; /* call ended: no reply into a dead call */
       add(thread,"ai",reply);
-      if(channel==="Κλήση"&&callActive)speakCall(reply,function(){if(callActive)listen();});
+      if(wasCall&&callActive)speakCall(reply,function(){if(callActive)listen();});
     },350);
   }
   el("smsForm").addEventListener("submit",function(e){
@@ -127,9 +143,18 @@
     el("callInput").value="";send("Κλήση",el("callThread"),v);
   });
   document.querySelectorAll("[data-call-lang]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false");
     b.addEventListener("click",function(){
       callLang=b.getAttribute("data-call-lang");
-      document.querySelectorAll("[data-call-lang]").forEach(function(x){x.classList.toggle("on",x===b);});
+      document.querySelectorAll("[data-call-lang]").forEach(function(x){
+        x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b?"true":"false");
+      });
+      if(callActive){
+        el("callMicStatus").hidden=false;
+        el("callMicStatus").textContent=callLang==="de-DE"
+          ?"Sprache: Deutsch — ich höre ab jetzt auf Deutsch zu."
+          :"Γλώσσα: Ελληνικά — ακούω από εδώ και πέρα στα ελληνικά.";
+      }
     });
   });
   function fmt(){return ("0"+Math.floor(seconds/60)).slice(-2)+":"+("0"+seconds%60).slice(-2);}
@@ -138,6 +163,9 @@
     el("callForm").hidden=false;
   }
   el("callStart").addEventListener("click",function(){
+    if(callActive)return;
+    clearHalf("Κλήση"); /* a half-booking never leaks into the next call */
+    generation["Κλήση"]=(generation["Κλήση"]||0)+1;
     callActive=true;seconds=0;
     el("callThread").innerHTML="";el("callThread").hidden=false;
     el("callForm").hidden=true;el("callMicStatus").hidden=true;
@@ -146,13 +174,15 @@
     clearInterval(timer);timer=setInterval(function(){seconds++;el("callState").textContent="Κλήση · "+fmt();},1000);
     var greeting=callLang==="de-DE"
       ? greetWord("de")+", Alazani Valley. Ich bin der AI-Sekretär des Restaurants. Dies ist eine Simulation, kein echter Anruf, und es wird nichts aufgezeichnet. Wie kann ich helfen?"
-      : greetWord()+", Alazani Valley. Είμαι ο AI γραμματέας του εστιατορίου. Είμαι AI γραμματέας και η κλήση δεν καταγράφεται. Πώς μπορώ να βοηθήσω;";
+      : greetWord()+", Alazani Valley. Είμαι ο AI γραμματέας του εστιατορίου. Αυτή είναι προσομοίωση, όχι πραγματική κλήση, και δεν καταγράφεται τίποτα. Πώς μπορώ να βοηθήσω;";
     add(el("callThread"),"ai",greeting);
     speakCall(greeting,function(){if(callActive)listen();});
   });
   window.endChannelCall=function(){if(!callActive&&el("callStart")&&!el("callStart").hidden)return;el("callEnd").click();};
   el("callEnd").addEventListener("click",function(){
-    callActive=false;clearInterval(timer);
+    callActive=false;generation["Κλήση"]=(generation["Κλήση"]||0)+1;clearInterval(timer);
+    clearHalf("Κλήση");
+    if(el("callInput"))el("callInput").value="";
     if(rec){try{rec.abort();}catch(e){}rec=null;}
     if("speechSynthesis" in window)speechSynthesis.cancel();
     el("callState").textContent="Έτοιμο για κλήση";

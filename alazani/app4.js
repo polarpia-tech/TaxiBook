@@ -51,12 +51,14 @@
 
   /* new reservation from chat / scene / owner approval / manual entry */
   var origAdd = addReservation;
-  addReservation = function(r){
-    origAdd(r);
+  addReservation = function(r, opts){
+    var result = origAdd(r, opts);
+    if (result && result.ok === false) return result; /* validated-out: no counter/event */
+    if (reservations.indexOf(r) === -1) return result;
     resToday=todayCount();
     setCounter(resEl, resToday);
     miniEl.textContent = resToday;
-    if (/κλήση|Τηλεφωνική/.test(r.note || "")) {
+    if (r.channel === "Κλήση" || /κλήση|Τηλεφωνική/.test(r.note || "")) {
       callsToday++;
       setCounter(callsEl, callsToday);
     }
@@ -64,7 +66,15 @@
       : r.status === "imp" ? "Νέα κράτηση με σημείωση προσοχής: "
       : "Νέα κράτηση μπήκε στη λίστα: ";
     showEvent(label + r.name + ", " + (r.date?dateLabel(r.date):r.day) + " " + r.time + ", " + r.persons + " άτομα");
+    return result;
   };
+  /* Cancel / no-show / undo / approve change today's total too. */
+  window.addEventListener("alazani:totals", function(e){
+    if (!e.detail) return;
+    resToday = e.detail.todayTotal;
+    resEl.textContent = resToday;
+    miniEl.textContent = resToday;
+  });
 
   /* approvals / rejections / pause from the owner screen */
   var origNotify = notify;
@@ -84,26 +94,53 @@
       showEvent(text + " — ο πελάτης ενημερώθηκε");
     } else if (/^Απορρίφθηκε/.test(text)) {
       showEvent(text + " — ο γραμματέας ενημερώνει τον πελάτη");
+    } else if (important) {
+      /* Pause / takeover / complaint alerts stay visible on the livebar,
+         without clearing the paused state. */
+      statusEl.textContent = text;
+      eventUntil = Date.now() + 12000;
+      bar.classList.add("event");
     }
   };
+  function syncPaused(){
+    var isPaused = !!(window.OAState && window.OAState.paused) ||
+      (typeof OA !== "undefined" && OA.paused);
+    if (isPaused && !paused) {
+      paused = true;
+      bar.classList.add("paused");
+      statusEl.textContent = "Γραμματέας σε παύση — μήνυμα αναμονής στον πελάτη, ειδοποίηση στην ιδιοκτήτρια";
+      eventUntil = Date.now() + 86400000;
+    } else if (!isPaused && paused) {
+      paused = false;
+      bar.classList.remove("paused");
+      showEvent("Ο γραμματέας ξαναδουλεύει • Προσομοίωση WhatsApp demo");
+    }
+  }
+  window.addEventListener("oa-state-change", syncPaused);
+  syncPaused();
 
   /* customer writing in the demo chat */
   var origHandle = handleUserText;
-  handleUserText = function(text, speakBack){
+  handleUserText = function(text, speakBack, opts){
     if (text && text.trim() && !paused) {
       showEvent(speakBack ? "Προσομοίωση κλήσης — ο γραμματέας απαντάει στον πελάτη…"
                           : "Προσομοίωση μηνύματος πελάτη — ο γραμματέας απαντάει…", 2600);
     }
-    return origHandle(text, speakBack);
+    return origHandle(text, speakBack, opts || (speakBack ? {channel:"Κλήση"} : opts));
   };
 
   /* simulated call started from the customer call screen */
   var callStartBtn = document.getElementById("callStart");
+  var callCounted = false;
   if (callStartBtn) callStartBtn.addEventListener("click", function(){
+    if (callCounted) return; /* one count per call, not per click */
+    callCounted = true;
     callsToday++;
     setCounter(callsEl, callsToday);
     showEvent("Προσομοίωση κλήσης — ο γραμματέας μιλάει με πελάτη…", 5000);
   });
+  var callEndBtn = document.getElementById("callEnd");
+  if (callEndBtn) callEndBtn.addEventListener("click", function(){ callCounted = false; });
 
   /* charts animate in + KPI count-up */
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

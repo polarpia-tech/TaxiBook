@@ -23,10 +23,18 @@ function oaLoadState(){
       if (v && typeof v === "object") {
         st.paused = !!v.paused;
         if (Array.isArray(v.closedDates)) st.closedDates = v.closedDates.filter(function(x){
-          return x && /^\d{4}-\d{2}-\d{2}$/.test(x.date||"");
-        }).map(function(x){ return {date:x.date, reason:String(x.reason||"κλειστά")}; });
-        if (v.hours && v.hours.date === oaTodayIso() && /^\d{2}:\d{2}$/.test(v.hours.close||"")) st.hours = v.hours;
-        if (v.takeover && v.takeover.active && v.takeover.customer && v.takeover.channel) st.takeover = v.takeover;
+          return x && typeof x === "object" && window.AlazaniDates &&
+            window.AlazaniDates.parseIsoDate(x.date);
+        }).map(function(x){ return {date:x.date, reason:String(x.reason||"κλειστά").slice(0,80)}; });
+        if (v.hours && v.hours.date === oaTodayIso() && /^\d{2}:\d{2}$/.test(v.hours.close||"") &&
+            +v.hours.closeMinutes >= 12*60 && +v.hours.closeMinutes <= 23*60) {
+          st.hours = {date:v.hours.date, close:v.hours.close,
+            closeMinutes:+v.hours.closeMinutes,
+            lastReservation:oaFmtMin(+v.hours.closeMinutes-60),
+            lastReservationMinutes:+v.hours.closeMinutes-60};
+        }
+        if (v.takeover && v.takeover.active && typeof v.takeover.customer === "string" &&
+            typeof v.takeover.channel === "string") st.takeover = v.takeover;
       }
     }
   } catch(e){}
@@ -66,11 +74,11 @@ function oaSyncToState(){
   list.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
   window.OAState.closedDates = list;
   window.OAState.paused = !!OA.paused;
-  if (OA.appliedMinutes) {
+  if (OA.appliedMinutes >= 12*60 && OA.appliedMinutes <= 23*60) {
     window.OAState.hours = {date:oaTodayIso(), close:oaFmtMin(OA.appliedMinutes),
       closeMinutes:OA.appliedMinutes, lastReservation:oaFmtMin(OA.appliedMinutes-60),
       lastReservationMinutes:OA.appliedMinutes-60};
-  } else if (OA.appliedHour) {
+  } else if (OA.appliedHour >= 12 && OA.appliedHour <= 23) {
     OA.appliedMinutes = OA.appliedHour*60; OA.closeMinutes = OA.appliedMinutes;
     window.OAState.hours = {date:oaTodayIso(), close:oaFmtMin(OA.appliedMinutes),
       closeMinutes:OA.appliedMinutes, lastReservation:oaFmtMin(OA.appliedMinutes-60),
@@ -80,6 +88,7 @@ function oaSyncToState(){
 }
 function oaSaveState(){
   oaSyncToState();
+  var saved = true;
   try {
     localStorage.setItem(OA_STATE_KEY, JSON.stringify(window.OAState));
     var cmap = {};
@@ -90,10 +99,24 @@ function oaSaveState(){
       close: window.OAState.hours.close, closeMinutes: window.OAState.hours.closeMinutes,
       lastReservationMinutes: window.OAState.hours.lastReservationMinutes}));
     else localStorage.removeItem("alazaniAppliedHour");
-  } catch(e){}
+  } catch(e){
+    saved = false; /* quota/corrupt storage: in-memory state + badges still update */
+    try { window.dispatchEvent(new CustomEvent("alazani:storage-error", {detail:{key:OA_STATE_KEY}})); } catch(e2){}
+  }
   oaUpdateBadges();
   try { window.dispatchEvent(new CustomEvent("oa-state-change", {detail: window.OAState})); } catch(e){}
+  return saved;
 }
+window.resetOwnerActionsState = function(){
+  OA.closed = {}; OA.closeMinutes = 23*60; OA.appliedMinutes = null; OA.appliedHour = null;
+  OA.takeover = false; OA.paused = false; OA.pendingClose = null; OA.takeoverPick = null;
+  OA.ownerMsgs = []; OA.ownerMsgsByKey = {};
+  OA.takeoverChannel = null; OA.takeoverCustomer = null; OA.takeoverCustomerId = null;
+  window.OAState = {paused:false, closedDates:[], hours:null, takeover:null};
+  if (window.clearTakeoverCustomer) window.clearTakeoverCustomer();
+  oaSaveState();
+  if (typeof OA_VIEWS !== "undefined" && OA_VIEWS[OA.tab]) OA_VIEWS[OA.tab]();
+};
 window.OAStateSave = oaSaveState;
 oaSyncFromState();
 
@@ -122,7 +145,8 @@ function oaDateLabel(iso){
 function oaExistingOn(iso){
   if (typeof reservations === "undefined") return [];
   return reservations.filter(function(r){
-    return (r.date||oaTodayIso()) === iso && r.status !== "cancelled" && r.status !== "noshow";
+    return (r.date||oaTodayIso()) === iso &&
+      ["ok","imp","wait"].indexOf(r.status) !== -1; /* cancelled/no-show/rejected never count as existing */
   }).sort(function(a,b){ return a.time < b.time ? -1 : 1; });
 }
 function oaUpdateBadges(){
@@ -182,7 +206,7 @@ var OA_VIEWS = {
         h += '<p>Προσοχή: υπάρχουν ήδη ' + existing.length + ' κρατήσεις εκείνη τη μέρα. ' +
           'Δεν θα ακυρωθούν αυτόματα — πρέπει να ενημερώσεις τους πελάτες η ίδια:</p><ul>' +
           existing.map(function(r){ return '<li>' + oaEsc(r.time) + ' · ' + oaEsc(r.name) + ' · ' +
-            (r.displayPersons||r.persons) + ' άτομα</li>'; }).join("") + '</ul>';
+            r.persons + ' άτομα</li>'; }).join("") + '</ul>';
       } else if (pc.action === "close") {
         h += '<p>Δεν υπάρχουν κρατήσεις εκείνη τη μέρα. Ο γραμματέας θα σταματήσει να κλείνει για τότε.</p>';
       } else {
@@ -302,12 +326,12 @@ var OA_VIEWS = {
     var all = (typeof reservations === "undefined" ? [] : reservations).filter(function(r){
       var d = r.date || oaTodayIso(); return d >= from && d <= to;
     });
-    var active = all.filter(function(r){ return r.status !== "cancelled" && r.status !== "noshow"; });
+    var active = all.filter(function(r){ return ["ok","imp","wait"].indexOf(r.status) !== -1; });
     var counts = [0,0,0,0,0,0,0];
     active.forEach(function(r){ counts[new Date((r.date||oaTodayIso())+"T12:00:00").getDay()]++; });
     var days = [["Δευτέρα",counts[1]],["Τρίτη · κλειστά",counts[2]],["Τετάρτη",counts[3]],["Πέμπτη",counts[4]],
                 ["Παρασκευή",counts[5]],["Σάββατο",counts[6]],["Κυριακή",counts[0]]];
-    var totalPersons = active.reduce(function(n,r){ return n + (r.displayPersons||r.persons||0); },0);
+    var totalPersons = active.reduce(function(n,r){ return n + (r.persons||0); },0);
     var pendingRes = active.filter(function(r){ return r.status === "wait"; }).length;
     var cancelled = all.filter(function(r){ return r.status === "cancelled"; }).length;
     var noshow = all.filter(function(r){ return r.status === "noshow"; }).length;
@@ -338,7 +362,7 @@ var OA_VIEWS = {
        ai:"Καλησπέρα και χρόνια πολλά! Σας κρατάω Σάββατο 20:00, 2 άτομα. Για το τραπέζι στο παράθυρο ενημερώνω την ιδιοκτήτρια."},
       {customer:"M. Hoffmann", channel:"SMS",
        msg:"Guten Abend, wir haben eine Allergie gegen Nüsse. Ist das am Samstag möglich?",
-       ai:"Guten Abend! Ich notiere die Allergie und informiere die Inhaberin/Küche zur Bestätigung."},
+       ai:"Guten Abend! Ich notiere die Allergie in der Reservierung; die Inhaberin bestätigt sie persönlich."},
       {customer:"K. Wagner", channel:"Email",
        msg:"Betreff: Firmenfeier — Guten Tag, wir planen eine Feier für 14 Personen.",
        ai:"Guten Tag! Für Gruppen ab 9 Personen braucht es die Bestätigung der Inhaberin. Ich leite die Anfrage weiter."},
@@ -353,7 +377,7 @@ var OA_VIEWS = {
       var key = r.name + "|" + r.channel;
       if (seen[key]) return; seen[key] = 1;
       customers.push({customer:r.name, channel:r.channel,
-        msg:"Κράτηση " + (r.date ? oaDateLabel(r.date) : r.day) + " " + r.time + ", " + (r.displayPersons||r.persons) + " άτομα.",
+        msg:"Κράτηση " + (r.date ? oaDateLabel(r.date) : r.day) + " " + r.time + ", " + r.persons + " άτομα.",
         ai:"Η κράτησή σας είναι στη λίστα. Η ιδιοκτήτρια μπορεί να πάρει αυτή τη συνομιλία."});
     });
     var active = window.OAState.takeover;
@@ -415,7 +439,7 @@ var OA_VIEWS = {
       var key = OA.takeoverPick;
       (OA.ownerMsgsByKey[key] = OA.ownerMsgsByKey[key] || []).push(v);
       OA.ownerMsgs.push(v);
-      if (window.sendChannelReply) window.sendChannelReply(pick.channel, v);
+      if (window.sendChannelReply) window.sendChannelReply(pick.channel, v, pick.customer);
       notify("Μήνυμα ιδιοκτήτριας προς " + pick.customer + " (" + pick.channel + ") — προσομοίωση demo.", false);
       oaRender();
     });

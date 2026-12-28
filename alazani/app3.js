@@ -229,11 +229,35 @@
     if (el) el.addEventListener("input", disarmDuplicate);
     if (el) el.addEventListener("change", disarmDuplicate);
   });
+  function manualMaxPersons(){
+    var roomEl = document.getElementById("manualRoom");
+    var roomVal = roomEl ? roomEl.value : "";
+    if (roomVal.indexOf("Lounge") === 0) return 26;
+    return 62; /* main cap; terrace unknown — 62 is only a UI limit, owner confirms */
+  }
+  function syncManualPersons(){
+    persons = Math.max(1, Math.min(manualMaxPersons(), persons));
+    pEl.textContent = persons;
+  }
+  var manualRoomEl = document.getElementById("manualRoom");
+  if (manualRoomEl) manualRoomEl.addEventListener("change", function(){
+    syncManualPersons(); disarmDuplicate();
+  });
+  window.resetManualReservationForm = function(){
+    ["manualName","manualNote"].forEach(function(id){
+      var el = document.getElementById(id); if (el) el.value = "";
+    });
+    var md = document.getElementById("manualDate");
+    if (md) md.value = window.AlazaniDates.today;
+    persons = 4; syncManualPersons(); disarmDuplicate();
+    var warn = document.getElementById("manualDone");
+    if (warn) warn.hidden = true;
+  };
   document.getElementById("manualMinus").addEventListener("click", function(){
     persons = Math.max(1, persons - 1); pEl.textContent = persons; disarmDuplicate();
   });
   document.getElementById("manualPlus").addEventListener("click", function(){
-    persons = Math.min(30, persons + 1); pEl.textContent = persons; disarmDuplicate();
+    persons = Math.min(manualMaxPersons(), persons + 1); pEl.textContent = persons; disarmDuplicate();
   });
   function normName(s){
     return String(s||"").trim().toLowerCase().normalize("NFD")
@@ -279,29 +303,37 @@
     var roomKey = room.indexOf("Lounge") === 0 ? "lounge" : room.indexOf("Βεράντα") === 0 ? "terrace" : "main";
     var duplicate = (typeof reservations !== "undefined" ? reservations : []).filter(function(r){
       return (r.date||window.AlazaniDates.today) === dateIso && r.time === time &&
-        normName(r.name) === normName(name) && r.status !== "cancelled" && r.status !== "noshow";
+        normName(r.name) === normName(name) &&
+        ["ok","imp","wait"].indexOf(r.status) !== -1;
     })[0];
     if (duplicate && !duplicateArmed) {
       duplicateArmed = true;
       addBtn.textContent = "Προσθήκη παρόλα αυτά";
       fail("Προσοχή, πιθανή διπλοκράτηση: υπάρχει ήδη «" + duplicate.name + "», " + dateLabel(dateIso) +
-        " " + time + ", " + (duplicate.displayPersons||duplicate.persons) + " άτομα. " +
+        " " + time + ", " + duplicate.persons + " άτομα. " +
         "Αν είναι δεύτερη, ξεχωριστή κράτηση, πάτα «Προσθήκη παρόλα αυτά».");
       return;
     }
+    var chk = (typeof validateReservationSlot === "function")
+      ? validateReservationSlot({dateIso:dateIso, time:time, persons:persons, room:roomKey}) : null;
+    if (chk && !chk.ok) {
+      if (chk.code === "full" || chk.code === "over-capacity") {
+        var capInfo = chk.capacity || {};
+        var occ = capInfo.counted != null ? capInfo.counted : 0;
+        var cap = chk.cap != null ? chk.cap : capInfo.cap;
+        fail("Προσοχή: " + dateLabel(dateIso) + " στις " + time + " είναι ήδη κλεισμένα " + occ +
+          " άτομα σε αυτόν τον χώρο (2ωρη κράτηση θέσεων). Με " + persons + " ακόμα ξεπερνάμε τις " + cap +
+          " θέσεις. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα/χώρο ή λιγότερα άτομα.");
+      } else {
+        fail(chk.messageEl || "Δεν μπήκε η κράτηση — έλεγξε μέρα και ώρα.");
+      }
+      return;
+    }
     if (roomKey === "terrace") {
-      /* Terrace capacity is unknown — never invent a number. Owner confirms. */
+      /* Terrace capacity is unknown — never invent a number. Owner confirms.
+         Date/hours/past were still validated above. */
       if (!confirm("Βεράντα: η χωρητικότητα δεν έχει επιβεβαιωθεί, οπότε δεν γίνεται αυτόματος έλεγχος θέσεων. " +
         "Να μπει η κράτηση με σημείωση «χωρητικότητα προς επιβεβαίωση»;")) return;
-    } else {
-      var chk=(typeof validateReservationSlot==="function")?validateReservationSlot({dateIso:dateIso,time:time,persons:persons,room:roomKey}):null;
-      var occ=chk?(chk.used||0):0; var cap=chk?(chk.cap||(roomKey==="lounge"?26:62)):(roomKey==="lounge"?26:62);
-      if (chk?!chk.ok:(occ + persons > cap)) {
-        fail("Προσοχή: " + dateLabel(dateIso) + " στις " + time + " είναι ήδη κλεισμένα " + occ +
-          " άτομα σε αυτόν τον χώρο. Με " + persons + " ακόμα ξεπερνάμε τις " + cap +
-          " θέσεις. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα/χώρο ή λιγότερα άτομα.");
-        return;
-      }
     }
     addBtn.disabled = true;
     var group = persons >= 9;
