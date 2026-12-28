@@ -1437,3 +1437,8 @@ footer{line-height:1.65;padding:22px 4px 34px}
 
 /* v41 integration */
 .supplier-delete{color:#ffb4a2}.order-message-details{margin-top:8px;white-space:pre-wrap}.order-timeline li.problem{color:#ffb4a2}button.listening{outline:2px solid var(--gold,#d8a94e)}button:disabled{opacity:.55}.voice-lang-label{display:flex;gap:8px;align-items:center;margin:8px 0}.voice-lang-label select{min-height:40px;border-radius:12px}
+
+/* App feel: no text selection/copy popup outside editable fields */
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
