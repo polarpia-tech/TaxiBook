@@ -20,7 +20,7 @@
       var on=b.getAttribute("data-channel")===channel;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");
     });
     document.querySelectorAll("[data-channel-panel]").forEach(function(p){p.hidden=p.getAttribute("data-channel-panel")!==channel;});
-    greet(channel);
+    if(channel!=="Κλήση")greet(channel);
   }
   document.querySelectorAll("[data-channel]").forEach(function(b){b.addEventListener("click",function(){switchChannel(b.getAttribute("data-channel"));});});
   function send(channel,thread,text,subject){
@@ -28,37 +28,63 @@
     window.currentCustomerChannel=channel;
     add(thread,"me",(subject?"Θέμα: "+subject+"\n":"")+text);
     var reply=engineReply(text);
-    setTimeout(function(){add(thread,"ai",reply);if(channel==="Κλήση")speakCall(reply);},350);
+    setTimeout(function(){add(thread,"ai",reply);if(channel==="Κλήση"&&callActive)speakCall(reply,function(){if(callActive)listen();});},350);
   }
   el("smsForm").addEventListener("submit",function(e){e.preventDefault();var v=el("smsInput").value;el("smsInput").value="";send("SMS",el("smsThread"),v);});
   el("emailForm").addEventListener("submit",function(e){e.preventDefault();var v=el("emailInput").value,sub=el("emailSubject").value;el("emailInput").value="";send("Email",el("emailThread"),v,sub);});
   el("callForm").addEventListener("submit",function(e){e.preventDefault();var v=el("callInput").value;el("callInput").value="";send("Κλήση",el("callThread"),v);});
-  var timer=null,seconds=0;
+  var timer=null,seconds=0,callActive=false,rec=null;
   function fmt(){return ("0"+Math.floor(seconds/60)).slice(-2)+":"+("0"+seconds%60).slice(-2);}
-  el("callStart").addEventListener("click",function(){
-    greet("Κλήση");seconds=0;el("callState").textContent="Κλήση σε εξέλιξη · 00:00 · demo";
-    el("callStart").disabled=true;el("callEnd").disabled=false;
-    clearInterval(timer);timer=setInterval(function(){seconds++;el("callState").textContent="Κλήση σε εξέλιξη · "+fmt()+" · demo";},1000);
-  });
-  el("callEnd").addEventListener("click",function(){
-    clearInterval(timer);el("callState").textContent="Η κλήση τερματίστηκε · "+fmt();
-    el("callStart").disabled=false;el("callEnd").disabled=true;
-    if("speechSynthesis" in window)speechSynthesis.cancel();
-  });
-  function speakCall(text){
-    if(!("speechSynthesis" in window)){el("callMicStatus").textContent="Η φωνητική απάντηση δεν υποστηρίζεται εδώ. Η απάντηση φαίνεται γραπτά.";return;}
-    var u=new SpeechSynthesisUtterance(text);u.lang=isGreek(text)?"el-GR":"de-DE";
+  function showFallback(msg){
+    el("callMicStatus").hidden=false;el("callMicStatus").textContent=msg;
+    el("callForm").hidden=false;
+  }
+  function speakCall(text,done){
+    if(!("speechSynthesis" in window)){if(done)done();return;}
+    var u=new SpeechSynthesisUtterance(text);u.lang=(typeof isGreek==="function"&&isGreek(text))?"el-GR":"de-DE";
     var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf(u.lang.slice(0,2))===0;})[0];if(v)u.voice=v;
+    u.onend=function(){if(done)done();};u.onerror=function(){if(done)done();};
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }
-  el("callMic").addEventListener("click",function(){
+  function listen(){
+    if(!callActive)return;
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){el("callMicStatus").textContent="Το μικρόφωνο δεν υποστηρίζεται εδώ. Γράψε αυτό που θα έλεγες.";el("callInput").focus();return;}
-    var rec=new SR();rec.lang="el-GR";rec.interimResults=false;rec.maxAlternatives=1;
-    el("callMicStatus").textContent="Ακούω… μίλα καθαρά.";
-    rec.onresult=function(e){var t=e.results[0][0].transcript;el("callMicStatus").textContent="Σε άκουσα: «"+t+"»";send("Κλήση",el("callThread"),t);};
-    rec.onerror=function(){el("callMicStatus").textContent="Δεν άκουσα σωστά. Δοκίμασε ξανά ή γράψε από πάνω.";};
-    try{rec.start();}catch(e){el("callMicStatus").textContent="Το μικρόφωνο δεν ξεκίνησε. Γράψε από πάνω.";}
+    if(!SR){showFallback("Το μικρόφωνο δεν υποστηρίζεται σε αυτόν τον browser. Γράψε αυτό που θα έλεγες:");return;}
+    try{
+      rec=new SR();rec.lang="el-GR";rec.interimResults=false;rec.maxAlternatives=1;
+      el("callMicStatus").hidden=false;el("callMicStatus").textContent="Ακούω… μίλα κανονικά.";
+      rec.onresult=function(e){
+        var t=e.results[0][0].transcript;
+        el("callMicStatus").textContent="Σε άκουσα: «"+t+"»";
+        send("Κλήση",el("callThread"),t);
+      };
+      rec.onerror=function(e){
+        if(!callActive)return;
+        if(e&&e.error==="aborted")return;
+        showFallback("Δεν άκουσα σωστά ή δεν δόθηκε άδεια μικροφώνου. Γράψε αυτό που θα έλεγες:");
+      };
+      rec.start();
+    }catch(e){showFallback("Το μικρόφωνο δεν ξεκίνησε. Γράψε αυτό που θα έλεγες:");}
+  }
+  el("callStart").addEventListener("click",function(){
+    callActive=true;seconds=0;
+    el("callThread").innerHTML="";el("callThread").hidden=false;
+    el("callForm").hidden=true;el("callMicStatus").hidden=true;
+    el("callStart").hidden=true;el("callEnd").hidden=false;el("callEnd").disabled=false;
+    el("callState").textContent="Κλήση σε εξέλιξη · 00:00 · demo";
+    clearInterval(timer);timer=setInterval(function(){seconds++;el("callState").textContent="Κλήση σε εξέλιξη · "+fmt()+" · demo";},1000);
+    var greeting="Καλησπέρα, Alazani Valley. Είμαι ο AI γραμματέας του εστιατορίου. Η κλήση δεν καταγράφεται. Πώς μπορώ να βοηθήσω;";
+    add(el("callThread"),"ai",greeting);
+    speakCall(greeting,function(){if(callActive)listen();});
+  });
+  el("callEnd").addEventListener("click",function(){
+    callActive=false;clearInterval(timer);
+    if(rec){try{rec.abort();}catch(e){}rec=null;}
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    el("callState").textContent="Έτοιμο για demo κλήση";
+    el("callStart").hidden=false;el("callEnd").hidden=true;el("callEnd").disabled=true;
+    el("callThread").hidden=true;el("callThread").innerHTML="";
+    el("callForm").hidden=true;el("callMicStatus").hidden=true;
   });
   switchChannel("WhatsApp");
 })();

@@ -1327,3 +1327,8 @@ body[data-mode="presentation"]{height:auto;overflow-y:auto;touch-action:pan-y}
 .pres-screen .channel-thread{max-height:none;overflow:visible;overscroll-behavior:auto}
 .pres-screen .composer{position:sticky;bottom:calc(var(--lbh,64px) + 8px);z-index:6}
 .pres-screen{padding-bottom:calc(var(--lbh,64px) + 24px)}
+
+/* Call: one action at a time */
+.call-actions{grid-template-columns:1fr!important;width:100%}
+.call-actions button[hidden],.call-transcript[hidden],#callForm[hidden],#callMicStatus[hidden]{display:none!important}
+#callStart,#callEnd{width:100%;min-height:58px;font-size:1.1rem}

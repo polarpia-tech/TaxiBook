@@ -464,11 +464,10 @@
           <div class="call-avatar">A</div><h3>Restaurant Alazani Valley</h3>
           <p id="callState">Έτοιμο για demo κλήση</p>
           <p class="call-disclosure">Ο γραμματέας δηλώνει ότι είναι AI. Η κλήση δεν καταγράφεται.</p>
-          <div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" disabled>Τερματισμός</button></div>
-          <div class="channel-thread call-transcript" id="callThread" aria-live="polite"></div>
-          <form class="composer" id="callForm"><input id="callInput" autocomplete="off" placeholder="Ή γράψε αυτό που θα έλεγες…" aria-label="Κείμενο κλήσης"><button type="submit">Πες το</button></form>
-          <button type="button" id="callMic" class="call-mic">Μίλα στο μικρόφωνο</button>
-          <p class="call-status" id="callMicStatus">Η φωνή είναι δοκιμή browser. Αν μπερδευτεί, γράψε από πάνω.</p>
+          <div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" hidden>Τερματισμός</button></div>
+          <div class="channel-thread call-transcript" id="callThread" aria-live="polite" hidden></div>
+          <form class="composer" id="callForm" hidden><input id="callInput" autocomplete="off" placeholder="Γράψε αυτό που θα έλεγες…" aria-label="Κείμενο κλήσης"><button type="submit">Πες το</button></form>
+          <p class="call-status" id="callMicStatus" hidden></p>
         </div>
       </section>
       <button class="reset" id="resetBtn" type="button">Καθαρισμός συνομιλίας</button>
