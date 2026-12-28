@@ -1277,3 +1277,9 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 @media(max-width:430px){.supplier-row{gap:6px}.supplier-row .supplier-edit{padding:11px 10px;font-size:.85rem}.supplier-name{font-size:1.12rem}}
 .shop-info{display:grid;gap:5px;margin:14px 2px;padding:16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:0 12px 30px rgba(0,0,0,.30);line-height:1.4}
 .shop-info b{font-size:1.05rem}.shop-info span{color:#d8e6dc}
+
+/* Pavlos 28/12: no gold glow between cards */
+body{background:radial-gradient(980px 760px at -14% 112%,rgba(18,163,95,.14),transparent 62%),var(--bg)!important}
+.app{background:radial-gradient(620px 520px at -18% 108%,rgba(18,163,95,.12),transparent 62%),#0d1410!important}
+.res,.oa-res,.notif,.more-item,.today-summary,.occ{box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.res.new{background:linear-gradient(160deg,#28342d,#1a231e 60%)!important;box-shadow:0 8px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)!important}
