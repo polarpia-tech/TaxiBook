@@ -201,20 +201,35 @@
   document.getElementById("manualAdd").addEventListener("click", function(){
     var name = document.getElementById("manualName").value.trim() || "Τηλεφωνική κράτηση";
     var time = document.getElementById("manualTime").value;
-    var occ = (typeof occAt === "function" && typeof occMins === "function") ? occAt(occMins(time), 120).total : 0;
-    if (occ + persons > 36) {
-      var warn = document.getElementById("manualDone");
+    var room = document.getElementById("manualRoom") ? document.getElementById("manualRoom").value : "Κύρια αίθουσα (62)";
+    var note = document.getElementById("manualNote") ? document.getElementById("manualNote").value.trim() : "";
+    var warn = document.getElementById("manualDone");
+    var dow = new Date().getDay(), openH = dow === 0 ? 14 : 17;
+    if (dow === 2) {
       warn.hidden = false;
-      warn.textContent = "Προσοχή: στις " + time + " είναι ήδη κλεισμένα " + occ + " άτομα. Με " + persons + " ακόμα ξεπερνάμε τα 36 άτομα του demo. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα ή λιγότερα άτομα.";
+      warn.textContent = "Σήμερα Τρίτη το Alazani είναι κλειστά. Κανονική κράτηση δεν μπαίνει· κλειστή εκδήλωση μόνο κατόπιν συνεννόησης με την ιδιοκτήτρια.";
+      return;
+    }
+    if (+time.slice(0,2) < openH) {
+      warn.hidden = false;
+      warn.textContent = "Σήμερα ανοίγουμε στις " + openH + ":00. Διάλεξε ώρα από " + openH + ":00 και μετά.";
+      return;
+    }
+    var occ = (typeof occAt === "function" && typeof occMins === "function") ? occAt(occMins(time), 120).total : 0;
+    var cap = typeof OCC_CAP !== "undefined" ? OCC_CAP : 62;
+    if (room.indexOf("Κύρια") === 0 && occ + persons > cap) {
+      warn.hidden = false;
+      warn.textContent = "Προσοχή: στις " + time + " είναι ήδη κλεισμένα " + occ + " άτομα στην κύρια αίθουσα. Με " + persons + " ακόμα ξεπερνάμε τις " + cap + " θέσεις. Δεν μπήκε η κράτηση — διάλεξε άλλη ώρα, Lounge ή λιγότερα άτομα.";
       return;
     }
     addReservation({day:"Σήμερα", time:time, name:name, persons:persons,
-      note:"Χειροκίνητη — την έβαλε η ιδιοκτήτρια", status:"ok"});
+      note:[room, note, "Χειροκίνητη — την έβαλε η ιδιοκτήτρια"].filter(Boolean).join(" · "), status:persons>=9?"wait":"ok"});
     var done = document.getElementById("manualDone");
     done.hidden = false;
     done.textContent = "Μπήκε στη λίστα: " + name + ", σήμερα " + time + ", " + persons +
       " άτομα. Ο γραμματέας το ξέρει ήδη — διπλοκράτηση δεν γίνεται. Πάτα «Πίσω» για τη λίστα.";
     document.getElementById("manualName").value = "";
+    if (document.getElementById("manualNote")) document.getElementById("manualNote").value = "";
   });
 
   show("today");

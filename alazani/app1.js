@@ -59,7 +59,7 @@ var T = {
     askTime:function(d){ return "Τι ώρα την " + d + ";"; },
     askPersons:"Για πόσα άτομα;",
     askName:"Σε ποιο όνομα να κλείσω την κράτηση;",
-    tuesday:"Την Τρίτη είμαστε κλειστά. Θέλετε να σας κλείσω για Τετάρτη, ίδια ώρα;",
+    tuesday:"Την Τρίτη είμαστε κλειστά. Κλειστή εκδήλωση Τρίτη γίνεται μόνο κατόπιν συνεννόησης με την ιδιοκτήτρια. Θέλετε να σας κλείσω για Τετάρτη, ίδια ώρα;",
     tooEarly:function(d,o){ return "Την " + d + " ανοίγουμε στις " + o + ":00. Να σας κλείσω στις " + o + ":00 ή αργότερα;"; },
     tooLate:"Αυτή την ώρα η κουζίνα μας έχει κλείσει (κλείνουμε 23:00). Θέλετε νωρίτερα, π.χ. 20:00 ή 21:00;",
     summary:function(p){ return "Να επιβεβαιώσω: " + p.day.el + " στις " + fmtTime(p.time) + ", " + p.persons +
@@ -69,11 +69,12 @@ var T = {
     group:function(p){ return "Για ομάδα " + p.persons + " ατόμων χρειάζεται έγκριση της ιδιοκτήτριας. Έστειλα την αίτησή σας (" +
       p.day.el + " " + fmtTime(p.time) + ", " + p.name + ") και θα σας επιβεβαιώσουμε σύντομα. Ευχαριστούμε!"; },
     allergy:"Το σημείωσα και το έστειλα στην κουζίνα σαν σημαντική σημείωση. ",
-    hours:"Ωράρια: Δευτέρα και Τετάρτη–Σάββατο 17:00–23:00, Κυριακή 14:00–23:00. Τρίτη κλειστά. Θέλετε να κλείσω κράτηση;",
-    address:"Είμαστε Schmellerstraße 17, 80337 München. Θέλετε να κλείσω κράτηση;",
-    menu:"Από τα αγαπημένα μας: Adjaruli Chatschapuri (βάρκα ζύμης με τυρί και αυγό), Chinkali (γεμιστά ζυμαρικά), Mtsvadi (σουβλάκια στα κάρβουνα), Badridschani και Phali με καρύδι, και γεωργιανά κρασιά Qvevri. Θέλετε κράτηση;",
-    veg:"Έχουμε αρκετά χορτοφαγικά: Phali, Badridschani με καρύδι, Chatschapuri με τυρί. Θέλετε να κλείσω κράτηση;",
-    wine:"Σερβίρουμε γεωργιανά κρασιά Qvevri, ωριμασμένα σε πήλινο αμφορέα — η σπεσιαλιτέ του σπιτιού. Θέλετε κράτηση;",
+    hours:"Ωράρια: Δευτέρα και Τετάρτη–Σάββατο 17:00–23:00, Κυριακή 14:00–23:00. Τρίτη κλειστά. Στις αργίες καλέστε μας στο 0176 7018 7478. Θέλετε να κλείσω κράτηση;",
+    address:"Είμαστε Schmellerstraße 17, 80337 München, κοντά Theresienwiese και Goetheplatz. U-Bahn Goetheplatz U3/U6, λίγα λεπτά περπάτημα. Parking γύρω είναι δύσκολο. Τηλέφωνο 0176 7018 7478, email kontakt@alazani-restaurant.de. Θέλετε να κλείσω κράτηση;",
+    menu:"Κλασικά μας: Adjaruli Chatschapuri, Chinkali, Mtsvadi από σχάρα, Phali, Badridschani και Tabaka. Έχουμε παιδικό μενού και γεωργιανά κρασιά. Ενδεικτικά από επίσημο μενού 28/12/2026: Adjaruli 19,50 €, Chinkali 13,50 € — τιμές μπορεί να αλλάξουν. Θέλετε κράτηση;",
+    rooms:"Κύρια αίθουσα έως 62 άτομα, private Lounge 26 για γιορτές/οικογενειακά/εταιρικά, καλοκαίρι και βεράντα. Για ομάδες φτιάχνουμε μενού μοιράσματος, vegetarian/vegan και αλλεργίες κατόπιν συνεννόησης. Θέλετε να στείλω αίτημα για έγκριση ιδιοκτήτριας;",
+    veg:"Έχουμε πολλά vegetarian/vegan: Phali, Badridschani με καρύδι, Lobio και Chatschapuri. Αλλεργιογόνα υπάρχουν στο ψηφιακό μενού· πείτε μας αλλεργία και τη σημειώνω στην κουζίνα. Θέλετε κράτηση;",
+    wine:"Σερβίρουμε γεωργιανά κρασιά από Καχετία, μεταξύ άλλων Rkatsiteli Qvevri σε πήλινο αμφορέα, Borjomi και γεωργιανές λεμονάδες. Θέλετε κράτηση;",
     fallback:"Μπορώ να σας βοηθήσω με κράτηση, ωράρια και πληροφορίες για τα πιάτα μας. Π.χ. γράψτε: «Κράτηση Σάββατο 19:30 για 4 άτομα»."
   },
   de:{
@@ -82,7 +83,7 @@ var T = {
     askTime:function(d){ return "Um wie viel Uhr am " + d + "?"; },
     askPersons:"Für wie viele Personen?",
     askName:"Auf welchen Namen darf ich reservieren?",
-    tuesday:"Am Dienstag haben wir geschlossen. Darf ich für Mittwoch zur gleichen Zeit reservieren?",
+    tuesday:"Am Dienstag haben wir geschlossen. Eine geschlossene Veranstaltung am Dienstag geht nur nach Absprache mit der Inhaberin. Darf ich für Mittwoch zur gleichen Zeit reservieren?",
     tooEarly:function(d,o){ return "Am " + d + " öffnen wir um " + o + ":00 Uhr. Soll ich für " + o + ":00 Uhr oder später reservieren?"; },
     tooLate:"Um diese Zeit ist unsere Küche geschlossen (wir schließen um 23:00). Geht es früher, z. B. 20:00 oder 21:00 Uhr?",
     summary:function(p){ return "Ich fasse zusammen: " + p.day.de + " um " + fmtTime(p.time) + " Uhr, " + p.persons +
@@ -92,11 +93,12 @@ var T = {
     group:function(p){ return "Für eine Gruppe von " + p.persons + " Personen braucht es die Bestätigung der Inhaberin. " +
       "Ich habe Ihre Anfrage (" + p.day.de + " " + fmtTime(p.time) + " Uhr, " + p.name + ") weitergeleitet und wir melden uns in Kürze. Vielen Dank!"; },
     allergy:"Ich habe es notiert und als wichtigen Hinweis an die Küche geschickt. ",
-    hours:"Öffnungszeiten: Montag und Mittwoch–Samstag 17:00–23:00, Sonntag 14:00–23:00. Dienstag geschlossen. Möchten Sie reservieren?",
-    address:"Sie finden uns in der Schmellerstraße 17, 80337 München. Möchten Sie reservieren?",
-    menu:"Unsere Klassiker: Adjaruli Chatschapuri (Käseboot mit Ei), Chinkali (gefüllte Teigtaschen), Mtsvadi (Grillspieße), Badridschani und Phali mit Walnuss, dazu georgische Qvevri-Weine. Möchten Sie reservieren?",
-    veg:"Wir haben einiges Vegetarisches: Phali, Badridschani mit Walnuss, Chatschapuri mit Käse. Möchten Sie reservieren?",
-    wine:"Wir servieren georgische Qvevri-Weine, im Tonamphoren ausgebaut — die Spezialität des Hauses. Möchten Sie reservieren?",
+    hours:"Öffnungszeiten: Montag und Mittwoch–Samstag 17:00–23:00, Sonntag 14:00–23:00. Dienstag geschlossen. An Feiertagen bitte kurz anrufen: 0176 7018 7478. Möchten Sie reservieren?",
+    address:"Sie finden uns in der Schmellerstraße 17, 80337 München, nahe Theresienwiese und Goetheplatz. U-Bahn Goetheplatz U3/U6, wenige Gehminuten. Parkplätze sind knapp. Telefon 0176 7018 7478, E-Mail kontakt@alazani-restaurant.de. Möchten Sie reservieren?",
+    menu:"Unsere Klassiker: Adjaruli Chatschapuri, Chinkali, Mtsvadi vom Grill, Phali, Badridschani und Tabaka. Es gibt ein Kindermenü und georgische Weine. Beispielpreise aus der offiziellen Karte vom 28.12.2026: Adjaruli 19,50 €, Chinkali 13,50 € — Preise können sich ändern. Möchten Sie reservieren?",
+    rooms:"Hauptraum bis 62 Gäste, private Lounge für 26 Gäste für Feiern/Familie/Firmen, im Sommer auch Terrasse. Für Gruppen stellen wir Menüs zum Teilen zusammen, vegetarisch/vegan und Allergien nach Absprache. Soll ich eine Anfrage an die Inhaberin schicken?",
+    veg:"Wir haben viele vegetarische/vegane Gerichte: Phali, Badridschani mit Walnuss, Lobio und Chatschapuri. Allergene stehen in der digitalen Karte; nennen Sie uns Allergien, ich notiere sie für die Küche. Möchten Sie reservieren?",
+    wine:"Wir servieren georgische Weine aus Kachetien, u. a. Rkatsiteli Qvevri aus Tonamphoren, Borjomi und georgische Limonaden. Möchten Sie reservieren?",
     fallback:"Ich helfe gern bei Reservierung, Öffnungszeiten und Fragen zu unseren Gerichten. Schreiben Sie z. B.: „Reservierung Samstag 19:30 für 4 Personen“."
   }
 };
@@ -116,7 +118,8 @@ function nextQuestion(p){
   return t.summary(p);
 }
 function finishBooking(p){
-  if (p.day.el === "Σήμερα" && typeof occAt === "function" && occAt(occMins(fmtTime(p.time)), 120).total + p.persons > OCC_CAP) {
+  var todayKey = ["sun","mon","tue","wed","thu","fri","sat"][new Date().getDay()];
+  if (p.day.key === todayKey && typeof occAt === "function" && occAt(occMins(fmtTime(p.time)), 120).total + p.persons > OCC_CAP) {
     p.time = null; p.awaiting = "time";
     return p.lang === "de" ? "Zu dieser Zeit sind wir voll. Welche andere Uhrzeit passt Ihnen?" : "Εκείνη την ώρα είμαστε γεμάτοι. Ποια άλλη ώρα σας βολεύει;";
   }
@@ -156,8 +159,9 @@ function engineReply(text){
   var hasBookingData = parseDay(text) || parseTime(text) || parsePersons(text);
   if (!hasBookingData) {
     if (/ωράρι|ωραρι|ανοιχτ|κλειστ|öffnungs|offnungs|geöffnet|geoffnet|geschlossen/.test(low)) return t.hours;
-    if (/διεύθυνση|διευθυνση|πού είστε|που ειστε|adresse|wo sind|wo ist/.test(low)) return t.address;
-    if (/chatschapuri|χατσαπούρι|χατσαπουρι|chinkali|χινκάλι|χινκαλι|μενού|μενου|speisekarte|πιάτα|πιατα|gerichte|essen/.test(low)) return t.menu;
+    if (/διεύθυνση|διευθυνση|πού είστε|που ειστε|adresse|wo sind|wo ist|u-bahn|ubahn|μετρό|μετρο|parking|πάρκινγκ|παρκινγκ|parkplatz|τηλέφωνο|τηλεφωνο|telefon|email|e-mail/.test(low)) return t.address;
+    if (/lounge|αίθουσα|αιθουσα|βεράντα|βεραντα|terrasse|γιορτή|γιορτη|feier|ομάδα|ομαδα|gruppe|εταιρικό|εταιρικο|firmenfeier|χώρος|χωρος|raum/.test(low)) return t.rooms;
+    if (/chatschapuri|χατσαπούρι|χατσαπουρι|chinkali|χινκάλι|χινκαλι|mtsvadi|phali|badridschani|tabaka|μενού|μενου|speisekarte|πιάτα|πιατα|gerichte|essen|παιδικό|παιδικο|kindermenü|kindermenu|τιμή|τιμη|preis/.test(low)) return t.menu;
     if (/χορτοφαγ|vegetarisch|vegan/.test(low)) return t.veg;
     if (/κρασί|κρασι|wein|qvevri/.test(low)) return t.wine;
     if (/^(γεια|καλησπέρα|καλησπερα|καλημέρα|καλημερα|hallo|guten)/.test(low) && !p.day && !p.time)
@@ -192,6 +196,19 @@ function engineReply(text){
     var fn = lang === "de" ? "Familienfeier" : "Οικογενειακή γιορτή";
     if (p.notes.indexOf(fn) === -1) p.notes.push(fn);
   }
+
+  var extraNotes = [
+    [/lounge|ιδιωτικό|ιδιωτικο/, lang === "de" ? "Lounge" : "Lounge"],
+    [/κύρια αίθουσα|κυρια αιθουσα|hauptraum/, lang === "de" ? "Hauptraum" : "Κύρια αίθουσα"],
+    [/βεράντα|βεραντα|terrasse/, lang === "de" ? "Terrasse" : "Βεράντα"],
+    [/μενού μοιράσματος|μενου μοιρασματος|menü zum teilen|menu zum teilen|sharing/, lang === "de" ? "Menü zum Teilen" : "Μενού μοιράσματος"],
+    [/vegan|βίγκαν|βιγκαν/, "Vegan"],
+    [/vegetarian|χορτοφαγ|vegetarisch/, lang === "de" ? "Vegetarisch" : "Χορτοφαγικό"],
+    [/παιδικό μενού|παιδικο μενου|kindermenü|kindermenu/, lang === "de" ? "Kindermenü" : "Παιδικό μενού"],
+    [/γενέθλια|γενεθλια|geburtstag/, lang === "de" ? "Geburtstag" : "Γενέθλια"],
+    [/εταιρικό|εταιρικο|firmenfeier|business/, lang === "de" ? "Firmenfeier" : "Εταιρική εκδήλωση"]
+  ];
+  extraNotes.forEach(function(pair){ if (pair[0].test(low) && p.notes.indexOf(pair[1]) === -1) p.notes.push(pair[1]); });
 
   if (p.day && p.day.key === "tue") { p.awaiting = "tuesday"; return t.tuesday; }
   if (p.day && p.time) {

@@ -247,7 +247,11 @@
     if(/(κλεισε|κλεισιμο|κλειστη|κλειστα)/.test(t)&&/(ημερομηνια|μερα|δευτερα|τριτη|τεταρτη|πεμπτη|παρασκευη|σαββατο|κυριακη|\d{1,2}\s+(?:δεκεμβριου|ιανουαριου))/.test(t))
       return {intent:"closeDay",day:parseDay(t),text:text};
     if(/(βαλε|προσθεσε|κλεισε τραπεζι|νεα κρατηση|κρατηση για|κρατηση αυριο|κρατηση σημερα|κρατηση αποψε)/.test(t)&&/(κρατηση|τραπεζι)/.test(t))
-      return {intent:"addReservation",day:parseDay(t),time:parseTime(t),persons:parsePersons(t),name:parseName(text,t)};
+      return {intent:"addReservation",day:parseDay(t),time:parseTime(t),persons:parsePersons(t),name:parseName(text,t),text:text};
+    if(/(ωραριο|ποτε ανοιγ|τι ωρα ανοιγ|τριτη κλειστα|κυριακη|αργι)/.test(t)&&!/βαλε|κρατηση για|κλεισε τραπεζι/.test(t))return {intent:"shopInfo",topic:"hours"};
+    if(/(διευθυνση|που ειναι|που βρισκεται|u-bahn|ubahn|μετρο|parking|παρκινγκ|τηλεφωνο|email)/.test(t))return {intent:"shopInfo",topic:"address"};
+    if(/(lounge|κυρια αιθουσα|βεραντα|χωροι|ποσα ατομα χωρα|γιορτη|ομαδα.*ατομα)/.test(t)&&!/εγκρισ/.test(t))return {intent:"shopInfo",topic:"rooms"};
+    if(/(chatschapuri|chinkali|mtsvadi|phali|badridschani|tabaka|πιατα|μενου|vegan|χορτοφαγ|κρασι|qvevri|παιδικο μενου|τιμες)/.test(t))return {intent:"shopInfo",topic:"menu"};
     if(/εγκρισ|περιμενουν|περιμενει|ομαδα για/.test(t))return {intent:"approvals"};
     if(/πληροτητα|γεματ|ελευθερα τραπεζ|ποσα τραπεζια|χωραμε/.test(t))return {intent:"occupancy"};
     if(/παραγγελ/.test(t)||/\d+\s*(κιλα|κιλο|κιβωτ|τεμαχ|μπουκαλ)/.test(t))return {intent:"supplierOrder",text:text};
@@ -257,8 +261,8 @@
   }
   function statusLabel(r){return r.status==="wait"?"για έγκριση":r.status==="imp"?"επιβεβαιωμένη, προσοχή":"επιβεβαιωμένη";}
   function reservationCapacity(day,time,persons){
-    if(typeof reservations==="undefined")return {used:0,cap:36,ok:true};
-    var cap=(typeof OCC_CAP!=="undefined"?OCC_CAP:36), used=0;
+    if(typeof reservations==="undefined")return {used:0,cap:62,ok:true};
+    var cap=(typeof OCC_CAP!=="undefined"?OCC_CAP:62), used=0;
     if(day==="Σήμερα"&&typeof occAt==="function"&&typeof occMins==="function")used=occAt(occMins(time),120).total;
     else{
       var start=typeof occMins==="function"?occMins(time):0;
@@ -284,7 +288,7 @@
       assistantReply(sent?"Έφυγε στο demo προς "+sent.supplier+". Περιμένει απάντηση· δεν είναι επιβεβαιωμένη ακόμα.":"Δεν υπάρχει παραγγελία για αποστολή.");
     }else if(a.type==="addReservation"){
       addReservation({day:a.day,time:a.time,name:a.name,persons:a.persons,
-        note:"Χειροκίνητη — μέσω γραμματέα ιδιοκτήτριας",status:"ok"});
+        note:[(a.notes||[]).join(", "),"Χειροκίνητη — μέσω γραμματέα ιδιοκτήτριας"].filter(Boolean).join(" · "),status:a.persons>=9?"wait":"ok"});
       assistantReply("Μπήκε η κράτηση: "+a.name+", "+a.day.toLowerCase()+" "+a.time+", "+a.persons+" άτομα. Είναι επιβεβαιωμένη στη λίστα.");
     }else if(a.type==="closeDay"){
       OA.closed[a.id]=true;
@@ -377,6 +381,15 @@
       }
       return;
     }
+    if(cmd.intent==="shopInfo"){
+      var info={
+        hours:"Ωράριο Alazani: Δευτέρα και Τετάρτη–Σάββατο 17:00–23:00, Κυριακή 14:00–23:00, Τρίτη κλειστά. Αργίες τηλέφωνο πρώτα: 0176 7018 7478.",
+        address:"Alazani Valley, Schmellerstraße 17, 80337 München. U-Bahn Goetheplatz U3/U6, λίγα λεπτά περπάτημα· parking γύρω δύσκολο. Τηλέφωνο 0176 7018 7478, email kontakt@alazani-restaurant.de.",
+        rooms:"Χώροι: κύρια αίθουσα έως 62, private Lounge 26 για γιορτές/οικογενειακά/εταιρικά, καλοκαίρι βεράντα. Η πληρότητα στο demo μετράει κύρια αίθουσα 62· Lounge ξεχωριστά, δεν τα προσθέτουμε τυφλά 88.",
+        menu:"Κλασικά: Adjaruli Chatschapuri, Chinkali, Mtsvadi, Phali, Badridschani, Tabaka. Πολλά vegetarian/vegan, παιδικό μενού, γεωργιανά κρασιά Qvevri. Ενδεικτικά επίσημο μενού 28/12/2026: Adjaruli 19,50 €, Chinkali 13,50 €."
+      };
+      assistantReply(info[cmd.topic]||info.hours);return;
+    }
     if(cmd.intent==="approvals"){
       var pending=(typeof reservations!=="undefined"?reservations:[]).filter(function(r){return r.status==="wait";});
       assistantReply(pending.length?
@@ -388,7 +401,7 @@
     if(cmd.intent==="occupancy"){
       var pct=el("occPct")?el("occPct").textContent:"—",free=el("occFree")?el("occFree").textContent:"";
       var summary=el("todaySummary")?el("todaySummary").textContent:"";
-      assistantReply("Η αναμενόμενη πληρότητα από κρατήσεις είναι "+pct+". "+free+". "+summary+". Τα walk-in δεν μετριούνται.");return;
+      assistantReply("Η αναμενόμενη πληρότητα κύριας αίθουσας (62 θέσεις) από κρατήσεις είναι "+pct+". "+free+". "+summary+". Lounge 26 ξεχωριστά· walk-in δεν μετριούνται.");return;
     }
     if(cmd.intent==="addReservation"){
       var missing=[];
@@ -399,13 +412,26 @@
         assistantReply("Για να βάλω την κράτηση μου λείπει: "+missing.join(", ")+". Πες το όλο μαζί, π.χ. «Βάλε κράτηση αύριο 20:00 για 4 άτομα, όνομα Παπαδόπουλος».");
         return;
       }
-      var capCheck=reservationCapacity(cmd.day,cmd.time,cmd.persons);
-      if(!capCheck.ok){
-        assistantReply("Δεν τη βάζω: "+cmd.day.toLowerCase()+" "+cmd.time+" είναι ήδη κλεισμένα "+capCheck.used+" άτομα και με "+cmd.persons+" ακόμα ξεπερνάμε τα "+capCheck.cap+" του demo. Διάλεξε άλλη ώρα.");
+      var cmdNorm=norm(cmd.text||"");
+      if(cmd.day==="Τρίτη"){
+        assistantReply("Τρίτη το Alazani είναι κλειστά, κανονική κράτηση δεν μπαίνει. Κλειστή εκδήλωση Τρίτη μόνο κατόπιν συνεννόησης με την ιδιοκτήτρια. Διάλεξε άλλη μέρα, π.χ. Τετάρτη.");
         return;
       }
-      askConfirm({type:"addReservation",day:cmd.day,time:cmd.time,persons:cmd.persons,name:cmd.name},
-        "Να βάλω κράτηση "+cmd.name+", "+cmd.day.toLowerCase()+" "+cmd.time+", "+cmd.persons+" άτομα;");
+      var openHour=cmd.day==="Κυριακή"?14:17;
+      if(+cmd.time.slice(0,2)<openHour){
+        assistantReply(cmd.day+" ανοίγουμε στις "+openHour+":00. Διάλεξε ώρα από "+openHour+":00 και μετά.");
+        return;
+      }
+      var resNotes=[];
+      [[/lounge/,"Lounge"],[/κυρια αιθουσα/,"Κύρια αίθουσα"],[/βεραντα/,"Βεράντα"],[/γενεθλια/,"Γενέθλια"],[/γιορτη/,"Γιορτή"],[/μενου μοιρασματος/,"Μενού μοιράσματος"],[/vegan/,"Vegan"],[/χορτοφαγ/,"Χορτοφαγικό"],[/αλλεργ/,"Αλλεργία"],[/παιδικο μενου/,"Παιδικό μενού"]].forEach(function(pair){if(pair[0].test(cmdNorm))resNotes.push(pair[1]);});
+      cmd.notes=resNotes;
+      var capCheck=reservationCapacity(cmd.day,cmd.time,cmd.persons);
+      if(!capCheck.ok){
+        assistantReply("Δεν τη βάζω: "+cmd.day.toLowerCase()+" "+cmd.time+" είναι ήδη κλεισμένα "+capCheck.used+" άτομα στην κύρια αίθουσα και με "+cmd.persons+" ακόμα ξεπερνάμε τις "+capCheck.cap+" θέσεις. Διάλεξε άλλη ώρα ή Lounge.");
+        return;
+      }
+      askConfirm({type:"addReservation",day:cmd.day,time:cmd.time,persons:cmd.persons,name:cmd.name,notes:cmd.notes},
+        "Να βάλω κράτηση "+cmd.name+", "+cmd.day.toLowerCase()+" "+cmd.time+", "+cmd.persons+" άτομα"+(cmd.notes.length?" ("+cmd.notes.join(", ")+")":"")+";");
       return;
     }
     if(cmd.intent==="closeDay"){

@@ -68,7 +68,7 @@ var reservations = [
   {day:"Σήμερα", time:"18:00", name:"Familie Schneider", persons:2, note:"", status:"ok"},
   {day:"Σήμερα", time:"19:00", name:"Γ. Παπαδόπουλος", persons:4, note:"", status:"ok"},
   {day:"Σήμερα", time:"20:00", name:"M. Hoffmann", persons:6, note:"Αλλεργία: ξηροί καρποί", status:"imp"},
-  {day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, note:"Γενέθλια · μενού ομάδας και τούρτα", status:"wait"},
+  {day:"Σήμερα", time:"19:30", name:"Οικογένεια Γεωργίου", persons:12, note:"Lounge · γενέθλια · μενού μοιράσματος και τούρτα", status:"wait"},
   {day:"Σήμερα", time:"20:30", name:"K. Wagner", persons:2, note:"Ήσυχο τραπέζι", status:"ok"}
 ];
 var notifCount = 0;
@@ -117,10 +117,10 @@ function resRow(r, i, showApprove){
   }
   return div;
 }
-/* live expected occupancy: from tonight's reservations only (walk-ins not counted).
-   Demo capacity 36 bookable seats; table lasts 2h weekdays, 2.5h weekend (house rules).
-   Outside service hours the card shows the demo evening at 20:00 so it can be presented. */
-var OCC_CAP = 36, occLastPct = null;
+/* Live expected occupancy, main room only: official main-room capacity 62.
+   Lounge (26) is separate and is NOT added as blind 88 bookable capacity.
+   Demo bookable denominator = 62 until owner confirms table layout. */
+var OCC_CAP = 62, occLastPct = null;
 function occMins(t){ var p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
 function occFmt(min){ return ("0" + Math.floor(min / 60)).slice(-2) + ":" + ("0" + (min % 60)).slice(-2); }
 function occAt(min, dur){
@@ -139,15 +139,16 @@ function renderOccupancy(){
   var now = new Date(), dow = now.getDay();
   var dur = (dow === 0 || dow === 6) ? 150 : 120;
   var nowMin = now.getHours() * 60 + now.getMinutes(), demo = false;
-  if (nowMin < 17 * 60 || nowMin >= 23 * 60) { nowMin = 20 * 60; demo = true; }
+  var openMin = dow === 0 ? 14 * 60 : 17 * 60;
+  if (dow === 2 || nowMin < openMin || nowMin >= 23 * 60) { nowMin = 20 * 60; demo = true; }
   var cur = occAt(nowMin, dur), nxt = occAt(nowMin + 60, dur);
   var pct = Math.round(cur.total / OCC_CAP * 100);
   var confPct = Math.round(cur.conf / OCC_CAP * 100);
   var pendPct = Math.round(cur.pend / OCC_CAP * 100);
-  var freeTables = Math.max(0, Math.round((OCC_CAP - cur.total) / 4));
+  var freeTables = Math.max(0, OCC_CAP - cur.total);
   $("occPct").textContent = pct + "%";
-  $("occFree").textContent = "ελεύθερα ~" + freeTables + (freeTables === 1 ? " τραπέζι" : " τραπέζια");
-  $("occNow").textContent = "Τώρα " + occFmt(nowMin) + (demo ? " · demo" : "");
+  $("occFree").textContent = "ελεύθερες ~" + freeTables + " θέσεις κύριας αίθουσας";
+  $("occNow").textContent = dow === 2 ? "Τρίτη κλειστά · demo" : "Τώρα " + occFmt(nowMin) + (demo ? " · demo" : "");
   $("occConf").style.width = Math.min(100, cur.conf / OCC_CAP * 100) + "%";
   $("occPend").style.width = Math.min(100 - Math.min(100, cur.conf / OCC_CAP * 100),
     cur.pend / OCC_CAP * 100) + "%";
@@ -160,7 +161,7 @@ function renderOccupancy(){
     Math.round(nxt.total / OCC_CAP * 100) + "%</b>";
   var chart = $("occChart"), html = "", aria = [];
   if (!chart) { occLastPct = pct; return; }
-  for (var slot = 17 * 60; slot <= 22 * 60 + 30; slot += 30) {
+  for (var slot = openMin; slot <= 22 * 60 + 30; slot += 30) {
     var o = occAt(slot, dur), sp = Math.round(o.total / OCC_CAP * 100);
     var h = Math.min(100, o.total / OCC_CAP * 100);
     var confH = o.total ? o.conf / o.total * 100 : 0;

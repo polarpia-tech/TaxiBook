@@ -1275,3 +1275,5 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 [data-panel="orders"]{overflow-y:auto;-webkit-overflow-scrolling:touch}
 [data-panel="orders"] .orders-wrap{padding-bottom:36px}
 @media(max-width:430px){.supplier-row{gap:6px}.supplier-row .supplier-edit{padding:11px 10px;font-size:.85rem}.supplier-name{font-size:1.12rem}}
+.shop-info{display:grid;gap:5px;margin:14px 2px;padding:16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:0 12px 30px rgba(0,0,0,.30);line-height:1.4}
+.shop-info b{font-size:1.05rem}.shop-info span{color:#d8e6dc}

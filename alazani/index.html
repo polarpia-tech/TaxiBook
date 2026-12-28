@@ -80,9 +80,9 @@
             <div class="occ-big"><span id="occPct">–%</span></div>
             <div class="occ-bar" id="occBar" role="img" aria-label="Μπάρα αναμενόμενης πληρότητας">
               <i class="occ-conf" id="occConf"></i><i class="occ-pend" id="occPend"></i></div>
-            <div class="occ-free" id="occFree">ελεύθερα ~– τραπέζια</div>
+            <div class="occ-free" id="occFree">ελεύθερες ~– θέσεις κύριας αίθουσας</div>
             <div class="occ-meta"><span id="occBreak"></span><span id="occNext"></span></div>
-            <p class="occ-note">Από κρατήσεις · walk-in δεν μετριούνται</p>
+            <p class="occ-note">Πληρότητα κύριας αίθουσας (62) · Lounge 26 ξεχωριστά · walk-in δεν μετριούνται</p>
           </div>
           <div class="today-summary" id="todaySummary">Σήμερα: — κρατήσεις</div>
           <div class="next-block">
@@ -103,7 +103,11 @@
           <label class="oa-label" for="manualName">Όνομα πελάτη</label>
           <input class="oa-input" id="manualName" type="text" placeholder="π.χ. Κ. Αντωνίου" autocomplete="off" />
           <label class="oa-label" for="manualTime">Ώρα (σήμερα)</label>
-          <select class="oa-select" id="manualTime"><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select>
+          <select class="oa-select" id="manualTime"><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select>
+          <label class="oa-label" for="manualRoom">Χώρος</label>
+          <select class="oa-select" id="manualRoom"><option>Κύρια αίθουσα (62)</option><option>Lounge (26)</option><option>Βεράντα (καλοκαίρι)</option></select>
+          <label class="oa-label" for="manualNote">Σημείωση</label>
+          <input class="oa-input" id="manualNote" type="text" placeholder="π.χ. γενέθλια, μενού μοιράσματος, vegan, αλλεργία, παιδικό μενού" autocomplete="off" />
           <span class="oa-label">Άτομα</span>
           <div class="oa-stepper"><button type="button" id="manualMinus" aria-label="Λιγότερα άτομα">−</button>
             <span class="val" id="manualPersons">4</span>
@@ -133,6 +137,7 @@
                 <button type="submit" class="oa-bigbtn main">Αποθήκευση κωδικού</button>
               </form>
               <button type="button" class="more-item" id="lockOwnerBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείδωμα</b><small>Κλείνει την οθόνη ιδιοκτήτριας</small></span><span class="chev">›</span></button>
+              <div class="shop-info"><b>Restaurant Alazani Valley</b><span>Schmellerstraße 17, 80337 München</span><span>Δευ, Τετ–Σαβ 17:00–23:00 · Κυρ 14:00–23:00 · Τρίτη κλειστά · Αργίες: τηλέφωνο</span><span>Κύρια αίθουσα 62 · Lounge 26 · Βεράντα καλοκαίρι</span><span>0176 7018 7478 · kontakt@alazani-restaurant.de</span><span>U-Bahn Goetheplatz U3/U6 · parking γύρω δύσκολο</span></div>
               <p class="more-note">Ήχος: πάτα πρώτα «Ήχος» πάνω δεξιά και ανέβασε ένταση κινητού. Σε σιωπηλή λειτουργία το demo δεν μπορεί να παρακάμψει το κινητό.</p>
           </div>
           <p class="more-note">Τιμές μενού και κανόνες συστήματος δεν αλλάζουν από εδώ — τα ζητάς από εμάς, για να μη γίνει λάθος.</p>
@@ -257,7 +262,10 @@
         <span class="fact">Δευ, Τετ–Σαβ <b>17:00–23:00</b></span>
         <span class="fact">Κυρ <b>14:00–23:00</b></span>
         <span class="fact closed">Τρίτη <b>κλειστά</b></span>
-        <span class="fact"><svg class="lic" aria-hidden="true"><use href="#i-pin"></use></svg> Schmellerstraße 17</span>
+        <span class="fact"><svg class="lic" aria-hidden="true"><use href="#i-pin"></use></svg> Schmellerstraße 17, 80337 München</span>
+        <span class="fact">U-Bahn <b>Goetheplatz U3/U6</b> · parking δύσκολο</span>
+        <span class="fact">Κύρια αίθουσα <b>62</b> · Lounge <b>26</b></span>
+        <span class="fact">0176 7018 7478 · kontakt@alazani-restaurant.de</span>
       </div>
       <div class="dishes">
         <span class="dish">Adjaruli Chatschapuri</span>
@@ -433,6 +441,7 @@
           <button class="chip" type="button">Ich möchte für Sonntag 13:00 einen Tisch für 2 Personen</button>
           <button class="chip" type="button">Τρίτη έχετε ανοιχτά;</button>
           <button class="chip" type="button">Was ist Chatschapuri?</button>
+          <button class="chip" type="button">Έχετε lounge για γιορτή και vegan πιάτα;</button>
         </div>
         <form class="composer" id="composer">
           <input id="input" type="text" autocomplete="off" placeholder="Γράψε σαν πελάτης… (ελληνικά ή Deutsch)" aria-label="Μήνυμα πελάτη" />
