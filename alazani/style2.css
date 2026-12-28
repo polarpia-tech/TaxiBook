@@ -1506,3 +1506,8 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
     scroll-behavior:auto!important}
   button:active,.tab:active{transform:none!important}
 }
+
+/* Clean bookings: actions only under tapped booking; FAB never covers last row */
+.booking-actions[hidden]{display:none!important}
+[data-panel="bookings"] .booking-row{cursor:pointer}
+[data-panel="bookings"] .reslist{padding-bottom:112px}

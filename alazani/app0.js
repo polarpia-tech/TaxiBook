@@ -1182,18 +1182,8 @@ function setBookingSearch(query){
   return searchReservations(bookingSearchQuery);
 }
 function ensureBookingSearch(){
-  var list = $("resList");
-  if (!list || document.querySelector("[data-booking-search]")) return;
-  var input = document.createElement("input");
-  input.type = "search";
-  input.className = "oa-input";
-  input.id = "bookingSearch";
-  input.setAttribute("data-booking-search", "");
-  input.placeholder = "Αναζήτηση κράτησης (όνομα, ημερομηνία, ώρα)…";
-  input.setAttribute("aria-label", "Αναζήτηση κράτησης");
-  input.autocomplete = "off";
-  input.addEventListener("input", function(){ setBookingSearch(input.value); });
-  list.parentNode.insertBefore(input, list);
+  document.querySelectorAll("[data-booking-search],#bookingSearch,#bookingFilter,#bookingCount").forEach(function(node){ node.remove(); });
+  bookingSearchQuery = "";
 }
 window.AlazaniBookings = {
   list: function(){ return reservations.slice(); },
@@ -1274,22 +1264,48 @@ function resRow(r, i, showApprove, showActions){
   div.className = "res";
   div.setAttribute("data-reservation-id", r.id);
   div.setAttribute("data-status", r.status);
-  var actions = "";
+  var approveActions = "", bookingActions = "";
   if (showApprove && r.status === "wait")
-    actions += '<button type="button" class="yes" data-act="approve">' + lic("check") + ' Έγκριση</button>' +
+    approveActions += '<button type="button" class="yes" data-act="approve">' + lic("check") + ' Έγκριση</button>' +
       '<button type="button" class="no" data-act="reject">' + lic("x") + ' Απόρριψη</button>';
   if (showActions) {
     if (r.status === "cancelled" || r.status === "noshow")
-      actions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
+      bookingActions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
     else if (isActiveStatus(r.status))
-      actions += '<button type="button" class="mini-action" data-act="edit">Αλλαγή</button>' +
+      bookingActions += '<button type="button" class="mini-action" data-act="edit">Αλλαγή</button>' +
         '<button type="button" class="mini-action" data-act="cancel">Ακύρωση</button>' +
         '<button type="button" class="mini-action" data-act="noshow">No-show</button>';
   }
   div.innerHTML = '<div class="time">' + r.time + '</div>' +
     '<div class="who"><b></b><small></small>' +
-    (actions ? '<div class="approve">' + actions + '</div>' : "") +
+    (approveActions ? '<div class="approve">' + approveActions + '</div>' : "") +
+    (bookingActions ? '<div class="approve booking-actions" hidden>' + bookingActions + '</div>' : "") +
     '</div>' + statusBadge(r);
+  if (bookingActions) {
+    div.classList.add("booking-row");
+    div.setAttribute("role", "button");
+    div.setAttribute("tabindex", "0");
+    div.setAttribute("aria-expanded", "false");
+    div.setAttribute("aria-label", "Κράτηση " + r.name + ". Πάτα για Αλλαγή, Ακύρωση ή No-show.");
+    var toggleBookingActions = function(){
+      var box = div.querySelector(".booking-actions");
+      var willOpen = !!(box && box.hidden);
+      document.querySelectorAll("#resList .booking-actions").forEach(function(other){ other.hidden = true; });
+      document.querySelectorAll("#resList .booking-row").forEach(function(other){ other.setAttribute("aria-expanded", "false"); });
+      document.querySelectorAll("#resList .res-edit").forEach(function(form){ form.remove(); });
+      if (box) box.hidden = !willOpen;
+      div.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    };
+    div.addEventListener("click", function(e){
+      if (e.target.closest("button, input, select, textarea, a, .res-edit")) return;
+      toggleBookingActions();
+    });
+    div.addEventListener("keydown", function(e){
+      if ((e.key === "Enter" || e.key === " ") && !e.target.closest("button, input, select, textarea, a")) {
+        e.preventDefault(); toggleBookingActions();
+      }
+    });
+  }
   div.querySelector("b").textContent = r.name + " · " + personsLabel(r.persons);
   var roomNote = r.room !== "main" && (r.note || "").indexOf(ROOM_LABELS[r.room]) === -1
     ? " · " + ROOM_LABELS[r.room] : "";
@@ -1417,16 +1433,14 @@ function renderRes(highlightIdx){
   var list = $("resList");
   if (list) {
     list.innerHTML = "";
-    var visible = searchReservations(bookingSearchQuery);
+    var visible = reservations.slice();
     var sorted = visible.map(function(r){ return {r: r, i: reservations.indexOf(r)}; })
       .sort(function(a, b){
         return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
           (a.r.time < b.r.time ? -1 : 1);
       });
     if (!sorted.length) {
-      list.innerHTML = '<div class="empty">' + (bookingSearchQuery
-        ? "Καμία κράτηση δεν ταιριάζει στην αναζήτηση."
-        : "Καμία κράτηση ακόμα.") + '</div>';
+      list.innerHTML = '<div class="empty">Καμία κράτηση ακόμα.</div>';
     }
     var lastDate = "";
     sorted.forEach(function(x){
