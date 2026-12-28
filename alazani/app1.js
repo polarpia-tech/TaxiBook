@@ -246,7 +246,7 @@ $("resetBtn").addEventListener("click", function(){
   chatEl.innerHTML = ""; pending = null; greet();
 });
 function greet(){
-  addMsg("ai", "Καλησπέρα! Είμαι ο AI γραμματέας του Alazani Valley. Γράψε μου σαν πελάτης — ελληνικά ή γερμανικά — ή πάτα μια σκηνή από πάνω. / Guten Abend! Schreiben Sie mir gern auf Deutsch.");
+  addMsg("ai", "Καλησπέρα! Είμαι ο AI γραμματέας του Alazani Valley. Γράψε μου σαν πελάτης — ελληνικά ή γερμανικά. / Guten Abend! Schreiben Sie mir gern auf Deutsch.");
 }
 
 /* ---------- scripted scenes ---------- */
