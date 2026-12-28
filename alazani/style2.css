@@ -1262,3 +1262,16 @@ body[data-mode="presentation"] .topbar .clock{display:none}
 .app-panel.today:has(.next-block:not([hidden])) .occ-note{display:none}
 .app-panel.today:has(.next-block:not([hidden])) .today-summary{margin-top:0;padding:12px 14px;font-size:16px}
 .app-panel.today:has(.next-block:not([hidden])) .voice-hero{margin:0;padding:14px}
+/* suppliers: clear one-per-row list */
+.supplier-grid{display:flex!important;flex-direction:column;gap:12px}
+.supplier-row{display:flex;align-items:stretch;gap:10px;border-radius:22px;padding:8px;background:var(--raise);box-shadow:var(--card-shadow)}
+.supplier-row.on{background:linear-gradient(145deg,rgba(232,179,75,.28),rgba(62,207,142,.16));box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 2px rgba(232,179,75,.75)}
+.supplier-main{flex:1;min-width:0;border:0;background:transparent;color:#fff;text-align:left;padding:10px 8px}
+.supplier-name{display:block;font-size:1.22rem;font-weight:800;line-height:1.2;margin-bottom:6px;overflow-wrap:anywhere}
+.supplier-main small{display:block;color:var(--muted);font-size:.95rem;line-height:1.45}
+.supplier-action{display:block;margin-top:8px;color:var(--gold);font-weight:800;font-size:.9rem}
+.supplier-row .supplier-edit{align-self:center;flex:none;border:0;border-radius:999px;padding:12px 14px;background:rgba(255,255,255,.10);color:#fff;font-weight:800}
+.orders-head{align-items:center}
+[data-panel="orders"]{overflow-y:auto;-webkit-overflow-scrolling:touch}
+[data-panel="orders"] .orders-wrap{padding-bottom:36px}
+@media(max-width:430px){.supplier-row{gap:6px}.supplier-row .supplier-edit{padding:11px 10px;font-size:.85rem}.supplier-name{font-size:1.12rem}}

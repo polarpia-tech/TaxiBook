@@ -4,29 +4,49 @@
    No real WhatsApp/email/AI backend. Supplier confirmation is never invented. */
 (function(){
   var DEFAULT_SUPPLIERS=[
-    {id:"veg",name:"Λαχανικά",category:"λαχανικά, φρούτα",channel:"WhatsApp",contact:"demo επαφή",days:"Δευ–Σαβ πρωί",example:"10 κιλά ντομάτες, 5 κιλά αγγούρια, 2 κιβώτια λεμόνια, παράδοση αύριο πρωί"},
-    {id:"meat",name:"Κρέας",category:"κρέας, κοτόπουλο",channel:"e-mail",contact:"demo επαφή",days:"Τετ–Σαβ",example:"8 κιλά αρνί, 6 κιλά κοτόπουλο, παράδοση αύριο"},
-    {id:"drinks",name:"Ποτά",category:"ποτά, νερά, αναψυκτικά",channel:"WhatsApp",contact:"demo επαφή",days:"Δευ, Πεμ",example:"2 κιβώτια νερό, 1 κιβώτιο αναψυκτικά, παράδοση μεθαύριο"}
+    {id:"veg",name:"Μάρκος Λαχανικά (demo)",category:"λαχανικά, φρούτα",channel:"WhatsApp",contact:"demo επαφή",days:"Δευ–Σαβ πρωί",example:"10 κιλά ντομάτες, 5 κιλά αγγούρια, 2 κιβώτια λεμόνια, παράδοση αύριο πρωί"},
+    {id:"meat",name:"Νίκος Κρέατα (demo)",category:"κρέας, κοτόπουλο",channel:"e-mail",contact:"demo επαφή",days:"Τετ–Σαβ",example:"8 κιλά αρνί, 6 κιλά κοτόπουλο, παράδοση αύριο"},
+    {id:"drinks",name:"Ποτά Μόναχο (demo)",category:"ποτά, νερά, αναψυκτικά",channel:"WhatsApp",contact:"demo επαφή",days:"Δευ, Πεμ",example:"2 κιβώτια νερό, 1 κιβώτιο αναψυκτικά, παράδοση μεθαύριο"}
   ];
   function load(key,fallback){try{var v=localStorage.getItem(key);return v?JSON.parse(v):fallback;}catch(e){return fallback;}}
   function save(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
-  var suppliers=load("alazaniDemoSuppliers",DEFAULT_SUPPLIERS);
-  if(!Array.isArray(suppliers)||!suppliers.length)suppliers=DEFAULT_SUPPLIERS;
+  function normKey(s){return String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");}
+  function dedupeSuppliers(list){
+    var seen={},out=[];
+    (Array.isArray(list)?list:[]).forEach(function(s){
+      if(!s||!String(s.name||"").trim())return;
+      var item=Object.assign({},s);
+      var legacy={veg:"Μάρκος Λαχανικά (demo)",meat:"Νίκος Κρέατα (demo)",drinks:"Ποτά Μόναχο (demo)"};
+      if(legacy[item.id]&&["Λαχανικά","Κρέας","Ποτά"].indexOf(item.name)>-1)item.name=legacy[item.id];
+      var key=[item.name,item.contact,item.category,item.channel].map(normKey).join("|");
+      if(seen[key])return;
+      seen[key]=true;
+      if(!item.id||out.some(function(x){return x.id===item.id;}))item.id="s"+(out.length+1)+"-"+key.length;
+      out.push(item);
+    });
+    return out;
+  }
+  var suppliers=dedupeSuppliers(load("alazaniDemoSuppliers",DEFAULT_SUPPLIERS));
+  if(!suppliers.length)suppliers=dedupeSuppliers(DEFAULT_SUPPLIERS);
+  save("alazaniDemoSuppliers",suppliers);
   var selected=suppliers[0], draft=null, editingId=null, pendingVoiceDraft=false, pendingAction=null;
-  var history=load("alazaniDemoOrders",[{supplier:"Ποτά",channel:"WhatsApp",items:["2 κιβώτια νερό","1 κιβώτιο αναψυκτικά"],time:"Χθες 18:20",state:"noreply",message:""}]);
+  var history=load("alazaniDemoOrders",[{supplier:"Ποτά Μόναχο (demo)",channel:"WhatsApp",items:["2 κιβώτια νερό","1 κιβώτιο αναψυκτικά"],time:"Χθες 18:20",state:"noreply",message:""}]);
   function el(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":">",'"':"&quot;","'":"&#39;"}[c];});}
   function nowTime(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
   function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
-  function supplierDetail(s){return "Demo · "+s.channel+" · "+(s.category||"")+" · "+(s.days||"");}
+  function supplierDetail(s){return [s.category,s.channel+(s.contact?" · "+s.contact:""),s.days?"Παράδοση: "+s.days:""].filter(Boolean).join(" · ");}
   function renderSuppliers(){
     el("supplierGrid").innerHTML=suppliers.map(function(s){
-      return '<div class="supplier-wrap"><button type="button" class="supplier-card'+(s.id===selected.id?' on':'')+'" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+(s.id===selected.id)+'"><b>'+esc(s.name)+'</b><small>'+esc(supplierDetail(s))+'</small></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'">Επεξεργασία</button></div>';
+      var on=s.id===selected.id;
+      return '<article class="supplier-row'+(on?' on':'')+'"><button type="button" class="supplier-main" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+on+'"><span class="supplier-name">'+esc(s.name)+'</span><small>'+esc(supplierDetail(s))+'</small><span class="supplier-action">'+(on?'Επιλεγμένος — γράψε παραγγελία κάτω':'Πάτα για νέα παραγγελία')+'</span></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'">Επεξεργασία</button></article>';
     }).join("");
     el("supplierGrid").querySelectorAll("[data-supplier]").forEach(function(b){b.addEventListener("click",function(){
       selected=suppliers.filter(function(s){return s.id===b.getAttribute("data-supplier");})[0]||suppliers[0];
       draft=null;pendingVoiceDraft=false;el("orderPreview").hidden=true;el("orderStatus").hidden=true;
-      el("orderText").placeholder="π.χ. "+(selected.example||"γράψε την παραγγελία");renderSuppliers();
+      el("orderText").placeholder="Νέα παραγγελία για "+selected.name+" — π.χ. "+(selected.example||"γράψε την παραγγελία");
+      el("orderVoiceStatus").textContent="Νέα παραγγελία για "+selected.name+". Μίλα ή γράψε, μετά «Φτιάξε καθαρή λίστα».";
+      renderSuppliers();el("orderText").scrollIntoView({behavior:"smooth",block:"center"});
     });});
     el("supplierGrid").querySelectorAll("[data-edit-supplier]").forEach(function(b){b.addEventListener("click",function(){openSupplierForm(b.getAttribute("data-edit-supplier"));});});
   }
@@ -45,7 +65,8 @@
     if(!data.name)return;
     if(editingId){suppliers=suppliers.map(function(s){return s.id===editingId?Object.assign({},s,data):s;});}
     else suppliers.push(data);
-    selected=suppliers.filter(function(s){return s.id===data.id;})[0];
+    suppliers=dedupeSuppliers(suppliers);
+    selected=suppliers.filter(function(s){return s.id===data.id;})[0]||suppliers.filter(function(s){return normKey(s.name)===normKey(data.name);})[0]||suppliers[0];
     save("alazaniDemoSuppliers",suppliers);el("supplierForm").hidden=true;renderSuppliers();
     el("orderVoiceStatus").textContent="Ο προμηθευτής αποθηκεύτηκε στο demo αυτής της συσκευής.";
   });
