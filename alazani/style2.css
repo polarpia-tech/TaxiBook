@@ -1511,3 +1511,13 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .booking-actions[hidden]{display:none!important}
 [data-panel="bookings"] .booking-row{cursor:pointer}
 [data-panel="bookings"] .reslist{padding-bottom:112px}
+
+/* Bookings day chips: today default, other days + counts visible */
+.booking-days{margin:2px 0 12px}
+.booking-day-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.booking-day-chips::-webkit-scrollbar{display:none}
+.booking-day-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:9px 13px;min-height:40px;background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:var(--card-shadow)}
+.booking-day-chip b{min-width:22px;text-align:center;border-radius:999px;padding:1px 6px;background:rgba(255,255,255,.14);color:var(--gold);font-size:.85rem}
+.booking-day-chip.on{background:var(--gold);color:#231a05}
+.booking-day-chip.on b{background:rgba(0,0,0,.18);color:#231a05}
+.booking-day-note{font-size:.78rem;color:var(--muted);margin:0 4px}

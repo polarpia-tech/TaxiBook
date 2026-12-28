@@ -1403,6 +1403,55 @@ function renderOccupancy(){
   occLastPct = pct;
 }
 
+/* ---------- bookings day filter: today first, other days visible ----------
+   Chips show today + next 6 days + Όλες. The number counts active
+   bookings only (confirmed + pending approval); cancelled/no-show
+   rows still appear in their day / Όλες for restore, but never count. */
+var bookingDayFilter = TODAY_ISO;
+var WEEKDAYS_SHORT_EL = ["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"];
+function activeBookingCount(dateIso){
+  return reservations.filter(function(r){
+    return isActiveStatus(r.status) && (dateIso === "all" || r.date === dateIso);
+  }).length;
+}
+function renderBookingDayChips(){
+  var wrap = $("bookingDayChips"); if (!wrap) return;
+  if (bookingDayFilter !== "all" && bookingDayFilter < TODAY_ISO) bookingDayFilter = TODAY_ISO;
+  wrap.innerHTML = "";
+  var days = [];
+  for (var i = 0; i < 7; i++) days.push(addDaysIso(TODAY_ISO, i));
+  days.push("all");
+  days.forEach(function(iso){
+    var d = iso === "all" ? null : parseIsoDate(iso);
+    var label = iso === "all" ? "Όλες"
+      : iso === TODAY_ISO ? "Σήμερα"
+      : iso === addDaysIso(TODAY_ISO, 1) ? "Αύριο"
+      : WEEKDAYS_SHORT_EL[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+    var count = activeBookingCount(iso);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "booking-day-chip" + (bookingDayFilter === iso ? " on" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", bookingDayFilter === iso ? "true" : "false");
+    btn.setAttribute("data-booking-day", iso);
+    btn.setAttribute("aria-label", label + ": " + count +
+      " ενεργές κρατήσεις (επιβεβαιωμένες και για έγκριση)");
+    btn.innerHTML = '<span></span><b>' + count + '</b>';
+    btn.querySelector("span").textContent = label;
+    btn.addEventListener("click", function(){
+      bookingDayFilter = iso;
+      renderRes(-1);
+    });
+    wrap.appendChild(btn);
+  });
+}
+window.setBookingDayFilter = function(iso){
+  bookingDayFilter = iso === "all" || parseIsoDate(iso) ? iso : TODAY_ISO;
+  renderRes(-1);
+  return bookingDayFilter;
+};
+window.getBookingDayFilter = function(){ return bookingDayFilter; };
+
 /* ---------- render everything reservation-shaped ---------- */
 function renderRes(highlightIdx){
   reservations.forEach(normalizeReservation);
@@ -1430,17 +1479,30 @@ function renderRes(highlightIdx){
     } else if (nextBlock) nextBlock.hidden = true;
   }
 
+  /* A just-added/approved booking on another day switches the day
+     filter to its day, so the highlight is never hidden. */
+  if (highlightIdx >= 0 && reservations[highlightIdx]) {
+    var hd = reservations[highlightIdx].date;
+    if (hd && bookingDayFilter !== "all" && hd !== bookingDayFilter)
+      bookingDayFilter = hd >= TODAY_ISO ? hd : "all";
+  }
+  renderBookingDayChips();
   var list = $("resList");
   if (list) {
     list.innerHTML = "";
-    var visible = reservations.slice();
+    var visible = bookingDayFilter === "all" ? reservations.slice()
+      : reservations.filter(function(r){ return r.date === bookingDayFilter; });
     var sorted = visible.map(function(r){ return {r: r, i: reservations.indexOf(r)}; })
       .sort(function(a, b){
         return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
           (a.r.time < b.r.time ? -1 : 1);
       });
     if (!sorted.length) {
-      list.innerHTML = '<div class="empty">Καμία κράτηση ακόμα.</div>';
+      list.innerHTML = '<div class="empty">' + (bookingDayFilter === "all"
+        ? "Καμία κράτηση ακόμα."
+        : bookingDayFilter === TODAY_ISO ? "Καμία κράτηση σήμερα."
+        : bookingDayFilter === addDaysIso(TODAY_ISO, 1) ? "Καμία κράτηση αύριο."
+        : "Καμία κράτηση " + dateLabel(bookingDayFilter) + ".") + '</div>';
     }
     var lastDate = "";
     sorted.forEach(function(x){
@@ -1520,6 +1582,7 @@ window.resetAlazaniDemoState = function(opts){
   if (window.resetManualReservationForm) window.resetManualReservationForm();
   if (opts.sound) lsDel(LS_SOUND);
   reservations = seedReservations();
+  bookingDayFilter = TODAY_ISO;
   notifications = [];
   setUndo(null);
   bookingSearchQuery = "";

@@ -96,6 +96,10 @@
           <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoRejectBtn">Αναίρεση</button></div>
         </section>
         <section class="app-panel" data-panel="bookings" aria-label="Κρατήσεις" hidden>
+          <div class="booking-days">
+            <div class="booking-day-chips" id="bookingDayChips" role="tablist" aria-label="Ημέρα κρατήσεων"></div>
+            <div class="booking-day-note">Ο αριθμός μετράει επιβεβαιωμένες + για έγκριση</div>
+          </div>
           <div class="reslist" id="resList"></div>
                     <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
                   </section>
