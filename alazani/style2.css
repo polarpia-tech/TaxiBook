@@ -1647,3 +1647,70 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .pin-link-customer{color:var(--gold);font-weight:850}
 .pin-link-recovery{color:var(--muted);font-weight:700;white-space:normal;max-width:100%}
 @media(max-height:760px){.pin-link-customer,.pin-link-recovery{font-size:.94rem}}
+
+/* ===== Premium Dark 2026 — Phase 1 foundation + PIN + Σήμερα ===== */
+:root{
+  --bg:#07110D;--bg2:#0B1812;--card:#0E1D16;--card2:#14271E;
+  --ink:#F7F3EA;--muted:#B9C6BE;--faint:#8FA198;--line:rgba(255,255,255,.09);
+  --gold:#D9A94E;--gold-light:#F0C978;--gold-grad:linear-gradient(145deg,#F0C978,#D9A94E);
+  --ok:#3ECF8E;--warn:#F4B84A;--alert:#FF7A66;--info:#5EA8FF;--closed:#93A39A;
+  --raise:#0E1D16;--raise2:#14271E;--raise3:#1A3026;--inset:#07110D;
+  --radius-card:20px;--radius-large:24px;--radius-button:16px;--radius-input:14px;--radius-pin:18px;
+  --card-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05);
+}
+html,body{background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{font-size:16px;line-height:1.45}
+button,input,select,textarea{font-family:inherit}
+.topbar{background:rgba(7,17,13,.97);border-bottom:1px solid var(--line);box-shadow:none}
+.topbar h1{color:var(--ink);letter-spacing:-.01em}
+.demo-badge{color:var(--gold)!important}
+.mode-switch,.topbar #soundBtn{background:#14271E;border:1px solid var(--line);border-radius:999px}
+.mode-switch button.on,.topbar #soundBtn.on{background:var(--gold);color:#171106;border-color:transparent}
+.app{background:var(--bg);border-color:var(--line)}
+.app .livebar{background:rgba(14,29,22,.97);border-top:1px solid var(--line);box-shadow:none;color:var(--muted)}
+.tabbar{background:rgba(11,24,18,.98);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgba(0,0,0,.24)}
+.tabbar .tab{color:#AFC0B5;font-size:.78rem;font-weight:800}
+.tabbar .tab.on{color:var(--gold);background:rgba(217,169,78,.13);border-radius:16px}
+.tabbar .tab .tic .lic{width:23px;height:23px;stroke-width:1.8}
+
+/* PIN */
+.pin-lock{background:radial-gradient(circle at 50% 18%,rgba(217,169,78,.10),transparent 34%),var(--bg);backdrop-filter:none}
+.pin-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-large);box-shadow:0 24px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+.pin-badge{width:54px;height:54px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:rgba(217,169,78,.14);color:var(--gold);font-size:0}
+.pin-badge .lic{width:27px;height:27px}
+.pin-shop-name{color:var(--gold);font-weight:800;letter-spacing:.01em}
+.pin-card h2{color:var(--ink);letter-spacing:-.02em}
+.pin-card p{color:var(--muted)}
+.pin-dots{color:var(--gold);letter-spacing:.32em}
+.pin-msg{color:var(--gold-light)}
+.pin-pad button{background:#1A3026;color:var(--ink);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-pin);box-shadow:0 8px 20px rgba(0,0,0,.24);font-weight:800;font-variant-numeric:tabular-nums}
+.pin-pad button:active{background:rgba(217,169,78,.28);transform:scale(.97)}
+.pin-links{border-top-color:var(--line)}
+.pin-link-customer{color:var(--gold)}
+.pin-link-recovery{color:var(--muted)}
+.pin-footer{color:var(--faint);font-size:.75rem}
+
+/* Σήμερα */
+.app-panel.today{background:var(--bg);gap:12px;padding:16px}
+.owner-shop-name{color:var(--gold);font-weight:850;letter-spacing:-.015em;text-shadow:none}
+.today-date{color:var(--muted);font-size:1rem;font-weight:750}
+.app-panel.today .occ{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-large);box-shadow:var(--card-shadow)}
+.occ-label{color:var(--ink);font-weight:850}
+.occ-label small{color:var(--muted)}
+.occ-dot{background:var(--ok);box-shadow:0 0 0 5px rgba(62,207,142,.13)}
+.occ-big span{color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.occ-bar{background:#1A3026;border:0;border-radius:999px;overflow:hidden}
+.occ-conf{background:linear-gradient(90deg,#249B67,var(--ok))}
+.occ-pend{background:repeating-linear-gradient(45deg,var(--warn) 0 7px,#9A6A20 7px 14px)}
+.occ-free{color:var(--ink);font-weight:800}
+.occ-meta,.occ-note{color:var(--muted)}
+.today-summary{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--card-shadow)!important;color:var(--ink)}
+.next-block{background:var(--card2);border:1px solid rgba(244,184,74,.28);border-left:4px solid var(--warn);border-radius:var(--radius-card);padding:14px;box-shadow:var(--card-shadow)}
+.next-label{color:var(--warn);font-weight:850;letter-spacing:.04em}
+.next-block .res{background:transparent;border:0;box-shadow:none!important}
+.next-block .res .time{color:var(--ink);font-variant-numeric:tabular-nums}
+.voice-hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--card-shadow);color:var(--ink);margin:0}
+.voice-hero small{color:var(--muted)}
+.voice-hero-mic{background:var(--gold-grad);color:#171106;box-shadow:0 10px 26px rgba(217,169,78,.24)}
+.undo-bar{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-button);color:var(--ink)}
+@media(max-height:760px){.pin-badge{width:46px;height:46px}.pin-badge .lic{width:23px;height:23px}.app-panel.today{gap:10px;padding:13px 14px}}
