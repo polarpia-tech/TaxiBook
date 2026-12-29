@@ -98,6 +98,19 @@ h2.sec{font-size:1.2rem;margin:8px 0 12px}
 .transit-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
 .transit-bar i{display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--green));animation:transitmove 1.1s ease-in-out infinite alternate}
 @keyframes transitmove{from{margin-left:0}to{margin-left:55%}}
+
+.lot-screen-card{width:100%;text-align:left;background:var(--card);color:var(--text);border-radius:24px;padding:18px;margin:0 0 14px;box-shadow:0 18px 42px rgba(0,0,0,.45)}
+.lot-screen-head{display:flex;align-items:flex-start;gap:12px}
+.lot-screen-head h3{margin:0;font-size:1.35rem}
+.lot-screen-count{margin-left:auto;font-size:2.4rem;font-weight:950;line-height:1;color:var(--gold)}
+.lot-screen-sub{color:var(--muted);line-height:1.5;margin-top:4px}
+.gate-online{color:var(--green);font-weight:900}
+.row-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.row-btn{background:var(--raise);color:var(--text);border-radius:16px;padding:12px 6px;text-align:center;font-weight:850;line-height:1.35}
+.row-btn b{display:block;font-size:1.35rem;color:var(--gold)}
+.row-btn span{color:var(--muted);font-size:.82rem}
+.outside-card{background:rgba(242,193,78,.10);border:1.5px solid rgba(242,193,78,.45);border-radius:24px;padding:16px;margin:4px 0 14px}
+.outside-card h3{margin:0 0 4px}
 *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input,textarea,select,[contenteditable="true"]{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 img{ -webkit-user-drag:none; user-drag:none; }
@@ -116,7 +129,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer>
-  Έκδοση v3 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v4 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -169,7 +182,7 @@ try{S=JSON.parse(localStorage.getItem(LS))||seed();}catch(e){S=seed();}
 if(!S.feed)S.feed=seed().feed;if(!S.notifs)S.notifs=[];if(!S.outsideLimitSec)S.outsideLimitSec=900;
 S.cars.forEach(function(c){if(c.lot==='Έξω'&&!c.outsideSince)c.outsideSince=Date.now();});
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-var tab="cars",lotFilter="Όλες",query="",statusFilter="Όλα";
+var tab="cars",lotFilter="Όλες",query="",statusFilter="Όλα",zoneFilter="Όλες";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function carSvg(hex){return '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 42 L18 28 Q20 24 28 23 L42 12 Q45 9 52 9 L74 9 Q82 9 88 15 L98 23 L108 26 Q114 28 114 36 L114 42 Q114 46 108 46 L100 46 A11 11 0 0 0 78 46 L44 46 A11 11 0 0 0 22 46 L12 46 Q8 46 8 42 Z" fill="'+hex+'" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="33" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><circle cx="89" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><path d="M46 22 L54 13 L72 13 L84 22 Z" fill="rgba(180,220,255,.45)"/></svg>';}
 function statusBadge(c){
@@ -197,6 +210,7 @@ function zoneCounts(lot){var z={};S.cars.forEach(function(c){if(c.lot===lot)z[c.
 function matches(c){
  if(lotFilter!=="Όλες"&&c.lot!==lotFilter)return false;
  if(statusFilter!=="Όλα"&&c.status!==statusFilter)return false;
+ if(zoneFilter!=="Όλες"&&c.zone!==zoneFilter)return false;
  if(!query)return true;
  var q=query.toLowerCase();
  return (c.model+" "+c.color+" "+c.vin+" "+c.vin.slice(-6)+" "+c.folder+" "+c.tag+" Μάντρα "+c.lot+" "+c.zone).toLowerCase().indexOf(q)>-1;
@@ -302,13 +316,26 @@ function render(){
  var al=alerts(),dot=document.getElementById("alertDot");
  dot.hidden=!al.length;dot.textContent=al.length;
  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("sel",b.dataset.tab===tab);});
- if(tab==="cars"||tab==="lots"){
+ if(tab==="lots"){
+  h+='<h2 class="sec">🅿️ Μάντρες</h2><p class="note">Πάτα μάντρα για αυτοκίνητά της. Πάτα σειρά για φίλτρο σειράς.</p>';
+  ["Α","Β"].forEach(function(lot){
+   h+='<div class="lot-screen-card"><button class="lot-screen-head" data-open-lot="'+lot+'" style="width:100%;background:transparent;color:var(--text);text-align:left;padding:0"><span><h3>🅿️ Μάντρα '+lot+'</h3><span class="lot-screen-sub">🚧 Πύλη '+lot+' <span class="gate-online">● online</span> · RFID + BLE</span></span><span class="lot-screen-count">'+counts(lot)+'</span></button>';
+   h+='<div class="row-grid">'+["Σειρά 1","Σειρά 2","Σειρά 3"].map(function(z){
+     var n=S.cars.filter(function(c){return c.lot===lot&&c.zone===z;}).length;
+     return '<button class="row-btn" data-open-row="'+lot+'|'+z+'"><b>'+n+'</b>'+z+'<br><span>αυτοκίνητα</span></button>';
+   }).join("")+'</div></div>';
+  });
+  var outside=S.cars.filter(function(c){return c.lot==="Έξω";});
+  h+='<div class="outside-card"><h3>⚠ Έξω από μάντρες · '+outside.length+'</h3><p class="note">Μετακίνηση, δοκιμή ή εκτός ορίου.</p></div>';
+  h+=outside.length?outside.map(carCard).join(""):'<div class="empty">✓ Κανένα αυτοκίνητο έξω.</div>';
+ }else if(tab==="cars"){
   h+='<input class="search" id="q" type="search" placeholder="🔍 Αναζήτηση: Golf μαύρο, VIN, φάκελος…" value="'+esc(query)+'">';
   h+='<div class="lots">'+
    '<button class="lot'+(lotFilter==="Α"?" sel":"")+'" data-lot="Α"><b>🅿️ Μάντρα Α</b><div class="count">'+counts("Α")+'</div><div class="zones">'+zoneCounts("Α")+'</div></button>'+
    '<button class="lot'+(lotFilter==="Β"?" sel":"")+'" data-lot="Β"><b>🅿️ Μάντρα Β</b><div class="count">'+counts("Β")+'</div><div class="zones">'+zoneCounts("Β")+'</div></button></div>';
   h+='<div class="chips">'+["Όλες","Α","Β","Έξω"].map(function(l){return '<button class="chip'+(lotFilter===l?" sel":"")+'" data-lotf="'+l+'">'+(l==="Όλες"?"Όλες":l==="Έξω"?"Έξω ("+counts("Έξω")+")":"Μάντρα "+l)+'</button>';}).join("")+
      ["Όλα","Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].map(function(s){return '<button class="chip'+(statusFilter===s?" sel":"")+'" data-statusf="'+s+'">'+s+'</button>';}).join("")+'</div>';
+  if(zoneFilter!=="Όλες")h+='<div class="feed"><h3>📍 Μάντρα '+lotFilter+' · '+zoneFilter+'</h3><button class="chip sel" data-clear-zone="1">✕ Καθαρισμός φίλτρου</button></div>';
   h+='<div class="gatebar">'+
    '<div class="gate"><b>🚧 Πύλη Α</b> <span class="on">● online</span><br>RFID είσοδος/έξοδος · BLE ζώνες <span class="on">●</span></div>'+
    '<div class="gate"><b>🚧 Πύλη Β</b> <span class="on">● online</span><br>RFID είσοδος/έξοδος · BLE ζώνες <span class="on">●</span></div></div>';
@@ -341,12 +368,15 @@ function render(){
  if(q)q.addEventListener("input",function(){query=q.value;var pos=q.selectionStart;render();var nq=document.getElementById("q");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}});
  m.querySelectorAll("[data-car]").forEach(function(b){b.addEventListener("click",function(){openCar(b.dataset.car);});});
  m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);render();});});
- m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;render();});});
+ m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";render();});});
+ m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){tab="cars";lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";render();window.scrollTo(0,0);});});
+ m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");tab="cars";lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";render();window.scrollTo(0,0);});});
+ m.querySelectorAll("[data-clear-zone]").forEach(function(b){b.addEventListener("click",function(){zoneFilter="Όλες";render();});});
  m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;render();});});
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
  var ol=document.getElementById("outsideLimit");
  if(ol){ol.value=String(S.outsideLimitSec);ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast("⏱ Όριο εκτός: "+fmtDur(S.outsideLimitSec));checkOutside();});}
- var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){S=seed();save();lotFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Αρχικά δεδομένα επαναφέρθηκαν");});
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){S=seed();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Αρχικά δεδομένα επαναφέρθηκαν");});
 }
 function openSheet(html){document.getElementById("sheetCard").innerHTML=html;document.getElementById("sheet").classList.add("open");}
 function closeSheet(){document.getElementById("sheet").classList.remove("open");}
