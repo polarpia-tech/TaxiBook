@@ -1616,3 +1616,13 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 #assistantText{min-height:54px;padding:11px 13px;font-size:1rem}
 .assistant-send{min-height:48px;padding:11px}
 @media(max-height:760px){.assistant-wrap{gap:6px}.assistant-mic{width:62px;height:62px}.assistant-mic .lic{width:28px;height:28px}.assistant-wrap h2{font-size:1.28rem}#assistantExamples{font-size:.85rem;line-height:1.28}.assistant-transcript,.assistant-reply{padding:9px 11px;font-size:.88rem}#assistantText{min-height:46px}.assistant-send{min-height:44px;padding:9px}}
+
+/* PIN links/footer outside central card */
+.pin-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 14px max(12px,env(safe-area-inset-bottom,0px));overflow:hidden}
+.pin-card{width:min(390px,100%);max-height:none;padding:15px 18px 16px}
+.pin-pad{margin:10px 0 0}
+.pin-outside-links{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.pin-text-link{border:0;background:none;box-shadow:none;padding:3px 6px;color:#f3d48a;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pin-text-link:active{opacity:.72}
+.pin-footer{margin-top:auto;padding-top:8px;text-align:center;color:rgba(255,255,255,.58);font-size:.72rem;line-height:1.45}
+@media(max-height:760px){.pin-lock{gap:8px;padding-top:8px}.pin-card{padding:11px 16px 12px}.pin-outside-links{gap:4px}.pin-text-link{font-size:.94rem;padding:2px 5px}.pin-footer{font-size:.66rem;line-height:1.35;padding-top:4px}}
