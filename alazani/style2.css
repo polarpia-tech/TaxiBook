@@ -1604,3 +1604,15 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .pin-pad button{min-height:64px;border-radius:20px}
 .pin-pad button:focus,.pin-pad button:focus-visible{outline:none!important;box-shadow:var(--card-shadow)}
 @media(max-height:760px){.pin-pad button{min-height:56px}}
+
+/* Secretary fits one screen */
+.assistant-wrap{gap:8px;padding-bottom:8px}
+.assistant-mic{width:76px;height:76px}
+.assistant-mic .lic{width:34px;height:34px}
+.assistant-wrap h2{font-size:1.42rem}
+#assistantExamples{font-size:.92rem;line-height:1.35;margin:0}
+.assistant-transcript,.assistant-reply{padding:11px 13px;line-height:1.35;font-size:.95rem;border-radius:16px}
+.assistant-wrap .oa-label{font-size:1rem;margin:0}
+#assistantText{min-height:54px;padding:11px 13px;font-size:1rem}
+.assistant-send{min-height:48px;padding:11px}
+@media(max-height:760px){.assistant-wrap{gap:6px}.assistant-mic{width:62px;height:62px}.assistant-mic .lic{width:28px;height:28px}.assistant-wrap h2{font-size:1.28rem}#assistantExamples{font-size:.85rem;line-height:1.28}.assistant-transcript,.assistant-reply{padding:9px 11px;font-size:.88rem}#assistantText{min-height:46px}.assistant-send{min-height:44px;padding:9px}}
