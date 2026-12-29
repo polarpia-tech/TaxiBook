@@ -1581,3 +1581,21 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .order-sim-actions .sim-confirm{background:rgba(77,163,255,.18);color:#b9dcff;box-shadow:inset 0 0 0 1.5px rgba(77,163,255,.55)}
 .order-sim-actions .sim-wait{background:rgba(255,194,77,.16);color:#ffe1a0;box-shadow:inset 0 0 0 1.5px rgba(255,194,77,.5)}
 .order-problem-btn{background:rgba(255,122,102,.12)!important;color:#ffb3a6!important;box-shadow:inset 0 0 0 1.5px rgba(255,122,102,.65)!important}
+
+/* PIN fits one screen; no yellow ring on open */
+.pin-lock{padding:10px}
+.pin-card{max-height:calc(100dvh - 20px);overflow:hidden;padding:16px 18px 14px;border-radius:26px}
+.pin-badge{font-size:1.7rem;line-height:1}
+.pin-shop-name{font-size:1.12rem;margin-top:4px}
+.pin-card h2{font-size:1.55rem;margin:5px 0 4px}
+.pin-card p{font-size:.94rem;line-height:1.32;margin:0}
+.pin-dots{font-size:1.45rem;margin:9px 0 3px}
+.pin-msg{min-height:22px;font-size:.94rem}
+.pin-pad{gap:8px;margin:10px 0}
+.pin-pad button{min-height:52px;border-radius:17px;font-size:1.3rem}
+.pin-pad button:focus{outline:none}
+.pin-pad button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pin-customer{padding:11px}
+.pin-recovery{margin-top:8px;padding:10px 12px;line-height:1.25}
+.pin-recovery-note{font-size:.78rem;line-height:1.3;margin-top:6px}
+@media(max-height:760px){.pin-card{padding:11px 16px 10px}.pin-badge{font-size:1.35rem}.pin-shop-name{font-size:1rem}.pin-card h2{font-size:1.35rem}.pin-card p{font-size:.86rem}.pin-dots{font-size:1.2rem;margin:6px 0 2px}.pin-pad{gap:6px;margin:8px 0}.pin-pad button{min-height:44px;font-size:1.15rem}.pin-customer{padding:9px}.pin-recovery{padding:8px 10px}.pin-recovery-note{display:none}}
