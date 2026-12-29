@@ -946,7 +946,7 @@ function renderNotifications(){
       notifications.forEach(function(n){
         var div = document.createElement("div");
         div.className = "notif" + (n.important ? " imp" : "");
-        div.innerHTML = '<span class="nic">' + lic(n.important ? "alert" : "bell") + '</span>' +
+        div.innerHTML = '<span class="nic" aria-hidden="true">' + lic("bell") + '</span>' +
           '<span><span class="nt"></span><small></small></span>';
         div.querySelector(".nt").textContent = n.text;
         div.querySelector("small").textContent = (n.timeLabel || "") +
@@ -1292,6 +1292,7 @@ window.updateReservation = updateReservation;
 window.searchReservations = searchReservations;
 window.setBookingSearch = setBookingSearch;
 
+function channelBadge(channel){ return channel; }
 function statusBadge(r){
   if (r.status === "wait") return '<span class="badge wait">Για έγκριση</span>';
   if (r.status === "cancelled") return '<span class="badge imp">Ακυρωμένη</span>';
@@ -1363,9 +1364,9 @@ function resRow(r, i, showApprove, showActions){
     if (r.status === "cancelled" || r.status === "noshow")
       bookingActions += '<button type="button" class="yes" data-act="restore">' + lic("refresh") + ' Επαναφορά</button>';
     else if (isActiveStatus(r.status))
-      bookingActions += '<button type="button" class="mini-action" data-act="edit">Αλλαγή</button>' +
-        '<button type="button" class="mini-action" data-act="cancel">Ακύρωση</button>' +
-        '<button type="button" class="mini-action" data-act="noshow">No-show</button>';
+      bookingActions += '<button type="button" class="mini-action secondary" data-act="edit">✎ Αλλαγή</button>' +
+        '<button type="button" class="mini-action danger" data-act="cancel">✕ Ακύρωση</button>' +
+        '<button type="button" class="mini-action danger" data-act="noshow">! No-show</button>';
   }
   div.innerHTML = '<div class="time">' + r.time + '</div>' +
     '<div class="who"><b></b><small></small>' +
@@ -1400,8 +1401,8 @@ function resRow(r, i, showApprove, showActions){
   div.querySelector("b").textContent = r.name + " · " + personsLabel(r.persons);
   var roomNote = r.room !== "main" && (r.note || "").indexOf(ROOM_LABELS[r.room]) === -1
     ? " · " + ROOM_LABELS[r.room] : "";
-  div.querySelector("small").textContent = dateLabel(r.date) + roomNote +
-    (r.channel ? " · " + r.channel : "") + (r.note ? " — " + r.note : "");
+  div.querySelector("small").innerHTML = dateLabel(r.date) + roomNote +
+    (r.channel ? " · " + channelBadge(r.channel) : "") + (r.note ? " — " + r.note.replace(/&/g,"&amp;").replace(/</g,"&lt;") : "");
   div.querySelectorAll("[data-act]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var act = btn.getAttribute("data-act");
@@ -1416,7 +1417,7 @@ function resRow(r, i, showApprove, showActions){
         var box = div.querySelector(".approve");
         if (box) box.innerHTML = '<span class="approved-note">' + lic("check-circle") + ' Εγκρίθηκε</span>';
         var badgeNow = div.querySelector(".badge");
-        if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "Εγκρίθηκε"; }
+        if (badgeNow) { badgeNow.className = "badge ok"; badgeNow.textContent = "✓ Εγκρίθηκε"; }
         setTimeout(function(){
           delete r._approving;
           approveReservation(r.id); /* final recheck; no navigation */

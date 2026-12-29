@@ -1568,3 +1568,16 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .invoice-result{margin-top:9px;line-height:1.35;font-size:.92rem}
 .invoice-preview{max-height:180px;margin-top:9px}
 @media(max-height:700px){.invoice-box{padding:10px 12px}.invoice-box h3{font-size:1.12rem}.invoice-box p,.invoice-archive,.invoice-prices{font-size:.86rem}.invoice-box .oa-bigbtn{min-height:42px;padding:8px 10px;font-size:.94rem}.invoice-box h4{margin:8px 0 4px}}
+
+/* Orders only: status color + icon, simulation/problem buttons */
+.order-timeline li.done{background:rgba(62,207,142,.18);color:#b9ffd8}.order-timeline li.done::before{content:"✓ "}
+.order-timeline li.now{background:rgba(255,194,77,.18);color:#ffe1a0}.order-timeline li.now::before{content:"◷ "}
+.order-timeline li.problem{background:rgba(255,122,102,.18);color:#ffb3a6}.order-timeline li.problem::before{content:"! "}
+.order-timeline li.closed{background:rgba(154,167,160,.15);color:#c7d0ca}.order-timeline li.closed::before{content:"○ "}
+.order-state.ok{background:rgba(62,207,142,.16);color:#b9ffd8}.order-state.ok b::before{content:"✓ "}
+.order-state.wait{background:rgba(255,194,77,.15);color:#ffe1a0}.order-state.wait b::before{content:"◷ "}
+.order-state.warn{background:rgba(255,122,102,.16);color:#ffb3a6}.order-state.warn b::before{content:"! "}
+.order-state.closed{background:rgba(154,167,160,.15);color:#d5ddd8}.order-state.closed b::before{content:"○ "}
+.order-sim-actions .sim-confirm{background:rgba(77,163,255,.18);color:#b9dcff;box-shadow:inset 0 0 0 1.5px rgba(77,163,255,.55)}
+.order-sim-actions .sim-wait{background:rgba(255,194,77,.16);color:#ffe1a0;box-shadow:inset 0 0 0 1.5px rgba(255,194,77,.5)}
+.order-problem-btn{background:rgba(255,122,102,.12)!important;color:#ffb3a6!important;box-shadow:inset 0 0 0 1.5px rgba(255,122,102,.65)!important}

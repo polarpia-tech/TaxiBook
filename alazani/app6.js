@@ -109,6 +109,9 @@
   function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
   function supplierDetail(s){return [s.category,channelLabel(s.channel)+(s.contact?" · "+s.contact:""),s.days?"Παράδοση: "+s.days:""].filter(Boolean).join(" · ");}
   function destinationText(s){return "Προς: "+s.name+" · "+channelLabel(s.channel)+(s.contact?" · "+s.contact:" · χωρίς επαφή");}
+  function channelChip(channel){return esc(channelLabel(channel));}
+  function destinationHtml(s){return "Προς: "+esc(s.name)+" · "+channelChip(s.channel)+(s.contact?" · "+esc(s.contact):" · χωρίς επαφή");}
+  function setDestination(node,supplier,warn){if(node)node.innerHTML=destinationHtml(supplier)+(warn?' <span class="status-wait">⚠ '+esc(warn)+'</span>':"");}
   function isKnownChannel(c){return CHANNELS.indexOf(channelLabel(c))>-1;}
   var orderTab="new";
   function showOrderTab(tab){
@@ -171,7 +174,7 @@
   function renderSuppliers(){
     el("supplierGrid").innerHTML=suppliers.map(function(s){
       var on=s.id===selected.id;
-      return '<article class="supplier-row'+(on?' on':'')+'"><button type="button" class="supplier-main" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+on+'" title="'+esc(s.name+" · "+supplierDetail(s))+'" aria-label="'+esc(s.name+", "+supplierDetail(s))+'"><span class="supplier-name">'+esc(s.name)+'</span><small title="'+esc(supplierDetail(s))+'">'+esc(supplierDetail(s))+'</small><span class="supplier-action">'+(on?'Επιλεγμένος — γράψε παραγγελία κάτω':'Πάτα για νέα παραγγελία')+'</span></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'" aria-label="'+esc("Επεξεργασία προμηθευτή "+s.name)+'">Επεξεργασία</button></article>';
+      return '<article class="supplier-row'+(on?' on':'')+'"><button type="button" class="supplier-main" data-supplier="'+esc(s.id)+'" role="radio" aria-checked="'+on+'" title="'+esc(s.name+" · "+supplierDetail(s))+'" aria-label="'+esc(s.name+", "+supplierDetail(s))+'"><span class="supplier-name">'+esc(s.name)+'</span><small title="'+esc(supplierDetail(s))+'">'+esc([s.category].filter(Boolean).join(" · "))+(s.category?' · ':'')+channelChip(s.channel)+(s.contact?' · '+esc(s.contact):'')+(s.days?' · Παράδοση: '+esc(s.days):'')+'</small><span class="supplier-action">'+(on?'Επιλεγμένος — γράψε παραγγελία κάτω':'Πάτα για νέα παραγγελία')+'</span></button><button type="button" class="supplier-edit" data-edit-supplier="'+esc(s.id)+'" aria-label="'+esc("Επεξεργασία προμηθευτή "+s.name)+'">Επεξεργασία</button></article>';
     }).join("");
     el("supplierGrid").querySelectorAll("[data-supplier]").forEach(function(b){b.addEventListener("click",function(){
       var picked=suppliers.filter(function(s){return s.id===b.getAttribute("data-supplier");})[0];
@@ -202,7 +205,7 @@
   Array.prototype.forEach.call(el("supplierChannel").options,function(o){o.value=channelLabel(o.textContent);});
   var supplierDeleteBtn=document.createElement("button");
   supplierDeleteBtn.type="button";supplierDeleteBtn.className="oa-bigbtn ghost";
-  supplierDeleteBtn.id="supplierDeleteBtn";supplierDeleteBtn.textContent="Διαγραφή προμηθευτή";
+  supplierDeleteBtn.id="supplierDeleteBtn";supplierDeleteBtn.textContent="✕ Διαγραφή προμηθευτή";supplierDeleteBtn.classList.add("danger");
   supplierDeleteBtn.hidden=true;
   el("supplierForm").appendChild(supplierDeleteBtn);
   supplierDeleteBtn.addEventListener("click",function(){
@@ -248,7 +251,7 @@
       draft.supplier=selected;
       if(pendingAction&&pendingAction.type==="supplierOrder")clearPending();
       el("orderPreviewTitle").textContent="Καθαρή λίστα για "+selected.name;
-      el("orderDestination").textContent=destinationText(selected);
+      setDestination(el("orderDestination"),selected);
       refreshPreview();el("orderPreview").hidden=false;
       el("orderVoiceStatus").textContent="Ο προμηθευτής αποθηκεύτηκε και η πρόχειρη παραγγελία ενημερώθηκε με τη νέα επαφή. Έλεγξε το μήνυμα πριν την έγκριση.";
     }else el("orderVoiceStatus").textContent="Ο προμηθευτής αποθηκεύτηκε.";
@@ -452,7 +455,7 @@
     draft.items=parsed.items;
     if(parsed.deliveryText)draft.deliveryText=parsed.deliveryText;
     var warn=deliveryDayWarning(draft.supplier,expectedDelivery(draft.supplier,draft.items,draft.deliveryText));
-    el("orderDestination").textContent=destinationText(draft.supplier)+(warn?" ⚠ "+warn:"");
+    setDestination(el("orderDestination"),draft.supplier,warn);
     el("orderDestination").title=destinationText(draft.supplier);
     el("orderMessagePreview").textContent=buildMessage(draft.supplier,draft.items,draft.deliveryText);
     /* a correction after the secretary quoted the exact message cancels that Yes:
@@ -474,7 +477,7 @@
     draft={supplier:supplier,items:parsed.items,deliveryText:deliveryText||parsed.deliveryText||""};
     showNewOrderFlow();
     el("orderPreviewTitle").textContent="Καθαρή λίστα για "+supplier.name;
-    el("orderDestination").textContent=destinationText(supplier);
+    setDestination(el("orderDestination"),supplier);
     el("orderItemsEdit").value=draft.items.join("\n");refreshPreview();
     el("orderPreview").hidden=false;
     return draft;
@@ -487,10 +490,10 @@
     var sim=" (προσομοίωση demo)";
     var steps;
     if(o.state==="confirmed")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Προμηθευτής επιβεβαίωσε"+sim,"done"],["Αναμονή παράδοσης / αυτόματο κλείσιμο μετά τις "+o.checkTime,"now"]];
-    else if(o.state==="silent")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Δεν απάντησε"+sim+" — δεν είναι επιβεβαιωμένη","now"],["Αυτόματο κλείσιμο μετά τις "+o.checkTime+" αν δεν δηλωθεί πρόβλημα",""]];
-    else if(o.state==="autoclosed")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],[o.supplierConfirmed?"Προμηθευτής είχε επιβεβαιώσει"+sim:"Χωρίς απάντηση προμηθευτή — καμία επιβεβαίωση δεν ισχυριζόμαστε","done"],["Κλείστηκε αυτόματα χωρίς αναφορά προβλήματος"+sim,"done"]];
+    else if(o.state==="silent")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Δεν απάντησε"+sim+" — δεν είναι επιβεβαιωμένη","now"],["Αυτόματο κλείσιμο μετά τις "+o.checkTime+" αν δεν δηλωθεί πρόβλημα","closed"]];
+    else if(o.state==="autoclosed")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],[o.supplierConfirmed?"Προμηθευτής είχε επιβεβαιώσει"+sim:"Χωρίς απάντηση προμηθευτή — καμία επιβεβαίωση δεν ισχυριζόμαστε","done"],["Κλείστηκε αυτόματα χωρίς αναφορά προβλήματος"+sim,"closed"]];
     else if(o.state==="problem")steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Δηλώθηκε πρόβλημα / δεν ήρθε"+(o.problemAt?" "+o.problemAt:""),"problem"],["Ξανάνοιξε για έλεγχο — δεν είναι κλεισμένη","now"]];
-    else steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Περιμένει απάντηση ή παράδοση — δεν είναι επιβεβαιωμένη","now"],["Αυτόματο κλείσιμο μετά τις "+o.checkTime+" αν δεν δηλωθεί πρόβλημα",""]];
+    else steps=[["Καταχωρήθηκε ως σταλμένη"+sim,"done"],["Περιμένει απάντηση ή παράδοση — δεν είναι επιβεβαιωμένη","now"],["Αυτόματο κλείσιμο μετά τις "+o.checkTime+" αν δεν δηλωθεί πρόβλημα","closed"]];
     return '<ol class="order-timeline">'+steps.map(function(x){
       return '<li class="'+x[1]+'">'+esc(x[0])+'</li>';
     }).join("")+'</ol>';
@@ -515,23 +518,23 @@
       var state="",btn="";
       if(o.state==="confirmed"){
         state='<div class="order-state ok"><b>Επιβεβαιώθηκε από προμηθευτή.</b><span>Αναμενόμενη παράδοση: '+esc(o.expected)+'. Θα κλείσει αυτόματα μετά τις '+esc(o.checkTime)+' αν δεν δηλωθεί πρόβλημα.</span></div>';
-        btn='<div class="order-sim-actions"><button type="button" data-autoclose="'+esc(o.id)+'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+'</button></div>';
+        btn='<div class="order-sim-actions"><button type="button" class="sim-wait" data-autoclose="'+esc(o.id)+'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+'</button></div>';
       }else if(o.state==="silent"){
         state='<div class="order-state wait"><b>Δεν απάντησε — φυσιολογικό για πολλούς προμηθευτές.</b><span>Δεν θεωρείται επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+'. Έλεγχος '+esc(o.checkTime)+': αν δεν δηλωθεί πρόβλημα, κλείνει αυτόματα.</span></div>';
-        btn='<div class="order-sim-actions"><button type="button" data-autoclose="'+esc(o.id)+'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+' χωρίς πρόβλημα</button></div>';
+        btn='<div class="order-sim-actions"><button type="button" class="sim-wait" data-autoclose="'+esc(o.id)+'">Προσομοίωση: πέρασε η ώρα ελέγχου '+esc(o.checkTime)+' χωρίς πρόβλημα</button></div>';
       }else if(o.state==="autoclosed"){
-        state='<div class="order-state ok"><b>Προσομοίωση: κλείστηκε αυτόματα χωρίς αναφορά προβλήματος.</b><span>'+(o.supplierConfirmed?"Στην προσομοίωση ο προμηθευτής είχε απαντήσει. ":"Ο προμηθευτής δεν απάντησε· δεν ισχυριζόμαστε ότι επιβεβαίωσε ή ότι παραδόθηκε. ")+'Δεν χρειάστηκε να πατήσεις «Ήρθε».</span></div>';
+        state='<div class="order-state closed"><b>Προσομοίωση: κλείστηκε αυτόματα χωρίς αναφορά προβλήματος.</b><span>'+(o.supplierConfirmed?"Στην προσομοίωση ο προμηθευτής είχε απαντήσει. ":"Ο προμηθευτής δεν απάντησε· δεν ισχυριζόμαστε ότι επιβεβαίωσε ή ότι παραδόθηκε. ")+'Δεν χρειάστηκε να πατήσεις «Ήρθε».</span></div>';
       }else if(o.state==="problem"){
         state='<div class="order-state warn"><b>Δηλώθηκε πρόβλημα / δεν ήρθε.</b><span>Η παραγγελία ξανάνοιξε για έλεγχο και τηλέφωνο στον προμηθευτή.</span></div>';
         btn='<div class="order-sim-actions"><button type="button" data-undo-problem="'+esc(o.id)+'">Άκυρο προβλήματος</button></div>';
       }else{
         state='<div class="order-state wait"><b>Στάλθηκε '+esc(o.time)+'.</b><span>Περιμένει απάντηση ή παράδοση. Δεν είναι επιβεβαιωμένη. Αναμενόμενη παράδοση: '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'.</span></div>';
-        btn='<div class="order-sim-actions"><button type="button" data-confirm="'+esc(o.id)+'">Προσομοίωση: απάντησε επιβεβαίωση</button><button type="button" data-noreply="'+esc(o.id)+'">Προσομοίωση: πέρασε χρόνος χωρίς απάντηση</button></div>';
+        btn='<div class="order-sim-actions"><button type="button" class="sim-confirm" data-confirm="'+esc(o.id)+'">Προσομοίωση: απάντησε επιβεβαίωση</button><button type="button" class="sim-wait" data-noreply="'+esc(o.id)+'">Προσομοίωση: πέρασε χρόνος χωρίς απάντηση</button></div>';
       }
       if(o.state!=="problem")btn+='<button type="button" class="order-problem-btn" data-problem="'+esc(o.id)+'">Πρόβλημα / Δεν ήρθε</button>';
-      var contactLine='<p class="orders-note">Προς: '+esc(o.supplier)+' · '+esc(channelLabel(o.channel))+(o.contact?' · '+esc(o.contact):' · χωρίς αποθηκευμένη επαφή')+' · καταχώρηση '+esc(o.time)+' · αναμενόμενη παράδοση '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'</p>';
+      var contactLine='<p class="orders-note">Προς: '+esc(o.supplier)+' · '+channelChip(o.channel)+(o.contact?' · '+esc(o.contact):' · χωρίς αποθηκευμένη επαφή')+' · καταχώρηση '+esc(o.time)+' · αναμενόμενη παράδοση '+esc(o.expected)+' · έλεγχος '+esc(o.checkTime)+'</p>';
       var msgBlock=o.message?'<details class="order-message-details"><summary>Ακριβές μήνυμα που ετοιμάστηκε</summary><pre class="order-message">'+esc(o.message)+'</pre></details>':'<p class="orders-note">Το ακριβές μήνυμα δεν είχε αποθηκευτεί για αυτή την παλιά παραγγελία· δεν το ξαναφτιάχνουμε εκ των υστέρων.</p>';
-      return '<article class="order-card"><div class="order-card-head"><b>'+esc(o.supplier)+'</b><small>'+esc(channelLabel(o.channel))+' · '+esc(o.time)+'</small></div>'+contactLine+'<ul>'+o.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+msgBlock+orderTimeline(o)+state+btn+'</article>';
+      return '<article class="order-card"><div class="order-card-head"><b>'+esc(o.supplier)+'</b><small>'+channelChip(o.channel)+' · '+esc(o.time)+'</small></div>'+contactLine+'<ul>'+o.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+msgBlock+orderTimeline(o)+state+btn+'</article>';
     }).join("")||'<p class="orders-note">Καμία παραγγελία ακόμα.</p>';
     if(history.length>2)el("ordersHistory").innerHTML+='<button type="button" class="history-toggle" id="historyToggle">'+(historyExpanded?'Λιγότερα':'Περισσότερα ('+(history.length-2)+' ακόμα)')+'</button>';
     var ht=el("historyToggle");if(ht)ht.addEventListener("click",function(){historyExpanded=!historyExpanded;renderHistory();});
