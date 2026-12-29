@@ -6,7 +6,7 @@
    HTTP-cache mix of old/new files) and only activates once every asset
    is in; if precaching fails, install fails and the old worker keeps
    serving. Activation deletes only this app's own old caches. */
-const CACHE = 'alazani-v55';
+const CACHE = 'alazani-v56';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './style1.css', './style2.css',
   './app0.js', './app1.js', './app2.js', './app3.js', './app4.js', './app5.js',
   './app6.js', './app7.js', './app8.js', './app9.js', './feast.js', './icon.svg'];

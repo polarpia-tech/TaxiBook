@@ -59,7 +59,6 @@
     if(lock.hidden)lastFocus=document.activeElement;
     lock.hidden=false;
     var owner=document.getElementById("ownerApp"); if(owner)owner.hidden=true;
-    var first=lockFocusables()[0];if(first)first.focus();
   }
   function hideLock(){
     lock.hidden=true;entered="";render();

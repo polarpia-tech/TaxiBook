@@ -1599,3 +1599,8 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .pin-recovery{margin-top:8px;padding:10px 12px;line-height:1.25}
 .pin-recovery-note{font-size:.78rem;line-height:1.3;margin-top:6px}
 @media(max-height:760px){.pin-card{padding:11px 16px 10px}.pin-badge{font-size:1.35rem}.pin-shop-name{font-size:1rem}.pin-card h2{font-size:1.35rem}.pin-card p{font-size:.86rem}.pin-dots{font-size:1.2rem;margin:6px 0 2px}.pin-pad{gap:6px;margin:8px 0}.pin-pad button{min-height:44px;font-size:1.15rem}.pin-customer{padding:9px}.pin-recovery{padding:8px 10px}.pin-recovery-note{display:none}}
+
+/* PIN keypad square keys as before */
+.pin-pad button{min-height:64px;border-radius:20px}
+.pin-pad button:focus,.pin-pad button:focus-visible{outline:none!important;box-shadow:var(--card-shadow)}
+@media(max-height:760px){.pin-pad button{min-height:56px}}
