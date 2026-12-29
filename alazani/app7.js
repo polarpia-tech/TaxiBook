@@ -4,7 +4,7 @@
    Nothing here sends a real WhatsApp/SMS/email or places a real call. */
 (function(){
   window.currentCustomerChannel="WhatsApp";
-  var greeted={},generation={},sendInFlight={};
+  var greeted={},generation={},sendInFlight={},sendQueue={};
   function clearHalf(channel){
     if(window.clearPendingBooking)window.clearPendingBooking(channel,window.currentCustomerId||null);
   }
@@ -59,7 +59,8 @@
     else if(typeof addMsg==="function")addMsg("ai",text);
   };
   window.resetAllConversations=function(){
-    generation={};sendInFlight={};
+    ["WhatsApp","Κλήση","SMS","Email"].forEach(function(c){generation[c]=(generation[c]||0)+1;});
+    sendInFlight={};sendQueue={};
     if(callActive&&el("callEnd"))el("callEnd").click();
     ["WhatsApp","Κλήση","SMS","Email"].forEach(clearHalf);
     ["chat","smsThread","emailThread","callThread"].forEach(function(id){if(el(id))el(id).innerHTML="";});
@@ -96,7 +97,8 @@
     b.addEventListener("click",function(){switchChannel(b.getAttribute("data-channel"));});
   });
   function send(channel,thread,text,subject){
-    text=(text||"").trim();if(!text||sendInFlight[channel])return;
+    text=(text||"").trim();if(!text)return;
+    if(sendInFlight[channel]){(sendQueue[channel]=sendQueue[channel]||[]).push({thread:thread,text:text,subject:subject});return;}
     sendInFlight[channel]=true;
     window.currentCustomerChannel=channel;
     add(thread,"me",(subject?"Θέμα: "+subject+"\n":"")+text);
@@ -108,10 +110,11 @@
     var gen=generation[channel]||0,wasCall=channel==="Κλήση";
     setTimeout(function(){
       sendInFlight[channel]=false;
-      if(gen!==(generation[channel]||0))return; /* reset meanwhile: stale reply dropped */
-      if(wasCall&&!callActive)return; /* call ended: no reply into a dead call */
+      if(gen!==(generation[channel]||0))return;
+      if(wasCall&&!callActive){var nq=(sendQueue[channel]||[]).shift();if(nq)send(channel,nq.thread,nq.text,nq.subject);return;}
       add(thread,"ai",reply);
       if(wasCall&&callActive)speakCall(reply,function(){if(callActive)listen();});
+      var next=(sendQueue[channel]||[]).shift();if(next)send(channel,next.thread,next.text,next.subject);
     },350);
   }
   el("smsForm").addEventListener("submit",function(e){

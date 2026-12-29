@@ -34,8 +34,11 @@ function lsJson(key, fallback){
 }
 try {
   if (/[?&]reset=1(?:&|$)/.test(location.search)) {
-    [LS_RES, LS_NOTIF, LS_SOUND, LS_UNDO, "alazaniDemoInvoicePhoto",
-     "alazaniOAStateV1", "alazaniClosedDates", "alazaniAppliedHour"].forEach(lsDel);
+    var internal=false;try{internal=sessionStorage.getItem("alazaniResetConfirmed")==="1";sessionStorage.removeItem("alazaniResetConfirmed");}catch(e){}
+    if(internal||confirm("Επαναφορά παρουσίασης; Θα καθαρίσουν τα demo δεδομένα αυτής της συσκευής.")){
+      [LS_RES, LS_NOTIF, LS_SOUND, LS_UNDO, "alazaniDemoInvoicePhoto",
+       "alazaniOAStateV1", "alazaniClosedDates", "alazaniAppliedHour"].forEach(lsDel);
+    }
   }
 } catch(e){}
 function emitAlazani(name, detail){

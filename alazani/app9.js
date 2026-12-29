@@ -24,7 +24,7 @@
     });
     if(window.AlazaniAssistant&&window.AlazaniAssistant.clearInvoicePhoto)
       window.AlazaniAssistant.clearInvoicePhoto();
-    location.href=location.pathname+"?reset=1";
+    try{sessionStorage.setItem("alazaniResetConfirmed","1");}catch(e){}location.href=location.pathname+"?reset=1";
   }
   var rb=el("resetPresentationBtn");if(rb)rb.addEventListener("click",resetPresentation);
   window.resetPresentation=resetPresentation;
@@ -60,6 +60,9 @@
       return;
     }
     if(installSheet){
+      var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var steps=installSheet.querySelector("ol");
+      if(steps)steps.innerHTML=ios?'<li>Πάτα <b>Κοινοποίηση</b> στο Safari.</li><li>Διάλεξε <b>Προσθήκη στην οθόνη αφετηρίας</b>.</li><li>Πάτα <b>Προσθήκη</b>.</li>':'<li>Πάτα <b>⋮</b> στο Chrome.</li><li>Διάλεξε <b>Εγκατάσταση εφαρμογής</b> ή <b>Προσθήκη στην αρχική οθόνη</b>.</li><li>Πάτα <b>Εγκατάσταση / Προσθήκη</b>.</li>';
       installReturnFocus=document.activeElement;
       installSheet.hidden=false;
       if(installClose)installClose.focus();
@@ -185,4 +188,34 @@
   }
   decorateBookings();
 
+})();
+
+/* targeted demo blockers: storage warning, Android Back, draft restore */
+(function(){
+  var warned=false;
+  window.addEventListener("alazani:storage-error",function(){
+    if(warned)return;warned=true;
+    if(window.notify)notify("Προσοχή: ο χώρος αποθήκευσης γέμισε. Κάτι μπορεί να μη μείνει μετά από reload.",true);
+    else alert("Προσοχή: ο χώρος αποθήκευσης γέμισε. Κάτι μπορεί να μη μείνει μετά από reload.");
+  });
+  try{
+    var drafts=JSON.parse(sessionStorage.getItem("alazaniDrafts")||"{}");
+    Object.keys(drafts).forEach(function(id){var f=document.getElementById(id);if(f&&!f.value)f.value=drafts[id];});
+  }catch(e){}
+  document.addEventListener("input",function(e){
+    var f=e.target;if(!f.id||!/^(INPUT|TEXTAREA)$/.test(f.tagName)||f.type==="password")return;
+    try{var d=JSON.parse(sessionStorage.getItem("alazaniDrafts")||"{}");d[f.id]=f.value;sessionStorage.setItem("alazaniDrafts",JSON.stringify(d));}catch(err){}
+  });
+  if(window.history&&history.pushState){
+    history.pushState({alazani:1},"",location.href);
+    window.addEventListener("popstate",function(){
+      history.pushState({alazani:1},"",location.href);
+      var sheet=document.getElementById("installSheet");
+      if(sheet&&!sheet.hidden){sheet.hidden=true;return;}
+      if(document.body.getAttribute("data-mode")==="owner"&&window.ownerGoBack){window.ownerGoBack();return;}
+      var pres=document.querySelector('.pres-screen:not([hidden])');
+      if(pres&&pres.getAttribute("data-pres")!=="home"&&window.openPresScreen){window.openPresScreen("home");return;}
+      if(window.setAppMode)window.setAppMode("owner");
+    });
+  }
 })();

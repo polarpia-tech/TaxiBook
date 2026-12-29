@@ -1405,7 +1405,7 @@
       var occDow=new Date(occDate+"T12:00:00").getDay();
       assistantReply((occDow===2?"Τρίτη είναι κλειστά. ":"")+
         "Πληρότητα από κρατήσεις "+dateLabelOf(occDate)+" γύρω στις "+occTime+" (επικάλυψη "+rooms[0].duration+" λεπτών, walk-in δεν μετριούνται): "+
-        rooms.map(function(c){return c.label+" "+c.used+"/"+c.cap+" ("+c.pct+"%, επιβεβαιωμένα "+c.conf+", για έγκριση "+c.pend+", ελεύθερες ~"+c.free+")";}).join(" · ")+
+        rooms.map(function(c){return c.capUnknown?c.label+" "+c.used+" άτομα (χωρητικότητα προς επιβεβαίωση, επιβεβαιωμένα "+c.conf+", για έγκριση "+c.pend+")":c.label+" "+c.used+"/"+c.cap+" ("+c.pct+"%, επιβεβαιωμένα "+c.conf+", για έγκριση "+c.pend+", ελεύθερες ~"+c.free+")";}).join(" · ")+
         ". Οι χώροι μετριούνται ξεχωριστά, δεν προστίθενται τυφλά.");
       return;
     }

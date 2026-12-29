@@ -309,7 +309,7 @@
         <span class="dish">Κρασιά Qvevri</span>
       </div>
     </div>
-    <img src="feast.webp" loading="lazy" fetchpriority="low" decoding="async" alt="Ζωγραφισμένο γεωργιανό τραπέζι με χατσαπούρι, χινκάλι, σουβλάκια μτσβάντι, πήλινο αμφορέα qvevri και ποτήρια κρασί" />
+    <img src="icon.svg" data-feast="1" loading="lazy" fetchpriority="low" decoding="async" alt="Ζωγραφισμένο γεωργιανό τραπέζι με χατσαπούρι, χινκάλι, σουβλάκια μτσβάντι, πήλινο αμφορέα qvevri και ποτήρια κρασί" />
   </section>
   <nav class="pres-menu" aria-label="Οθόνες παρουσίασης">
     <button type="button" data-pres-open="chat"><svg class="lic" aria-hidden="true"><use href="#i-chat"></use></svg><b>Chat πελάτη</b><small>Προσομοίωση: WhatsApp, κλήση, SMS, email</small></button>
@@ -808,5 +808,5 @@
 <script src="app8.js"></script>
 <script src="app9.js"></script>
 
-<script>if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload();});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script><script src="feast.js"></script></body>
+<script>if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;const go=()=>location.reload();const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value){a.addEventListener('blur',go,{once:true});setTimeout(go,15000);}else go();});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script><script src="feast.js"></script></body>
 </html>
