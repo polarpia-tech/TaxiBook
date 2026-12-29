@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07110D">
+<title>Μάντρες Αυτοκινήτων — Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#07110D;--card:#0E1D16;--raise:#14271E;--gold:#D9A94E;--text:#F4F7F4;--muted:#A9BDB0;--green:#3ECF8E;--amber:#F2C14E;--red:#FF7A6B;--blue:#6BB8FF;--grey:#8A9A90;--radius:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0}
+input,select{font:inherit}
+header{padding:16px 16px 8px;display:flex;align-items:flex-start;gap:10px}
+header h1{font-size:1.35rem;margin:0;line-height:1.15}
+header .sub{color:var(--muted);font-size:.88rem;margin-top:3px}
+.demo-badge{margin-left:auto;background:rgba(217,169,78,.16);color:var(--gold);border:1px solid rgba(217,169,78,.45);padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
+main{flex:1;padding:6px 16px 16px;overflow-y:auto}
+.search{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--card);color:var(--text);font-size:1rem;outline:none}
+.search:focus{border-color:var(--gold)}
+.lots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lot{background:var(--card);border-radius:var(--radius);padding:14px;text-align:left;color:var(--text);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.lot.sel{outline:2px solid var(--gold)}
+.lot b{font-size:1.05rem}
+.lot .count{font-size:2rem;font-weight:900;line-height:1.1}
+.lot .zones{color:var(--muted);font-size:.82rem;line-height:1.45}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--raise);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;font-size:.9rem}
+.chip.sel{background:var(--gold);color:#141005}
+.car{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--text);border-radius:var(--radius);padding:12px;margin:0 0 10px;box-shadow:0 14px 34px rgba(0,0,0,.4);align-items:center}
+.car .photo{flex:0 0 86px;height:64px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#1B3527,#0A1710)}
+.car .photo svg{width:70px;height:38px}
+.car h3{margin:0;font-size:1.02rem;line-height:1.2}
+.car .meta{color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:800;margin-top:5px}
+.b-lot{background:rgba(217,169,78,.16);color:var(--gold)}
+.b-ok{background:rgba(62,207,142,.16);color:var(--green)}
+.b-wait{background:rgba(242,193,78,.16);color:var(--amber)}
+.b-bad{background:rgba(255,122,107,.16);color:var(--red)}
+.b-grey{background:rgba(138,154,144,.2);color:#C4D2C8}
+.b-blue{background:rgba(107,184,255,.16);color:var(--blue)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;line-height:1.5}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,23,16,.96);border-top:1px solid rgba(255,255,255,.06)}
+nav button{background:transparent;color:var(--muted);padding:9px 2px;border-radius:14px;font-size:.82rem;font-weight:800;position:relative}
+nav button.sel{background:rgba(217,169,78,.18);color:var(--gold)}
+nav .dot{position:absolute;top:4px;right:calc(50% - 22px);background:var(--red);color:#1A0505;border-radius:999px;font-size:.68rem;padding:0 6px;font-weight:900}
+footer{padding:4px 16px 8px;text-align:center;color:var(--grey);font-size:.74rem;line-height:1.5}
+.sheet{position:fixed;inset:0;background:rgba(3,7,5,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.sheet-card{background:var(--card);width:min(430px,100%);max-height:94dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet-card h2{margin:4px 0 2px;font-size:1.3rem}
+.big-photo{height:150px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#1B3527,#0A1710);margin-bottom:12px}
+.big-photo svg{width:210px;height:104px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kv div{background:var(--raise);border-radius:14px;padding:10px 12px}
+.kv small{display:block;color:var(--muted);font-size:.76rem}
+.kv b{font-size:.96rem}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:900;font-size:1rem;margin-top:10px}
+.btn-gold{background:linear-gradient(145deg,#EBC26E,var(--gold));color:#141005}
+.btn-green{background:linear-gradient(145deg,#57E3A3,var(--green));color:#04150C}
+.btn-dark{background:var(--raise);color:var(--text)}
+.btn-red{background:transparent;color:var(--red);border:1.5px solid rgba(255,122,107,.6)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .btn{margin-top:10px}
+.hist{margin:14px 0 4px}
+.hist h4{margin:0 0 8px}
+.hist li{color:var(--muted);line-height:1.55;font-size:.92rem}
+.hist ul{margin:0;padding-left:20px}
+.close-x{float:right;background:var(--raise);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:1.05rem}
+label.f{display:block;margin-top:12px;color:var(--muted);font-weight:700;font-size:.9rem}
+label.f input,label.f select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--raise);color:var(--text);outline:none}
+label.f input:focus,label.f select:focus{border-color:var(--gold)}
+.alert{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 14px 34px rgba(0,0,0,.4);line-height:1.5}
+.alert b{display:block}
+.alert span{color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:#173325;color:var(--text);padding:13px 18px;border-radius:16px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:92vw;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.gate-anim{text-align:center;padding:10px 0 2px;color:var(--gold);font-weight:900;min-height:26px}
+h2.sec{font-size:1.2rem;margin:8px 0 12px}
+.note{color:var(--muted);line-height:1.55;font-size:.92rem}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Μάντρες Αυτοκινήτων</h1>
+    <div class="sub">Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες</div>
+    <div class="sub" id="roleLine">Ρόλος: Ιδιοκτήτης</div>
+  </div>
+  <span class="demo-badge">DEMO</span>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  Demo παρουσίασης — προσομοίωση, χωρίς πραγματικό hardware/backend.<br>
+  Έκδοση demo v1 · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+</footer>
+
+<nav id="nav">
+  <button data-tab="cars" class="sel">🚗 Αυτοκίνητα</button>
+  <button data-tab="lots">🅿️ Μάντρες</button>
+  <button data-tab="alerts">🔔 Ειδοποιήσεις<span class="dot" id="alertDot" hidden></span></button>
+  <button data-tab="more">••• Άλλα</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS="mantra-demo-v1";
+function nowT(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function seed(){return {
+ tags:[
+  {id:"TAG-01",battery:92,carId:"c1"},{id:"TAG-02",battery:88,carId:"c2"},{id:"TAG-03",battery:76,carId:"c3"},
+  {id:"TAG-04",battery:81,carId:"c4"},{id:"TAG-05",battery:64,carId:"c5"},{id:"TAG-06",battery:90,carId:"c6"},
+  {id:"TAG-07",battery:12,carId:"c7"},{id:"TAG-08",battery:85,carId:"c8"},{id:"TAG-09",battery:79,carId:"c9"},
+  {id:"TAG-10",battery:95,carId:"c10"},{id:"TAG-11",battery:100,carId:null},{id:"TAG-12",battery:100,carId:null}
+ ],
+ cars:[
+  {id:"c1",model:"VW Golf 1.5 TSI",color:"Μαύρο",hex:"#2B2F33",year:2021,vin:"WVWZZZAUZMW384721",folder:"Φ-1042",lot:"Β",zone:"Σειρά 3",status:"Διαθέσιμο",tag:"TAG-01",bleMin:2,last:"Μπήκε Μάντρα Β · σήμερα 09:14",hist:["Σήμερα 09:14 — Πύλη Β: είσοδος, BLE Σειρά 3","Σήμερα 08:40 — Πύλη Α: έξοδος","Χθες 17:22 — BLE επιβεβαίωση Μάντρα Α, Σειρά 1"]},
+  {id:"c2",model:"BMW 320d",color:"Λευκό",hex:"#E8ECEA",year:2020,vin:"WBA5R1108KAJ90214",folder:"Φ-1037",lot:"Α",zone:"Σειρά 1",status:"Διαθέσιμο",tag:"TAG-02",bleMin:1,last:"BLE επιβεβαίωση Μάντρα Α · πριν 1 λεπτό",hist:["Σήμερα 10:02 — BLE Μάντρα Α, Σειρά 1","Χθες 15:48 — Πύλη Α: είσοδος"]},
+  {id:"c3",model:"Audi A4 Avant",color:"Γκρι",hex:"#7C858C",year:2019,vin:"WAUZZZF49KA071553",folder:"Φ-1029",lot:"Α",zone:"Σειρά 2",status:"Κρατημένο",tag:"TAG-03",bleMin:4,last:"BLE επιβεβαίωση Μάντρα Α · πριν 4 λεπτά",hist:["Σήμερα 09:31 — Κατάσταση: Κρατημένο","Χθες 12:10 — Πύλη Α: είσοδος"]},
+  {id:"c4",model:"Mercedes C 200",color:"Ασημί",hex:"#C9CFD2",year:2022,vin:"W1KAF4HB3NR118906",folder:"Φ-1051",lot:"Β",zone:"Σειρά 1",status:"Διαθέσιμο",tag:"TAG-04",bleMin:3,last:"BLE επιβεβαίωση Μάντρα Β · πριν 3 λεπτά",hist:["Σήμερα 08:15 — Πύλη Β: είσοδος","Χθες 18:03 — Πύλη Α: έξοδος"]},
+  {id:"c5",model:"VW Polo",color:"Μπλε",hex:"#2E5FA3",year:2021,vin:"WVWZZZAWZMY063318",folder:"Φ-1048",lot:"Α",zone:"Σειρά 3",status:"Διαθέσιμο",tag:"TAG-05",bleMin:6,last:"BLE επιβεβαίωση Μάντρα Α · πριν 6 λεπτά",hist:["Χθες 16:40 — Πύλη Α: είσοδος"]},
+  {id:"c6",model:"Skoda Octavia",color:"Κόκκινο",hex:"#A63A32",year:2020,vin:"TMBJG7NE8L0157742",folder:"Φ-1033",lot:"Β",zone:"Σειρά 2",status:"Συνεργείο",tag:"TAG-06",bleMin:9,last:"BLE επιβεβαίωση Μάντρα Β · πριν 9 λεπτά",hist:["Σήμερα 07:55 — Κατάσταση: Συνεργείο","Χθες 14:26 — Πύλη Β: είσοδος"]},
+  {id:"c7",model:"Toyota Corolla",color:"Λευκό",hex:"#E8ECEA",year:2022,vin:"JTDBRBEEX0J041927",folder:"Φ-1055",lot:"Α",zone:"Σειρά 2",status:"Διαθέσιμο",tag:"TAG-07",bleMin:5,last:"BLE επιβεβαίωση Μάντρα Α · πριν 5 λεπτά",hist:["Χθες 11:18 — Πύλη Α: είσοδος","⚠ Μπαταρία tag χαμηλή (12%)"]},
+  {id:"c8",model:"Ford Focus",color:"Μαύρο",hex:"#2B2F33",year:2019,vin:"WF0NXXGCHNKY58261",folder:"Φ-1018",lot:"Έξω",zone:"Δοκιμή",status:"Δοκιμή",tag:"TAG-08",bleMin:null,last:"Πύλη Β: έξοδος · σήμερα 11:05 (δοκιμή)",hist:["Σήμερα 11:05 — Πύλη Β: έξοδος, κατάσταση Δοκιμή","Σήμερα 09:47 — BLE Μάντρα Β, Σειρά 3"]},
+  {id:"c9",model:"Opel Astra",color:"Πράσινο",hex:"#3E6B4F",year:2018,vin:"W0LBE6ED8JG094735",folder:"Φ-1009",lot:"Β",zone:"Σειρά 3",status:"Διαθέσιμο",tag:"TAG-09",bleMin:1500,last:"⚠ Tag σιωπηλό από χθες 16:20",hist:["Χθες 16:20 — Τελευταία BLE επιβεβαίωση Μάντρα Β","Χθες 10:02 — Πύλη Β: είσοδος"]},
+  {id:"c10",model:"Hyundai i30",color:"Γκρι",hex:"#7C858C",year:2021,vin:"TMAH2511AMJ228410",folder:"Φ-1060",lot:"Α",zone:"Σειρά 1",status:"Διαθέσιμο",tag:"TAG-10",bleMin:2,last:"BLE επιβεβαίωση Μάντρα Α · πριν 2 λεπτά",hist:["Σήμερα 09:58 — BLE Μάντρα Α, Σειρά 1","Χθες 17:44 — Πύλη Α: είσοδος"]}
+ ],
+ archive:[
+  {id:"a1",model:"VW Tiguan",color:"Μαύρο",year:2020,vin:"WVGZZZ5NZMW510284",folder:"Φ-0991",sold:"Πουλήθηκε 22/12/2026",tagFreed:"TAG-11"}
+ ]
+};}
+var S;
+try{S=JSON.parse(localStorage.getItem(LS))||seed();}catch(e){S=seed();}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+var tab="cars",lotFilter="Όλες",query="",statusFilter="Όλα";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function carSvg(hex){return '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 42 L18 28 Q20 24 28 23 L42 12 Q45 9 52 9 L74 9 Q82 9 88 15 L98 23 L108 26 Q114 28 114 36 L114 42 Q114 46 108 46 L100 46 A11 11 0 0 0 78 46 L44 46 A11 11 0 0 0 22 46 L12 46 Q8 46 8 42 Z" fill="'+hex+'" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="33" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><circle cx="89" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><path d="M46 22 L54 13 L72 13 L84 22 Z" fill="rgba(180,220,255,.45)"/></svg>';}
+function statusBadge(c){
+ if(c.bleMin!=null&&c.bleMin>720)return '<span class="badge b-bad">! Tag σιωπηλό</span>';
+ if(c.lot==="Έξω")return '<span class="badge b-wait">◷ Έξω · '+esc(c.status)+'</span>';
+ if(c.status==="Κρατημένο")return '<span class="badge b-wait">◷ Κρατημένο</span>';
+ if(c.status==="Συνεργείο")return '<span class="badge b-blue">🔧 Συνεργείο</span>';
+ return '<span class="badge b-ok">✓ Διαθέσιμο</span>';
+}
+function alerts(){
+ var a=[];
+ S.cars.forEach(function(c){
+  if(c.bleMin!=null&&c.bleMin>720)a.push({t:"! Tag σιωπηλό — "+c.model,s:c.folder+" · δηλώνεται Μάντρα "+c.lot+" "+c.zone+", χωρίς BLE επιβεβαίωση >24 ώρες. Έλεγχος tag/θέσης.",car:c.id});
+  var t=S.tags.filter(function(x){return x.id===c.tag;})[0];
+  if(t&&t.battery<20)a.push({t:"🔋 Χαμηλή μπαταρία tag — "+c.model,s:c.tag+" στο "+t.battery+"%. Αλλαγή μπαταρίας/tag.",car:c.id});
+  if(c.lot==="Έξω"&&c.status==="Διαθέσιμο")a.push({t:"! Έξω χωρίς κατάσταση — "+c.model,s:c.folder+" βγήκε από πύλη χωρίς δοκιμή/παράδοση.",car:c.id});
+ });
+ return a;
+}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2600);}
+function counts(lot){return S.cars.filter(function(c){return c.lot===lot;}).length;}
+function zoneCounts(lot){var z={};S.cars.forEach(function(c){if(c.lot===lot)z[c.zone]=(z[c.zone]||0)+1;});return Object.keys(z).sort().map(function(k){return k+": "+z[k];}).join(" · ")||"—";}
+function matches(c){
+ if(lotFilter!=="Όλες"&&c.lot!==lotFilter)return false;
+ if(statusFilter!=="Όλα"&&c.status!==statusFilter)return false;
+ if(!query)return true;
+ var q=query.toLowerCase();
+ return (c.model+" "+c.color+" "+c.vin+" "+c.vin.slice(-6)+" "+c.folder+" "+c.tag+" Μάντρα "+c.lot+" "+c.zone).toLowerCase().indexOf(q)>-1;
+}
+function carCard(c){
+ return '<button class="car" data-car="'+c.id+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
+ '<h3>'+esc(c.model)+' · '+esc(c.color)+'</h3>'+
+ '<span class="meta">'+c.year+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(c.folder)+' · '+esc(c.tag)+'<br>'+esc(c.last)+'</span><br>'+
+ '<span class="badge b-lot">📍 '+(c.lot==="Έξω"?"Έξω":("Μάντρα "+c.lot+" · "+esc(c.zone)))+'</span> '+statusBadge(c)+
+ '</span></button>';
+}
+function render(){
+ var m=document.getElementById("main"),h="";
+ var al=alerts(),dot=document.getElementById("alertDot");
+ dot.hidden=!al.length;dot.textContent=al.length;
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("sel",b.dataset.tab===tab);});
+ if(tab==="cars"||tab==="lots"){
+  h+='<input class="search" id="q" type="search" placeholder="🔍 Αναζήτηση: Golf μαύρο, VIN, φάκελος…" value="'+esc(query)+'">';
+  h+='<div class="lots">'+
+   '<button class="lot'+(lotFilter==="Α"?" sel":"")+'" data-lot="Α"><b>🅿️ Μάντρα Α</b><div class="count">'+counts("Α")+'</div><div class="zones">'+zoneCounts("Α")+'</div></button>'+
+   '<button class="lot'+(lotFilter==="Β"?" sel":"")+'" data-lot="Β"><b>🅿️ Μάντρα Β</b><div class="count">'+counts("Β")+'</div><div class="zones">'+zoneCounts("Β")+'</div></button></div>';
+  h+='<div class="chips">'+["Όλες","Α","Β","Έξω"].map(function(l){return '<button class="chip'+(lotFilter===l?" sel":"")+'" data-lotf="'+l+'">'+(l==="Όλες"?"Όλες":l==="Έξω"?"Έξω ("+counts("Έξω")+")":"Μάντρα "+l)+'</button>';}).join("")+
+     ["Όλα","Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].map(function(s){return '<button class="chip'+(statusFilter===s?" sel":"")+'" data-statusf="'+s+'">'+s+'</button>';}).join("")+'</div>';
+  var list=S.cars.filter(matches);
+  h+=list.length?list.map(carCard).join(""):'<div class="empty">Κανένα αυτοκίνητο δεν ταιριάζει.<br>Δοκίμασε μοντέλο, χρώμα, τελευταία 6 VIN ή φάκελο.</div>';
+  h+='<button class="btn btn-gold" id="addCarBtn">＋ Νέο αυτοκίνητο + tag</button>';
+ }else if(tab==="alerts"){
+  h+='<h2 class="sec">🔔 Ειδοποιήσεις</h2>';
+  h+=al.length?al.map(function(a){return '<div class="alert"><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span><button class="btn btn-dark" data-car="'+a.car+'">Άνοιξε αυτοκίνητο</button></div>';}).join("")
+   :'<div class="empty">✓ Καμία ειδοποίηση.<br>Όλα τα tags ακούγονται.</div>';
+  h+='<p class="note">Στο πραγματικό σύστημα: ειδοποίηση όταν αυτοκίνητο βγαίνει χωρίς κατάσταση, tag σιωπηλό &gt;24 ώρες, χαμηλή μπαταρία, πύλη/gateway offline.</p>';
+ }else{
+  var free=S.tags.filter(function(t){return !t.carId;});
+  h+='<h2 class="sec">••• Άλλα</h2>';
+  h+='<div class="alert"><b>🏷️ Tags</b><span>Σύνολο '+S.tags.length+' · σε αυτοκίνητα '+(S.tags.length-free.length)+' · ελεύθερα '+free.length+(free.length?" ("+free.map(function(t){return t.id;}).join(", ")+")":"")+'<br>Όταν πουληθεί αυτοκίνητο, tag επιστρέφει και ξαναχρησιμοποιείται.</span></div>';
+  h+='<div class="alert"><b>👤 Ρόλοι</b><span>Ιδιοκτήτης: όλα · Υπάλληλος: αναζήτηση/εγγραφή/κατάσταση · Πωλητής: μόνο ανάγνωση.<br>Demo: είσαι Ιδιοκτήτης.</span></div>';
+  h+='<h2 class="sec">🗄️ Αρχείο πωλημένων</h2>';
+  h+=S.archive.length?S.archive.map(function(c){return '<div class="alert"><b>'+esc(c.model)+' · '+esc(c.color)+' '+c.year+'</b><span>VIN …'+esc(c.vin.slice(-6))+' · '+esc(c.folder)+'<br>'+esc(c.sold)+' · tag '+esc(c.tagFreed)+' ελευθερώθηκε</span></div>';}).join("")
+   :'<div class="empty">Κανένα πωλημένο ακόμα.</div>';
+  h+='<button class="btn btn-dark" id="resetBtn">↺ Επαναφορά demo</button>';
+  h+='<p class="note">Πραγματικό σύστημα: RFID πύλες Α/Β καταγράφουν είσοδο/έξοδο, BLE δέκτες επιβεβαιώνουν μάντρα/ζώνη. Χωρίς πινακίδες, χωρίς QR, χωρίς GPS/SIM ανά αυτοκίνητο. Demo = προσομοίωση με δείγμα αυτοκινήτων.</p>';
+ }
+ m.innerHTML=h;
+ var q=document.getElementById("q");
+ if(q)q.addEventListener("input",function(){query=q.value;var pos=q.selectionStart;render();var nq=document.getElementById("q");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}});
+ m.querySelectorAll("[data-car]").forEach(function(b){b.addEventListener("click",function(){openCar(b.dataset.car);});});
+ m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);render();});});
+ m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;render();});});
+ m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;render();});});
+ var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){S=seed();save();lotFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Demo επαναφέρθηκε");});
+}
+function openSheet(html){document.getElementById("sheetCard").innerHTML=html;document.getElementById("sheet").classList.add("open");}
+function closeSheet(){document.getElementById("sheet").classList.remove("open");}
+document.getElementById("sheet").addEventListener("click",function(e){if(e.target.id==="sheet")closeSheet();});
+function openCar(id){
+ var c=S.cars.filter(function(x){return x.id===id;})[0];if(!c)return;
+ var other=c.lot==="Α"?"Β":"Α";
+ var tag=S.tags.filter(function(t){return t.id===c.tag;})[0];
+ openSheet(
+  '<button class="close-x" onclick="closeSheet()">✕</button>'+
+  '<div class="big-photo">'+carSvg(c.hex)+'</div>'+
+  '<h2>'+esc(c.model)+'</h2><div class="note">'+esc(c.color)+' · '+c.year+' · χωρίς πινακίδες</div>'+
+  '<div><span class="badge b-lot">📍 '+(c.lot==="Έξω"?"Έξω":("Μάντρα "+c.lot+" · "+esc(c.zone)))+'</span> '+statusBadge(c)+'</div>'+
+  '<div class="kv">'+
+   '<div><small>VIN</small><b>…'+esc(c.vin.slice(-6))+'</b></div>'+
+   '<div><small>Φάκελος</small><b>'+esc(c.folder)+'</b></div>'+
+   '<div><small>Tag κλειδιού</small><b>'+esc(c.tag)+(tag?" · 🔋 "+tag.battery+"%":"")+'</b></div>'+
+   '<div><small>BLE επιβεβαίωση</small><b>'+(c.bleMin==null?"— έξω":c.bleMin>720?"⚠ >24 ώρες":"πριν "+c.bleMin+" λεπτά")+'</b></div>'+
+  '</div>'+
+  '<div class="note">'+esc(c.last)+'</div>'+
+  '<div class="gate-anim" id="gateAnim"></div>'+
+  (c.lot!=="Έξω"
+    ? '<button class="btn btn-gold" id="moveBtn">🚧 Προσομοίωση πύλης: μετακίνηση Μάντρα '+c.lot+' → '+other+'</button>'+
+      '<div class="row2"><button class="btn btn-dark" id="zoneBtn">📡 BLE: αλλαγή σειράς</button><button class="btn btn-dark" id="outBtn">🚗 Έξοδος για δοκιμή</button></div>'
+    : '<button class="btn btn-gold" id="backBtn">🚧 Προσομοίωση πύλης: επιστροφή Μάντρα Α</button>')+
+  '<div class="row2"><button class="btn btn-dark" id="statusBtn">Κατάσταση: '+esc(c.status)+' ↻</button><button class="btn btn-red" id="soldBtn">✓ Πουλήθηκε</button></div>'+
+  '<div class="hist"><h4>Ιστορικό κινήσεων</h4><ul>'+c.hist.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>'
+ );
+ var mv=document.getElementById("moveBtn");
+ if(mv)mv.addEventListener("click",function(){
+   var g=document.getElementById("gateAnim");g.textContent="🚧 Πύλη "+c.lot+": έξοδος… → Πύλη "+other+": είσοδος…";
+   mv.disabled=true;
+   setTimeout(function(){
+     var from=c.lot;c.lot=other;c.zone="Σειρά "+(1+Math.floor(Math.random()*3));c.bleMin=0;
+     c.last="Μπήκε Μάντρα "+other+" · σήμερα "+nowT();
+     c.hist.unshift("Σήμερα "+nowT()+" — Πύλη "+other+": είσοδος, BLE "+c.zone);
+     c.hist.unshift("Σήμερα "+nowT()+" — Πύλη "+from+": έξοδος");
+     save();render();openCar(c.id);toast("📍 "+c.model+" → Μάντρα "+other+", "+c.zone);
+   },900);
+ });
+ var zb=document.getElementById("zoneBtn");
+ if(zb)zb.addEventListener("click",function(){
+   var n=parseInt(c.zone.replace(/\D/g,""),10)||1;n=n%3+1;c.zone="Σειρά "+n;c.bleMin=0;
+   c.last="BLE επιβεβαίωση Μάντρα "+c.lot+" · μόλις τώρα";
+   c.hist.unshift("Σήμερα "+nowT()+" — BLE Μάντρα "+c.lot+", "+c.zone);
+   save();render();openCar(c.id);toast("📡 BLE ζώνη: Μάντρα "+c.lot+", "+c.zone);
+ });
+ var ob=document.getElementById("outBtn");
+ if(ob)ob.addEventListener("click",function(){
+   c.hist.unshift("Σήμερα "+nowT()+" — Πύλη "+c.lot+": έξοδος, κατάσταση Δοκιμή");
+   c.lot="Έξω";c.zone="Δοκιμή";c.status="Δοκιμή";c.bleMin=null;c.last="Πύλη: έξοδος · σήμερα "+nowT()+" (δοκιμή)";
+   save();render();openCar(c.id);toast("🚗 Έξω για δοκιμή");
+ });
+ var bb=document.getElementById("backBtn");
+ if(bb)bb.addEventListener("click",function(){
+   c.lot="Α";c.zone="Σειρά 1";c.status="Διαθέσιμο";c.bleMin=0;c.last="Μπήκε Μάντρα Α · σήμερα "+nowT();
+   c.hist.unshift("Σήμερα "+nowT()+" — Πύλη Α: είσοδος, BLE Σειρά 1");
+   save();render();openCar(c.id);toast("📍 Επιστροφή Μάντρα Α, Σειρά 1");
+ });
+ document.getElementById("statusBtn").addEventListener("click",function(){
+   var order=["Διαθέσιμο","Κρατημένο","Συνεργείο"];
+   c.status=order[(order.indexOf(c.status)+1)%order.length];
+   c.hist.unshift("Σήμερα "+nowT()+" — Κατάσταση: "+c.status);
+   save();render();openCar(c.id);
+ });
+ document.getElementById("soldBtn").addEventListener("click",function(){
+   if(!confirm("Πουλήθηκε το "+c.model+";\nΤο tag "+c.tag+" θα ελευθερωθεί για επόμενο αυτοκίνητο."))return;
+   var t=S.tags.filter(function(x){return x.id===c.tag;})[0];if(t){t.carId=null;t.battery=100;}
+   S.archive.unshift({id:c.id,model:c.model,color:c.color,year:c.year,vin:c.vin,folder:c.folder,sold:"Πουλήθηκε σήμερα "+nowT(),tagFreed:c.tag});
+   S.cars=S.cars.filter(function(x){return x.id!==c.id;});
+   save();closeSheet();render();toast("✓ Πουλήθηκε · "+c.tag+" ελεύθερο για νέο αυτοκίνητο");
+ });
+}
+function openAdd(){
+ var free=S.tags.filter(function(t){return !t.carId;});
+ openSheet(
+  '<button class="close-x" onclick="closeSheet()">✕</button>'+
+  '<h2>＋ Νέο αυτοκίνητο</h2><div class="note">Εγγραφή μία φορά: στοιχεία + δέσιμο ελεύθερου tag κλειδιού.</div>'+
+  '<label class="f">Μάρκα / μοντέλο<input id="fModel" placeholder="π.χ. VW Golf"></label>'+
+  '<label class="f">Χρώμα<select id="fColor"><option>Μαύρο</option><option>Λευκό</option><option>Γκρι</option><option>Ασημί</option><option>Μπλε</option><option>Κόκκινο</option><option>Πράσινο</option></select></label>'+
+  '<div class="row2"><label class="f">Έτος<input id="fYear" type="number" value="2021"></label>'+
+  '<label class="f">Μάντρα<select id="fLot"><option>Α</option><option>Β</option></select></label></div>'+
+  '<label class="f">VIN<input id="fVin" placeholder="π.χ. WVWZZZ…123456"></label>'+
+  '<label class="f">Αριθμός φακέλου<input id="fFolder" placeholder="π.χ. Φ-1061"></label>'+
+  '<label class="f">Ελεύθερο tag<select id="fTag">'+(free.length?free.map(function(t){return '<option>'+t.id+'</option>';}).join(""):'<option value="">— κανένα ελεύθερο tag —</option>')+'</select></label>'+
+  '<button class="btn btn-green" id="saveCar">✓ Αποθήκευση + δέσιμο tag</button>'
+ );
+ document.getElementById("saveCar").addEventListener("click",function(){
+  var model=document.getElementById("fModel").value.trim();
+  var tagId=document.getElementById("fTag").value;
+  if(!model){alert("Γράψε μάρκα/μοντέλο.");return;}
+  if(!tagId){alert("Κανένα ελεύθερο tag. Πούλησε/ελευθέρωσε ένα πρώτα.");return;}
+  var hexMap={"Μαύρο":"#2B2F33","Λευκό":"#E8ECEA","Γκρι":"#7C858C","Ασημί":"#C9CFD2","Μπλε":"#2E5FA3","Κόκκινο":"#A63A32","Πράσινο":"#3E6B4F"};
+  var color=document.getElementById("fColor").value;
+  var id="c"+Date.now();
+  var vin=document.getElementById("fVin").value.trim()||("VIN"+Math.floor(100000+Math.random()*900000));
+  var lot=document.getElementById("fLot").value;
+  S.cars.unshift({id:id,model:model,color:color,hex:hexMap[color]||"#7C858C",year:parseInt(document.getElementById("fYear").value,10)||2021,
+   vin:vin,folder:document.getElementById("fFolder").value.trim()||"Φ-νέο",lot:lot,zone:"Σειρά 1",status:"Διαθέσιμο",tag:tagId,bleMin:0,
+   last:"Εγγραφή + tag "+tagId+" · σήμερα "+nowT(),hist:["Σήμερα "+nowT()+" — Εγγραφή, tag "+tagId+" δέθηκε, Μάντρα "+lot+" Σειρά 1"]});
+  var t=S.tags.filter(function(x){return x.id===tagId;})[0];if(t)t.carId=id;
+  save();closeSheet();tab="cars";lotFilter="Όλες";query="";render();toast("✓ "+model+" · "+tagId+" · Μάντρα "+lot);
+ });
+}
+document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;render();});});
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>
