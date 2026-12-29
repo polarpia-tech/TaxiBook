@@ -46,21 +46,58 @@ function emitAlazani(name, detail){
 }
 
 /* ---------- sound ---------- */
+/* One bounded alert engine for every notification point. Sound is ON at
+   every app open (Pavlos's rule); the chosen tone/volume/repeats persist.
+   Browsers still require one user gesture before audio can start, so the
+   first tap/key anywhere unlocks it automatically. */
+var LS_SOUND_CHOICE = "alazaniDemoSoundChoiceV1";
+var LS_SOUND_VOLUME = "alazaniDemoSoundVolumeV1";
+var LS_SOUND_REPEATS = "alazaniDemoSoundRepeatsV1";
+var SOUND_CHOICES = ["bell", "beep", "phone", "soft", "strong"];
 var audioCtx = null;
-var soundOn = lsGet(LS_SOUND) === "1";
-var alertTimer = null, alertNodes = [], alertTestPlaying = false, alertPlaysLeft = 0;
+var soundOn = true;
+var soundChoice = SOUND_CHOICES.indexOf(lsGet(LS_SOUND_CHOICE)) > -1 ? lsGet(LS_SOUND_CHOICE) : "bell";
+var soundVolume = Math.min(100, Math.max(20, parseInt(lsGet(LS_SOUND_VOLUME), 10) || 80));
+var soundRepeats = [1,2,3,5].indexOf(parseInt(lsGet(LS_SOUND_REPEATS), 10)) > -1
+  ? parseInt(lsGet(LS_SOUND_REPEATS), 10) : 3;
+var alertTimer = null, alertStopTimer = null, alertNodes = [];
+var alertTestPlaying = false, alertActive = false, alertGeneration = 0;
+var pendingAlert = null;
+lsSet(LS_SOUND, "1");
 function ensureAudio(){
   if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
-  if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e){} }
+  if (audioCtx && audioCtx.state === "suspended") {
+    try {
+      var pr = audioCtx.resume();
+      if (pr && pr.then) pr.then(function(){
+        if (pendingAlert && soundOn) { var p = pendingAlert; pendingAlert = null; chime(p.important, p.opts); }
+      }).catch(function(){});
+    } catch(e){}
+  }
   return audioCtx;
+}
+function syncSoundSettings(){
+  document.querySelectorAll("[data-sound-choice]").forEach(function(b){
+    var on = b.getAttribute("data-sound-choice") === soundChoice;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  var vol = $("soundVolume"); if (vol) vol.value = String(soundVolume);
+  var volOut = $("soundVolumeValue"); if (volOut) volOut.textContent = soundVolume + "%";
+  var rep = $("soundRepeats"); if (rep) rep.value = String(soundRepeats);
+  var silence = $("silenceAlertBtn");
+  if (silence) {
+    silence.disabled = !alertActive;
+    silence.textContent = alertActive ? "Σίγαση ειδοποίησης" : "Καμία ειδοποίηση τώρα";
+  }
 }
 function applySoundButton(){
   var b = $("soundBtn"); if (!b) return;
   b.classList.toggle("on", soundOn);
-  /* label and width never change, so the top bar cannot overflow;
-     the gold colour + aria-pressed carry the on/off state */
   b.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  b.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων";
+  b.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων: κλειστός για αυτή τη συνεδρία";
+  var w = b.querySelector(".sound-word"); if (w) w.textContent = soundOn ? "Ήχος ✓" : "Ήχος";
+  syncSoundSettings();
 }
 function setNotificationSound(on, opts){
   opts = opts || {};
@@ -68,105 +105,156 @@ function setNotificationSound(on, opts){
   lsSet(LS_SOUND, soundOn ? "1" : "0");
   applySoundButton();
   if (soundOn) { ensureAudio(); if (opts.preview !== false) chime(false); }
-  else stopApprovalAlert();
+  else { pendingAlert = null; stopApprovalAlert("sound-off"); }
   emitAlazani("alazani:sound-changed", {soundOn: soundOn});
   return soundOn;
 }
 window.setNotificationSound = setNotificationSound;
 window.isNotificationSoundOn = function(){ return soundOn; };
+window.AlazaniSoundSettings = function(){
+  return {on: soundOn, choice: soundChoice, volume: soundVolume,
+          repeats: soundRepeats, active: alertActive, testing: alertTestPlaying};
+};
 if ($("soundBtn")) $("soundBtn").addEventListener("click", function(){
+  /* While an alert rings, the top button is the silence button first;
+     it does not switch sound off for the next booking. */
+  if (alertActive) { stopApprovalAlert("silence"); return; }
   setNotificationSound(!soundOn);
 });
 applySoundButton();
-/* A restored "on" preference cannot start audio before a user gesture;
-   unlock the context on the first gesture instead of chiming on load. */
-if (soundOn) {
-  var unlockAudio = function(){
-    ensureAudio();
-    document.removeEventListener("pointerdown", unlockAudio);
-    document.removeEventListener("keydown", unlockAudio);
-  };
-  document.addEventListener("pointerdown", unlockAudio);
-  document.addEventListener("keydown", unlockAudio);
-}
+var unlockAudio = function(){
+  ensureAudio();
+  document.removeEventListener("pointerdown", unlockAudio);
+  document.removeEventListener("keydown", unlockAudio);
+};
+document.addEventListener("pointerdown", unlockAudio);
+document.addEventListener("keydown", unlockAudio);
 function updateTestSoundButton(){
   var b = $("testSoundBtn"); if (!b) return;
   b.setAttribute("data-testing", alertTestPlaying ? "true" : "false");
   var sm = b.querySelector("small");
   if (sm) sm.textContent = alertTestPlaying
     ? "Δοκιμή ήχου σε εξέλιξη — πάτα ξανά για διακοπή"
-    : (soundOn ? "Ήχος ενεργός — πάτα για δοκιμή" : "Πάτα για ενεργοποίηση και δοκιμή ήχου");
+    : "Ήχος ενεργός — πάτα για δοκιμή";
+  syncSoundSettings();
 }
 function stopApprovalAlert(){
-  if (alertTimer) { clearInterval(alertTimer); alertTimer = null; }
-  alertPlaysLeft = 0;
-  alertNodes.forEach(function(n){ try { n.stop(); } catch(e){} });
+  alertGeneration++;
+  if (alertTimer) { clearTimeout(alertTimer); alertTimer = null; }
+  if (alertStopTimer) { clearTimeout(alertStopTimer); alertStopTimer = null; }
+  alertNodes.forEach(function(n){ try { n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
   alertNodes = [];
-  if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
+  alertActive = false;
+  if (navigator.vibrate) { try { navigator.vibrate(0); } catch(e){} }
+  if (alertTestPlaying) alertTestPlaying = false;
+  updateTestSoundButton();
 }
 window.stopApprovalAlert = stopApprovalAlert;
+window.silenceAlert = stopApprovalAlert;
 window.isAlertSoundTesting = function(){ return alertTestPlaying; };
-function alertTone(freq, start, dur, gainVal){
+window.isAlertSoundActive = function(){ return alertActive; };
+function alertTone(freq, start, dur, gainVal, type){
   var o = audioCtx.createOscillator(), g = audioCtx.createGain(),
       comp = audioCtx.createDynamicsCompressor();
-  o.type = "triangle"; o.frequency.value = freq;
+  o.type = type || "sine"; o.frequency.value = freq;
+  var peak = Math.max(0.0001, gainVal * (soundVolume / 100));
   g.gain.setValueAtTime(0.0001, start);
-  g.gain.exponentialRampToValueAtTime(gainVal, start + 0.03);
-  g.gain.setValueAtTime(gainVal, start + dur - 0.08);
+  g.gain.exponentialRampToValueAtTime(peak, start + 0.03);
+  g.gain.setValueAtTime(peak, Math.max(start + 0.03, start + dur - 0.08));
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   o.connect(g); g.connect(comp); comp.connect(audioCtx.destination);
   o.start(start); o.stop(start + dur + 0.05); alertNodes.push(o);
 }
+/* [frequency, offset seconds, duration, gain, oscillator type] */
+var SOUND_PATTERNS = {
+  bell:   [[880,0,.55,.42,"sine"],[1318,.02,.48,.20,"sine"],[1174,.38,.55,.38,"sine"],[1760,.40,.42,.16,"sine"]],
+  beep:   [[880,0,.16,.38,"square"],[880,.24,.16,.38,"square"],[1174,.48,.22,.38,"square"]],
+  phone:  [[440,0,.18,.34,"sine"],[480,0,.18,.34,"sine"],[440,.28,.18,.34,"sine"],[480,.28,.18,.34,"sine"],[440,.56,.24,.34,"sine"],[480,.56,.24,.34,"sine"]],
+  soft:   [[523,0,.42,.20,"sine"],[659,.34,.48,.18,"sine"]],
+  strong: [[784,0,.28,.58,"sawtooth"],[1046,.30,.28,.58,"sawtooth"],[1318,.60,.42,.62,"square"]]
+};
 function playAlert(important){
-  if (!soundOn || !audioCtx) return;
-  if (audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e){} }
-  var t = audioCtx.currentTime + 0.02;
-  if (important) [880,1174,880,1318].forEach(function(f,i){ alertTone(f, t + i * 0.34, 0.30, 0.55); });
-  else [784,1046,1318].forEach(function(f,i){ alertTone(f, t + i * 0.42, 0.38, 0.48); });
-  if (navigator.vibrate) navigator.vibrate(important ? [220,90,220,90,320] : [180,80,240]);
+  if (!soundOn || !audioCtx) return 0;
+  var pattern = SOUND_PATTERNS[soundChoice] || SOUND_PATTERNS.bell;
+  var t = audioCtx.currentTime + 0.02, end = 0;
+  pattern.forEach(function(n){
+    alertTone(n[0], t + n[1], n[2], n[3] * (important ? 1 : 0.82), n[4]);
+    end = Math.max(end, n[1] + n[2]);
+  });
+  if (navigator.vibrate) navigator.vibrate(important ? [180,80,180] : [140]);
+  return Math.round(end * 1000);
 }
-/* chime(true) repeats for an approval until stopped (owner opens
-   approvals / turns sound off). chime(true,{repeats:2,test:true}) is the
-   bounded, stoppable sound test. */
+/* Bounded everywhere: normal = once, important = chosen repeats (max 5),
+   then it stops by itself. A new alert replaces the old one; timers and
+   oscillators can never overlap or loop forever. */
 function chime(important, opts){
   opts = opts || {};
   if (!soundOn) return false;
   ensureAudio();
   if (!audioCtx) return false;
-  stopApprovalAlert();
-  playAlert(important);
-  var repeats = important ? (opts.repeats != null ? opts.repeats : 12) : 1;
-  if (opts.test) { alertTestPlaying = true; updateTestSoundButton(); setTimeout(updateTestSoundButton, 0); }
-  if (repeats > 1) {
-    alertPlaysLeft = repeats - 1;
-    alertTimer = setInterval(function(){
-      if (alertPlaysLeft <= 0) { stopApprovalAlert(); return; }
-      alertPlaysLeft--;
-      playAlert(true);
-      if (alertPlaysLeft <= 0) {
-        /* let the last pattern ring out, then clear the test state */
-        clearInterval(alertTimer); alertTimer = null;
-        setTimeout(function(){
-          if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
-        }, 1500);
-      }
-    }, 1700);
-  } else if (opts.test) {
-    setTimeout(function(){
-      if (alertTestPlaying) { alertTestPlaying = false; updateTestSoundButton(); }
-    }, 1600);
+  if (audioCtx.state === "suspended") {
+    pendingAlert = {important: !!important, opts: opts};
+    return true;
   }
+  stopApprovalAlert();
+  var generation = alertGeneration;
+  var repeats = important
+    ? Math.min(5, Math.max(1, opts.repeats != null ? opts.repeats : soundRepeats))
+    : 1;
+  alertActive = true;
+  alertTestPlaying = !!opts.test;
+  updateTestSoundButton();
+  var playsLeft = repeats;
+  function playOnce(){
+    if (generation !== alertGeneration || !soundOn) return;
+    var duration = playAlert(important);
+    playsLeft--;
+    if (playsLeft > 0) {
+      alertTimer = setTimeout(playOnce, Math.max(900, duration + 450));
+    } else {
+      alertStopTimer = setTimeout(function(){
+        if (generation === alertGeneration) stopApprovalAlert();
+      }, duration + 120);
+    }
+  }
+  playOnce();
   return true;
 }
-/* Press once: sound on (preference saved) + the real important pattern,
-   twice. Press again while it plays: stops immediately. It never leaves
-   the 12-repeat approval alarm running. */
 window.testAlertSound = function(){
   if (alertTestPlaying) { stopApprovalAlert(); return false; }
   ensureAudio();
   if (!soundOn) setNotificationSound(true, {preview: false});
-  return chime(true, {repeats: 2, test: true});
+  return chime(true, {repeats: 1, test: true});
 };
+window.previewAlertSound = function(choice){
+  if (SOUND_CHOICES.indexOf(choice) === -1) return false;
+  soundChoice = choice;
+  lsSet(LS_SOUND_CHOICE, choice);
+  if (!soundOn) setNotificationSound(true, {preview: false});
+  syncSoundSettings();
+  return chime(true, {repeats: 1, test: true});
+};
+document.querySelectorAll("[data-sound-choice]").forEach(function(b){
+  b.addEventListener("click", function(){ window.previewAlertSound(b.getAttribute("data-sound-choice")); });
+});
+if ($("soundVolume")) $("soundVolume").addEventListener("input", function(){
+  soundVolume = Math.min(100, Math.max(20, parseInt(this.value, 10) || 80));
+  lsSet(LS_SOUND_VOLUME, String(soundVolume));
+  syncSoundSettings();
+});
+if ($("soundVolume")) $("soundVolume").addEventListener("change", function(){
+  if (!soundOn) setNotificationSound(true, {preview: false});
+  chime(true, {repeats: 1, test: true});
+});
+if ($("soundRepeats")) $("soundRepeats").addEventListener("change", function(){
+  soundRepeats = [1,2,3,5].indexOf(parseInt(this.value, 10)) > -1 ? parseInt(this.value, 10) : 3;
+  lsSet(LS_SOUND_REPEATS, String(soundRepeats));
+  syncSoundSettings();
+});
+if ($("silenceAlertBtn")) $("silenceAlertBtn").addEventListener("click", function(){
+  stopApprovalAlert("silence");
+});
+syncSoundSettings();
 
 /* ---------- dates ---------- */
 function isoDate(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

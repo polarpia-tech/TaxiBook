@@ -34,7 +34,7 @@
     <button type="button" role="tab" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
     <button type="button" role="tab" id="modePres" aria-selected="false">Πελάτης</button>
   </div>
-  <button id="soundBtn" type="button" aria-pressed="false" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος</span></button>
+  <button id="soundBtn" type="button" class="on" aria-pressed="true" aria-label="Ήχος ειδοποιήσεων" title="Ήχος ειδοποιήσεων"><svg class="lic" aria-hidden="true"><use href="#i-volume"></use></svg> <span class="sound-word">Ήχος ✓</span></button>
   <button id="installBtn" type="button" hidden aria-label="Εγκατάσταση σαν εφαρμογή" title="Εγκατάσταση σαν εφαρμογή"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> <span class="install-word">Εγκατάσταση</span></button>
 </header>
 <div class="pin-lock" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -141,11 +141,11 @@
                 <div class="pin-msg" id="pinChangeMsg" role="status"></div>
                 <div class="order-actions"><button type="button" class="oa-bigbtn ghost" id="pinChangeCancel">Άκυρο</button><button type="submit" class="oa-bigbtn main">Αποθήκευση κωδικού</button></div>
               </form>
-              <div class="presentation-checklist" id="presentationChecklist"><b>Πριν την επίδειξη</b><span>1. Επαναφορά παρουσίασης</span><span id="checklistPin">2. PIN 1234</span><span>3. Ήχος πάνω δεξιά + ένταση κινητού</span><span>4. Δοκίμασε ήχο</span></div>
+              <div class="presentation-checklist" id="presentationChecklist"><b>Πριν την επίδειξη</b><span>1. Επαναφορά παρουσίασης</span><span id="checklistPin">2. PIN 1234</span><span>3. Ήχος ανοίγει μόνος του + ένταση κινητού</span><span>4. Δοκίμασε ήχο</span></div>
               <button type="button" class="more-item" id="resetPresentationBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-refresh"></use></svg></span><span><b>Επαναφορά παρουσίασης</b><small>Καθαρά δεδομένα, όπως στην αρχή</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" id="lockOwnerBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείδωμα</b><small>Κλείνει την οθόνη ιδιοκτήτριας</small></span><span class="chev">›</span></button>
               <div class="shop-info"><b>Restaurant Alazani Valley</b><span>Schmellerstraße 17, 80337 München</span><span>Δευ, Τετ–Σαβ 17:00–23:00 · Κυρ 14:00–23:00 · Τρίτη κλειστά · Αργίες: τηλέφωνο</span><span>Κύρια αίθουσα 62 · Lounge 26 · Βεράντα καλοκαίρι (χωρητικότητα προς επιβεβαίωση)</span><span><a href="tel:+4917670187478">0176 7018 7478</a> · <a href="mailto:kontakt@alazani-restaurant.de">kontakt@alazani-restaurant.de</a></span><span>U-Bahn Goetheplatz U3/U6 · πάρκινγκ γύρω δύσκολο</span></div>
-              <p class="more-note">Ήχος: πάτα πρώτα «Ήχος» πάνω δεξιά και ανέβασε ένταση κινητού. Σε σιωπηλή λειτουργία δεν παρακάμπτεται το κινητό.</p>
+              <p class="more-note">Ήχος: ανοίγει πάντα με την εφαρμογή· ανέβασε ένταση κινητού. Επιλογές ήχου: Άλλα → Ειδοποιήσεις. Σε σιωπηλή λειτουργία δεν παρακάμπτεται το κινητό.</p>
           </div>
           <p class="more-note">Τιμές μενού και κανόνες συστήματος δεν αλλάζουν από εδώ — τα ζητάς από εμάς, για να μη γίνει λάθος.</p>
         </section>
@@ -236,6 +236,29 @@
         </section>
         <section class="app-panel" data-panel="notifs" aria-label="Ειδοποιήσεις" hidden>
           <button type="button" class="screen-back" data-back>‹ Πίσω</button>
+          <div class="sound-settings" id="soundSettings">
+            <b>Ήχος ειδοποίησης</b>
+            <div class="sound-options" role="radiogroup" aria-label="Επιλογή ήχου">
+              <button type="button" data-sound-choice="bell" role="radio" aria-checked="true">Καμπάνα</button>
+              <button type="button" data-sound-choice="beep" role="radio" aria-checked="false">Μπιπ</button>
+              <button type="button" data-sound-choice="phone" role="radio" aria-checked="false">Τηλέφωνο</button>
+              <button type="button" data-sound-choice="soft" role="radio" aria-checked="false">Απαλός</button>
+              <button type="button" data-sound-choice="strong" role="radio" aria-checked="false">Δυνατός</button>
+            </div>
+            <label class="sound-setting-row">Ένταση <span id="soundVolumeValue">80%</span>
+              <input type="range" id="soundVolume" min="20" max="100" step="10" value="80">
+            </label>
+            <label class="sound-setting-row">Επαναλήψεις σημαντικής ειδοποίησης
+              <select class="oa-select" id="soundRepeats">
+                <option value="1">1 φορά</option>
+                <option value="2">2 φορές</option>
+                <option value="3" selected>3 φορές</option>
+                <option value="5">5 φορές</option>
+              </select>
+            </label>
+            <button type="button" class="oa-bigbtn ghost" id="silenceAlertBtn" disabled>Καμία ειδοποίηση τώρα</button>
+            <small>Ο ήχος ανοίγει πάντα όταν ανοίγει η εφαρμογή. Το πρώτο πάτημα οπουδήποτε τον ξεκλειδώνει στο κινητό. Μετά τις επαναλήψεις σταματάει μόνος του.</small>
+          </div>
           <div id="notifList"><div class="empty">Καμία ειδοποίηση ακόμα. Νέες κρατήσεις, ομάδες για έγκριση και αλλεργίες θα εμφανίζονται εδώ με ώρα.</div></div>
         </section>
         <section class="app-panel" data-panel="closeDay" aria-label="Κλείσιμο ημερομηνίας" hidden>

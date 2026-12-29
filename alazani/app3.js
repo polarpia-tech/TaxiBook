@@ -118,7 +118,7 @@
     var title = document.getElementById("appScreenTitle");
     if (title) title.textContent = TITLES[id] || "";
     if (id === "charts") renderCharts();
-    if (id === "approvals" && window.stopApprovalAlert) window.stopApprovalAlert();
+    if (["today","bookings","approvals","notifs","orders"].indexOf(id) > -1 && window.stopApprovalAlert) window.stopApprovalAlert();
     if (id === "notifs" && window.markNotifsSeen) window.markNotifsSeen();
     if (OA_SCREENS[id] && typeof OA !== "undefined") { OA.tab = id; oaRender(); }
     scheduleIdleReturn();

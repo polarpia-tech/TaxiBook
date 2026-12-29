@@ -1206,8 +1206,12 @@ function processComposerQueue(){
   var item = composerQueue.shift();
   busy = true;
   var reply;
+  if (item.speakBack) window._legacyCallBookingFinal = false;
   try { reply = engineReply(item.text, item.opts); }
   catch(e){ reply = T.el.fallback; }
+  if (item.speakBack && window._legacyCallBookingFinal) {
+    reply += /[\u0370-\u03ff]/.test(reply) ? " Ευχαριστούμε πολύ. Γεια σας!" : " Vielen Dank. Auf Wiederhören!";
+  }
   /* Follow the customer's language for the next voice recognition. */
   if (item.speakBack) setLang(isGreek(reply) ? "el-GR" : "de-DE", {keepCall: true});
   aiSay(reply).then(function(){
@@ -1260,6 +1264,10 @@ function greet(){
    Existing channel/mode buttons are also bound here as a safety net. */
 var callLang = "el-GR", recog = null, callActive = false, speaking = false;
 var _recogRestarts = 0, _recogStartedAt = 0, _speakTimer = null;
+window.addEventListener("alazani:reservation-added", function(e){
+  var r = e && e.detail && e.detail.reservation;
+  if (callActive && r && r.channel === "Κλήση") window._legacyCallBookingFinal = true;
+});
 function setMode(call){
   if ($("tabChat")) $("tabChat").classList.toggle("on", !call);
   if ($("tabCall")) $("tabCall").classList.toggle("on", call);
@@ -1314,6 +1322,11 @@ function speak(text){
     done = true;
     clearTimeout(_speakTimer);
     speaking = false;
+    if (window._legacyCallBookingFinal) {
+      window._legacyCallBookingFinal = false;
+      setTimeout(function(){ stopCall({clearHalf: true, reason: "booking-complete"}); }, 800);
+      return;
+    }
     listenAgain();
   }
   u.onend = finish;
@@ -1384,6 +1397,7 @@ function stopCall(opts){
   var wasActive = callActive;
   callActive = false;
   speaking = false;
+  window._legacyCallBookingFinal = false;
   clearTimeout(_speakTimer);
   if ($("micBtn")) {
     $("micBtn").classList.remove("live");

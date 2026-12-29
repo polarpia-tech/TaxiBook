@@ -82,7 +82,7 @@
     if(!sb)return;
     var on=sb.getAttribute("aria-pressed")==="true";
     var w=sb.querySelector(".sound-word");if(w)w.textContent=on?"Ήχος ✓":"Ήχος";
-    var ts=el("testSoundBtn");if(ts){var sm=ts.querySelector("small");if(sm)sm.textContent=on?"Ήχος ενεργός — πάτα για δοκιμή":"Πάτα για ενεργοποίηση και δοκιμή ήχου";}
+    var ts=el("testSoundBtn");if(ts){var sm=ts.querySelector("small");if(sm)sm.textContent="Ήχος ενεργός — πάτα για δοκιμή";}
   }
   if(sb){new MutationObserver(syncSound).observe(sb,{attributes:true,attributeFilter:["aria-pressed"]});syncSound();}
 

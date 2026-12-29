@@ -821,6 +821,7 @@
         :"Ταίριαξε με τελευταία παραγγελία "+(order?esc(order.supplier):"—")+". Αρχειοθετήθηκε στο αρχείο τιμολογίων.")
         +' Ειδοποίηση τιμής μόνο από +8% και πάνω, ίδιο προϊόν και ίδια μονάδα.</p>';
     el("invoiceResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(!exampleOnly&&alerts.length&&typeof notify==="function")notify("Προσοχή στο τιμολόγιο "+inv.supplier+": "+alerts.join(" · "),true);
     return record;
   }
   if(el("invoiceDemoBtn"))el("invoiceDemoBtn").addEventListener("click",function(){

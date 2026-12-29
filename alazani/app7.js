@@ -22,7 +22,7 @@
     if(channel==="SMS")add(el("smsThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. Γράψτε μου για κράτηση, π.χ. «Σάββατο 19:30 για 4 άτομα».");
     if(channel==="Email")add(el("emailThread"),"ai",greetWord()+"! Είμαι ο AI γραμματέας του Alazani Valley. Στείλτε μου θέμα και κείμενο με ημέρα, ώρα, άτομα και όνομα για κράτηση.");
   }
-  var timer=null,seconds=0,callActive=false,rec=null,callLang="el-GR";
+  var timer=null,seconds=0,callActive=false,rec=null,callLang="el-GR",callBookingFinal=false,callHangupTimer=null;
   function speakCall(text,done){
     if(!("speechSynthesis" in window)){if(done)done();return;}
     var u=new SpeechSynthesisUtterance(text);
@@ -31,6 +31,17 @@
     u.onend=function(){if(done)done();};u.onerror=function(){if(done)done();};
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }
+  function scheduleCallHangup(){
+    if(callHangupTimer)clearTimeout(callHangupTimer);
+    callHangupTimer=setTimeout(function(){
+      callHangupTimer=null;
+      if(callActive)el("callEnd").click();
+    },800);
+  }
+  window.addEventListener("alazani:reservation-added",function(e){
+    var r=e&&e.detail&&e.detail.reservation;
+    if(callActive&&r&&r.channel==="Κλήση")callBookingFinal=true;
+  });
   function listen(){
     if(!callActive)return;
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -55,7 +66,7 @@
     channel=channel||"WhatsApp";
     if(channel==="SMS"){greet("SMS");add(el("smsThread"),"ai",text);}
     else if(channel==="Email"){greet("Email");add(el("emailThread"),"ai",text);}
-    else if(channel==="Κλήση"){add(el("callThread"),"ai",text);if(callActive)speakCall(text,function(){if(callActive)listen();});}
+    else if(channel==="Κλήση"){add(el("callThread"),"ai",text);var finalReply=/Εγκρίθηκε|Απορρίφθηκε|bestätigt|abgelehnt/i.test(text);if(callActive)speakCall(text,function(){if(!callActive)return;if(finalReply)scheduleCallHangup();else listen();});}
     else if(typeof addMsg==="function")addMsg("ai",text);
   };
   window.resetAllConversations=function(){
@@ -105,6 +116,7 @@
     /* channel+subject go to the engine separately: an Email half-booking
        must never conflict/leak into WhatsApp/SMS/call pending state. */
     var reply;
+    if(channel==="Κλήση")callBookingFinal=false;
     try{reply=engineReply(text,{channel:channel,customerId:window.currentCustomerId||null,subject:subject||undefined});}
     catch(e){reply="Συγγνώμη, κάτι πήγε στραβά στην προσομοίωση. Δοκίμασε ξανά.";}
     var gen=generation[channel]||0,wasCall=channel==="Κλήση";
@@ -112,8 +124,18 @@
       sendInFlight[channel]=false;
       if(gen!==(generation[channel]||0))return;
       if(wasCall&&!callActive){var nq=(sendQueue[channel]||[]).shift();if(nq)send(channel,nq.thread,nq.text,nq.subject);return;}
+      var finalCall=wasCall&&callBookingFinal;
+      if(finalCall){
+        reply+=/[Ͱ-Ͽ]/.test(reply)
+          ?" Ευχαριστούμε πολύ. Γεια σας!"
+          :" Vielen Dank. Auf Wiederhören!";
+        callBookingFinal=false;
+      }
       add(thread,"ai",reply);
-      if(wasCall&&callActive)speakCall(reply,function(){if(callActive)listen();});
+      if(wasCall&&callActive)speakCall(reply,function(){
+        if(!callActive)return;
+        if(finalCall)scheduleCallHangup();else listen();
+      });
       var next=(sendQueue[channel]||[]).shift();if(next)send(channel,next.thread,next.text,next.subject);
     },350);
   }
@@ -169,7 +191,7 @@
     if(callActive)return;
     clearHalf("Κλήση"); /* a half-booking never leaks into the next call */
     generation["Κλήση"]=(generation["Κλήση"]||0)+1;
-    callActive=true;seconds=0;
+    callActive=true;seconds=0;callBookingFinal=false;if(callHangupTimer){clearTimeout(callHangupTimer);callHangupTimer=null;}
     el("callThread").innerHTML="";el("callThread").hidden=false;
     el("callForm").hidden=true;el("callMicStatus").hidden=true;
     el("callStart").hidden=true;el("callEnd").hidden=false;el("callEnd").disabled=false;
@@ -183,7 +205,8 @@
   });
   window.endChannelCall=function(){if(!callActive&&el("callStart")&&!el("callStart").hidden)return;el("callEnd").click();};
   el("callEnd").addEventListener("click",function(){
-    callActive=false;generation["Κλήση"]=(generation["Κλήση"]||0)+1;clearInterval(timer);
+    callActive=false;callBookingFinal=false;if(callHangupTimer){clearTimeout(callHangupTimer);callHangupTimer=null;}
+    generation["Κλήση"]=(generation["Κλήση"]||0)+1;clearInterval(timer);
     clearHalf("Κλήση");
     if(el("callInput"))el("callInput").value="";
     if(rec){try{rec.abort();}catch(e){}rec=null;}
