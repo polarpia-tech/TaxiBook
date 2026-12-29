@@ -1555,3 +1555,16 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .order-success .order-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .order-success .order-actions .oa-bigbtn{min-height:46px;padding:10px 8px;font-size:.95rem}
 @media(max-height:700px){.order-success{gap:3px;padding:10px 12px}.order-success-check{width:38px;height:38px;font-size:1.3rem}.order-success span{font-size:.84rem;line-height:1.25}}
+
+/* Invoices fit one phone screen with top controls */
+.invoice-box{padding:13px 14px}
+.invoice-box h3{font-size:1.22rem;margin:0 0 4px}
+.invoice-box p{font-size:.92rem;line-height:1.3;margin:0 0 9px}
+.invoice-box .oa-bigbtn{min-height:46px;padding:10px 12px;font-size:1rem}
+.invoice-box .invoice-actions{gap:8px}
+.invoice-box h4{font-size:1.02rem;margin:11px 0 5px}
+.invoice-archive,.invoice-prices{font-size:.92rem;line-height:1.35}
+.invoice-archive-item{padding:7px 0}
+.invoice-result{margin-top:9px;line-height:1.35;font-size:.92rem}
+.invoice-preview{max-height:180px;margin-top:9px}
+@media(max-height:700px){.invoice-box{padding:10px 12px}.invoice-box h3{font-size:1.12rem}.invoice-box p,.invoice-archive,.invoice-prices{font-size:.86rem}.invoice-box .oa-bigbtn{min-height:42px;padding:8px 10px;font-size:.94rem}.invoice-box h4{margin:8px 0 4px}}
