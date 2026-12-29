@@ -1626,3 +1626,12 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .pin-text-link:active{opacity:.72}
 .pin-footer{margin-top:auto;padding-top:8px;text-align:center;color:rgba(255,255,255,.58);font-size:.72rem;line-height:1.45}
 @media(max-height:760px){.pin-lock{gap:8px;padding-top:8px}.pin-card{padding:11px 16px 12px}.pin-outside-links{gap:4px}.pin-text-link{font-size:.94rem;padding:2px 5px}.pin-footer{font-size:.66rem;line-height:1.35;padding-top:4px}}
+
+/* PIN links inside card, modern text links */
+.pin-links{border-top:1px solid rgba(255,255,255,.10);margin-top:14px;padding-top:11px;display:grid;gap:5px;justify-items:center}
+.pin-links button{border:0;background:none;box-shadow:none;text-decoration:none;cursor:pointer;padding:4px 8px;font:inherit}
+.pin-link-customer{color:var(--gold);font-size:1.05rem;font-weight:850}
+.pin-link-recovery{color:var(--muted);font-size:.9rem;font-weight:700;white-space:nowrap}
+.pin-link-recovery small{font-size:.82em;font-weight:600;opacity:.85}
+.pin-links button:active{opacity:.65}
+@media(max-height:760px){.pin-links{margin-top:10px;padding-top:8px;gap:2px}.pin-link-customer{font-size:.98rem}.pin-link-recovery{font-size:.84rem}}
