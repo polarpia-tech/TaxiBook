@@ -114,6 +114,21 @@ h2.sec{font-size:1.2rem;margin:8px 0 12px}
 *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input,textarea,select,[contenteditable="true"]{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 img{ -webkit-user-drag:none; user-drag:none; }
+
+.pkg{background:var(--card);border-radius:24px;padding:18px;margin:0 0 12px;box-shadow:0 18px 42px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.06)}
+.pkg.pro{border-color:rgba(217,169,78,.65)}
+.pkg.ent{border-color:rgba(107,184,255,.65);background:linear-gradient(160deg,#10231B,#0B1B2A)}
+.pkg h3{margin:0;font-size:1.25rem}
+.pkg .price{font-size:1.45rem;font-weight:950;color:var(--gold);margin:8px 0 2px}
+.pkg.ent .price{color:var(--blue)}
+.pkg ul{margin:10px 0 0;padding-left:20px;color:var(--muted);line-height:1.6;font-size:.94rem}
+.pkg .tagline{color:var(--muted);line-height:1.5}
+.map-ph{height:150px;border-radius:18px;margin-top:12px;position:relative;overflow:hidden;background:linear-gradient(145deg,#132A1E,#0A1A2E);border:1px solid rgba(107,184,255,.35)}
+.map-ph:before,.map-ph:after{content:"";position:absolute;background:rgba(255,255,255,.14)}
+.map-ph:before{left:0;right:0;top:62%;height:10px;transform:rotate(-8deg)}
+.map-ph:after{top:0;bottom:0;left:58%;width:10px;transform:rotate(10deg)}
+.map-pin{position:absolute;z-index:2;background:var(--blue);color:#04101F;font-weight:950;border-radius:999px;padding:6px 10px;font-size:.82rem;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.map-label{position:absolute;z-index:2;color:#D8E6DC;font-size:.8rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -129,7 +144,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer>
-  Έκδοση v5 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v6 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -378,6 +393,10 @@ function render(){
  }else{
   var free=S.tags.filter(function(t){return !t.carId;});
   h+='<h2 class="sec">••• Άλλα</h2>';
+  h+='<h2 class="sec">📦 Πακέτα</h2><p class="note">Τιμές υπόθεση demo παρουσίασης — όχι προσφορά/υπόσχεση. Τελική τιμή μετά αυτοκίνητα, πύλες, ρεύμα/internet και pilot.</p>';
+  h+='<div class="pkg"><h3>Basic</h3><div class="tagline">Ξέρεις σε ποια μάντρα είναι κάθε αυτοκίνητο.</div><div class="price">Setup από 2.900 €</div><div class="note">+ 99 €/μήνα · hardware/tags χωριστά ή μέσα pilot</div><ul><li>RFID πύλες '+lotName("Α")+' / '+lotName("Β")+'</li><li>Αναζήτηση μοντέλο, χρώμα, VIN, φάκελος</li><li>Είσοδος/έξοδος και ιστορικό κινήσεων</li><li>Ειδοποίηση εκτός μάντρας πάνω από όριο</li><li>Πουλήθηκε → tag ελευθερώνεται/ξαναχρησιμοποιείται</li></ul></div>';
+  h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">Μάντρα + σειρά, μία ματιά, ζωντανά.</div><div class="price">Setup 4.900–7.900 €</div><div class="note">+ 149–249 €/μήνα</div><ul><li>Όλα Basic</li><li>Bluetooth δέκτες ζώνες: Σειρά 1 / 2 / 3</li><li>Ζωντανές κινήσεις και ειδοποιήσεις άφιξης/εξόδου</li><li>Tag σιωπηλό / χαμηλή μπαταρία</li><li>Ρόλοι Ιδιοκτήτης / Υπάλληλος / Πωλητής</li></ul></div>';
+  h+='<div class="pkg ent"><h3>🏢 Enterprise</h3><div class="tagline">Και εκτός μαντρών, για επιλεγμένα αυτοκίνητα.</div><div class="price">Setup από 7.900 €</div><div class="note">+ 249–399 €/μήνα · GPS/LTE tags + SIM χωριστά</div><ul><li>Όλα Pro</li><li>GPS/LTE tracker ή crowdsourced Bluetooth finder επιλεγμένα ακριβά αυτοκίνητα</li><li>Ζωντανή θέση εκτός μάντρας σε χάρτη</li><li>Ειδοποιήσεις κλοπής, δοκιμής, εκτός ζώνης/ώρας</li><li>Αναφορές, εξαγωγή δεδομένων, προτεραιότητα υποστήριξης</li></ul><div class="map-ph"><span class="map-label" style="left:12px;top:10px">🅿️ '+lotName("Α")+'</span><span class="map-label" style="right:12px;bottom:10px">🅿️ '+lotName("Β")+'</span><span class="map-pin" style="left:44%;top:38%">🚗 GPS · δοκιμή</span></div><p class="note">Χάρτης demo placeholder. Crowdsourced Bluetooth βρίσκει θέση μόνο όταν περάσουν συμβατά κινητά· ζωντανή διαδρομή θέλει GPS/LTE.</p></div>';
   h+='<div class="alert"><b>⏱ Όριο εκτός μάντρας</b><span>Αν αυτοκίνητο βγει και δεν μπει σε καμία μάντρα μέσα σε αυτό τον χρόνο, ηχητική + οπτική ειδοποίηση, feed και ιστορικό.</span><label class="f">Χρόνος ειδοποίησης<select id="outsideLimit"><option value="10">10 δευτερόλεπτα</option><option value="30">30 δευτερόλεπτα</option><option value="60">1 λεπτό</option><option value="300">5 λεπτά</option><option value="900">15 λεπτά</option><option value="1800">30 λεπτά</option><option value="3600">60 λεπτά</option></select></label></div>';
   h+='<div class="alert"><b>🅿️ Ονόματα μαντρών</b><span>Όνομα περιοχής για κάθε μάντρα/πύλη. Εσωτερικά IDs μένουν ίδια.</span><label class="f">Μάντρα 1<input id="lotNameA" maxlength="30" value="'+esc(lotName("Α"))+'"></label><label class="f">Μάντρα 2<input id="lotNameB" maxlength="30" value="'+esc(lotName("Β"))+'"></label><button class="btn btn-gold" id="saveLotNames">✓ Αποθήκευση ονομάτων</button></div>';
   h+='<div class="alert"><b>🏷️ Tags</b><span>Σύνολο '+S.tags.length+' · σε αυτοκίνητα '+(S.tags.length-free.length)+' · ελεύθερα '+free.length+(free.length?" ("+free.map(function(t){return t.id;}).join(", ")+")":"")+'<br>Όταν πουληθεί αυτοκίνητο, tag επιστρέφει και ξαναχρησιμοποιείται.</span></div>';
