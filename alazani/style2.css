@@ -1635,3 +1635,15 @@ textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);ou
 .pin-link-recovery small{font-size:.82em;font-weight:600;opacity:.85}
 .pin-links button:active{opacity:.65}
 @media(max-height:760px){.pin-links{margin-top:10px;padding-top:8px;gap:2px}.pin-link-customer{font-size:.98rem}.pin-link-recovery{font-size:.84rem}}
+
+
+/* PIN card centered in space above footer; equal-size text links */
+.pin-lock{justify-content:flex-start;gap:0}
+.pin-card{margin-top:auto}
+.pin-footer{margin-top:auto}
+.pin-links{gap:7px}
+.pin-links button{text-align:center;text-decoration:none!important}
+.pin-link-customer,.pin-link-recovery{font-size:1rem;line-height:1.3}
+.pin-link-customer{color:var(--gold);font-weight:850}
+.pin-link-recovery{color:var(--muted);font-weight:700;white-space:normal;max-width:100%}
+@media(max-height:760px){.pin-link-customer,.pin-link-recovery{font-size:.94rem}}
