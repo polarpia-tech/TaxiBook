@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07110D">
-<title>Μάντρες Αυτοκινήτων</title>
+<title>Bavarian Auto</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
@@ -156,7 +156,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <body>
 <header>
   <div>
-    <h1 id="appTitle">Μάντρες Αυτοκινήτων</h1>
+    <h1 id="appTitle">Bavarian Auto</h1>
     <div class="sub" id="appSub">Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες</div>
     <div class="sub" id="roleLine">🔒 Κλειδωμένο · βάλε PIN</div>
   </div>
@@ -169,7 +169,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v11 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v12 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -182,7 +182,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <div class="lock" id="lockScreen" role="dialog" aria-label="Κλείδωμα PIN">
  <div class="lock-card" id="lockCard">
   <div style="font-size:2rem">🅿️</div>
-  <h2 id="lockTitle">Μάντρες Αυτοκινήτων</h2>
+  <h2 id="lockTitle">Bavarian Auto</h2>
   <div class="sub" id="lockSub">Βάλε το PIN σου για είσοδο.<br>Moosach · Trudering</div>
   <div style="margin-top:12px"><select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select></div>
   <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
@@ -215,7 +215,7 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v11 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+footer:"Έκδοση v12 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
 lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
@@ -278,6 +278,7 @@ lotNamesTitle:"🅿️ Ονόματα μαντρών",lotNamesDesc:"Όνομα �
 lot1:"Μάντρα 1",lot2:"Μάντρα 2",saveNames:"✓ Αποθήκευση ονομάτων",changeOwnerOnly:"Αλλαγή μόνο Ιδιοκτήτης.",
 lotNameMin:"Γράψε όνομα τουλάχιστον 2 χαρακτήρων για κάθε μάντρα.",
 lotNameDiff:"Οι δύο μάντρες χρειάζονται διαφορετικά ονόματα.",lotsSaved:"✓ Μάντρες: {a} · {b}",
+companyTitle:"🏢 Επωνυμία εταιρείας",companyDesc:"Όνομα που φαίνεται πάνω στην εφαρμογή και στην οθόνη PIN. Αλλάζει όποτε θέλεις.",companyLabel:"Επωνυμία",saveCompany:"✓ Αποθήκευση επωνυμίας",companyMin:"Γράψε επωνυμία τουλάχιστον 2 χαρακτήρων.",companySaved:"✓ Επωνυμία: {name}",
 tagsTitle:"🏷️ Tags",tagsSummary:"Σύνολο {total} · σε αυτοκίνητα {inCars} · ελεύθερα {free}{list}<br>Όταν πουληθεί αυτοκίνητο, tag επιστρέφει και ξαναχρησιμοποιείται.",
 rolesTitle:"👤 Ρόλοι",
 rolesDesc:"👑 Ιδιοκτήτης: όλα · 🧑‍🔧 Υπάλληλος: αναζήτηση/νέο αυτοκίνητο/κατάσταση, χωρίς πακέτα/διαγραφή · 💼 Πωλητής: μόνο ανάγνωση.<br>Συνδεδεμένος: <b>{role}</b>",
@@ -315,7 +316,7 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v11 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+footer:"Version v12 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
 lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
@@ -378,6 +379,7 @@ lotNamesTitle:"🅿️ Platznamen",lotNamesDesc:"Gebietsname für jeden Platz/je
 lot1:"Platz 1",lot2:"Platz 2",saveNames:"✓ Namen speichern",changeOwnerOnly:"Änderung nur durch Eigentümer.",
 lotNameMin:"Gib für jeden Platz einen Namen mit mindestens 2 Zeichen ein.",
 lotNameDiff:"Die beiden Plätze brauchen unterschiedliche Namen.",lotsSaved:"✓ Plätze: {a} · {b}",
+companyTitle:"🏢 Firmenname",companyDesc:"Name oben in der App und auf dem PIN-Bildschirm. Jederzeit änderbar.",companyLabel:"Firmenname",saveCompany:"✓ Firmenname speichern",companyMin:"Gib einen Firmennamen mit mindestens 2 Zeichen ein.",companySaved:"✓ Firmenname: {name}",
 tagsTitle:"🏷️ Tags",tagsSummary:"Gesamt {total} · in Autos {inCars} · frei {free}{list}<br>Wenn ein Auto verkauft wird, kommt der Tag zurück und wird wiederverwendet.",
 rolesTitle:"👤 Rollen",
 rolesDesc:"👑 Eigentümer: alles · 🧑‍🔧 Mitarbeiter: Suche/neues Auto/Status, keine Pakete/Löschen · 💼 Verkäufer: nur lesen.<br>Angemeldet: <b>{role}</b>",
@@ -415,7 +417,7 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v11 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+footer:"Версия v12 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
 lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
@@ -478,6 +480,7 @@ lotNamesTitle:"🅿️ Названия площадок",lotNamesDesc:"Назв
 lot1:"Площадка 1",lot2:"Площадка 2",saveNames:"✓ Сохранить названия",changeOwnerOnly:"Изменение только Владелец.",
 lotNameMin:"Введите название минимум из 2 символов для каждой площадки.",
 lotNameDiff:"Двум площадкам нужны разные названия.",lotsSaved:"✓ Площадки: {a} · {b}",
+companyTitle:"🏢 Название компании",companyDesc:"Название сверху в приложении и на экране PIN. Можно менять в любое время.",companyLabel:"Название компании",saveCompany:"✓ Сохранить название",companyMin:"Введите название минимум из 2 символов.",companySaved:"✓ Компания: {name}",
 tagsTitle:"🏷️ Теги",tagsSummary:"Всего {total} · в автомобилях {inCars} · свободно {free}{list}<br>Когда автомобиль продан, тег возвращается и используется снова.",
 rolesTitle:"👤 Роли",
 rolesDesc:"👑 Владелец: всё · 🧑‍🔧 Сотрудник: поиск/новый автомобиль/статус, без пакетов/удаления · 💼 Продавец: только чтение.<br>Вход: <b>{role}</b>",
@@ -515,7 +518,7 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v11 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+footer:"Version v12 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
 lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
@@ -578,6 +581,7 @@ lotNamesTitle:"🅿️ Lot names",lotNamesDesc:"Area name for each lot/gate. Int
 lot1:"Lot 1",lot2:"Lot 2",saveNames:"✓ Save names",changeOwnerOnly:"Change by Owner only.",
 lotNameMin:"Enter a name of at least 2 characters for each lot.",
 lotNameDiff:"The two lots need different names.",lotsSaved:"✓ Lots: {a} · {b}",
+companyTitle:"🏢 Company name",companyDesc:"Name shown at the top of the app and on the PIN screen. Change it anytime.",companyLabel:"Company name",saveCompany:"✓ Save company name",companyMin:"Enter a company name of at least 2 characters.",companySaved:"✓ Company: {name}",
 tagsTitle:"🏷️ Tags",tagsSummary:"Total {total} · in cars {inCars} · free {free}{list}<br>When a car is sold, the tag returns and is reused.",
 rolesTitle:"👤 Roles",
 rolesDesc:"👑 Owner: everything · 🧑‍🔧 Employee: search/new car/status, no packages/deletion · 💼 Seller: read-only.<br>Signed in: <b>{role}</b>",
@@ -732,13 +736,13 @@ function trStored(s){
 }
 function applyStatic(){
  document.documentElement.lang=LANG;
- document.title=t("appTitle");
+ document.title=companyName();
  var e;
- e=document.getElementById("appTitle");if(e)e.textContent=t("appTitle");
+ e=document.getElementById("appTitle");if(e)e.textContent=companyName();
  e=document.getElementById("appSub");if(e)e.textContent=t("appSub");
  e=document.getElementById("gateBadge");if(e)e.textContent=t("gatesOnline");
  e=document.getElementById("appFooter");if(e)e.textContent=t("footer");
- e=document.getElementById("lockTitle");if(e)e.textContent=t("appTitle");
+ e=document.getElementById("lockTitle");if(e)e.textContent=companyName();
  e=document.getElementById("lockSub");if(e)e.innerHTML=esc(t("lockSub"))+"<br>"+esc(lotName("Α"))+" · "+esc(lotName("Β"));
  e=document.getElementById("lockScreen");if(e)e.setAttribute("aria-label",t("lockedPin"));
  document.querySelectorAll("#nav [data-navlabel]").forEach(function(sp){
@@ -759,6 +763,7 @@ function setLang(l){
 
 function nowT(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
 function seed(){return {
+ companyName:"Bavarian Auto",
  lotNames:{"Α":"Moosach","Β":"Trudering"},
  pins:{owner:"1234",employee:"2222",seller:"3333"},webauthn:{},
  tags:[
@@ -793,12 +798,14 @@ function seed(){return {
 var S;
 try{S=JSON.parse(localStorage.getItem(LS))||seed();}catch(e){S=seed();}
 if(!S.feed)S.feed=seed().feed;if(!S.notifs)S.notifs=[];if(!S.outsideLimitSec)S.outsideLimitSec=900;
+if(!S.companyName||typeof S.companyName!=="string"||!S.companyName.trim())S.companyName="Bavarian Auto";
 if(!S.lotNames)S.lotNames={"Α":"Moosach","Β":"Trudering"};
 if(!S.pins)S.pins={owner:"1234",employee:"2222",seller:"3333"};
 if(!S.webauthn||typeof S.webauthn!=="object")S.webauthn={};
 ["owner","employee","seller"].forEach(function(r){if(!/^\d{4}$/.test(String(S.pins[r]||"")))S.pins[r]={owner:"1234",employee:"2222",seller:"3333"}[r];});
 if(!S.lotNames["Α"])S.lotNames["Α"]="Moosach";
 if(!S.lotNames["Β"])S.lotNames["Β"]="Trudering";
+function companyName(){return (S.companyName&&S.companyName.trim())||"Bavarian Auto";}
 function lotName(id){return (S.lotNames&&S.lotNames[id])||id;}
 function lotLabelCanon(id){return "Μάντρα "+lotName(id);}
 function gateLabelCanon(id){return "Πύλη "+lotName(id);}
@@ -850,7 +857,7 @@ async function registerFingerprint(role){
  if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error("unsupported");
  var cred=await navigator.credentials.create({publicKey:{
   challenge:crypto.getRandomValues(new Uint8Array(32)),
-  rp:{name:t("appTitle")},
+  rp:{name:companyName()},
   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:role,displayName:t("role"+role.charAt(0).toUpperCase()+role.slice(1))},
   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
@@ -1115,6 +1122,8 @@ function render(){
   h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">'+t("proTag")+'</div><div class="price">Setup 4.900–7.900 €</div><div class="note">'+t("proNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("pro2")+'</li><li>'+t("pro3")+'</li><li>'+t("pro4")+'</li><li>'+t("pro5")+'</li></ul></div>';
   h+='<div class="pkg ent"><h3>🏢 Enterprise</h3><div class="tagline">'+t("entTag")+'</div><div class="price">'+t("setupFrom",{p:"7.900 €"})+'</div><div class="note">'+t("entNote")+'</div><ul><li>'+t("allPro")+'</li><li>'+t("ent2")+'</li><li>'+t("ent3")+'</li><li>'+t("ent4")+'</li><li>'+t("ent5")+'</li></ul><div class="map-ph"><span class="map-label" style="left:12px;top:10px">🅿️ '+esc(lotName("Α"))+'</span><span class="map-label" style="right:12px;bottom:10px">🅿️ '+esc(lotName("Β"))+'</span><span class="map-pin" style="left:44%;top:38%">'+t("gpsTest")+'</span></div><p class="note">'+t("mapNote")+'</p></div>';}
   h+=outsideLimitCard();
+  if(currentUser==="owner")h+='<div class="alert"><b>'+t("companyTitle")+'</b><span>'+t("companyDesc")+'</span><label class="f">'+t("companyLabel")+'<input id="companyNameInput" maxlength="40" value="'+esc(companyName())+'"></label><button class="btn btn-gold" id="saveCompanyBtn">'+t("saveCompany")+'</button></div>';
+  else h+='<div class="alert"><b>'+t("companyTitle")+'</b><span>'+esc(companyName())+'<br>'+t("changeOwnerOnly")+'</span></div>';
   if(currentUser==="owner")h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+t("lotNamesDesc")+'</span><label class="f">'+t("lot1")+'<input id="lotNameA" maxlength="30" value="'+esc(lotName("Α"))+'"></label><label class="f">'+t("lot2")+'<input id="lotNameB" maxlength="30" value="'+esc(lotName("Β"))+'"></label><button class="btn btn-gold" id="saveLotNames">'+t("saveNames")+'</button></div>';
   else h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+esc(lotLabel("Α"))+' · '+esc(lotLabel("Β"))+'<br>'+t("changeOwnerOnly")+'</span></div>';
   h+='<div class="alert"><b>'+t("tagsTitle")+'</b><span>'+t("tagsSummary",{total:S.tags.length,inCars:S.tags.length-free.length,free:free.length,list:free.length?" ("+free.map(function(tg){return tg.id;}).join(", ")+")":""})+'</span></div>';
@@ -1138,7 +1147,7 @@ function render(){
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
  var ol=document.getElementById("outsideLimit");
  if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title=t("onlyOwnerLimit");ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast(t("outsideLimitToast",{d:fmtDur(S.outsideLimitSec)}));checkOutside();});}
- var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn;S=seed();if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast(t("resetDone"));});
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn,keepCompany=S.companyName;S=seed();if(keepCompany)S.companyName=keepCompany;if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast(t("resetDone"));});
  var lk=document.getElementById("lockBtn");if(lk)lk.addEventListener("click",lockApp);
  var cp=document.getElementById("changePinBtn");
  if(cp)cp.addEventListener("click",function(){
@@ -1163,6 +1172,12 @@ function render(){
   var cur=document.getElementById("fingerPin");
   if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="needPin";render();return;}
   delete S.webauthn[currentUser];save();fingerMsg="disabled";render();
+ });
+ var scb=document.getElementById("saveCompanyBtn");
+ if(scb)scb.addEventListener("click",function(){
+  var nm=document.getElementById("companyNameInput").value.trim();
+  if(nm.length<2){alert(t("companyMin"));return;}
+  S.companyName=nm;save();applyStatic();render();toast(t("companySaved",{name:nm}));
  });
  var sln=document.getElementById("saveLotNames");
  if(sln)sln.addEventListener("click",function(){
