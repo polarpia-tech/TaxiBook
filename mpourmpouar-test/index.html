@@ -84,13 +84,10 @@ input{width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;backgrou
 .totals-sec{margin-top:24px}.totals-group{margin-top:16px}.totals-group:first-child{margin-top:0}
 .totals-group h2{margin:0;font-size:16px;font-weight:800}.totals-group h2.tip{color:var(--accent)}.totals-group h2.mavra{color:var(--mavra)}.totals-group h2.total{color:var(--total)}
 .totals-group h2 .sub{font-size:14px;font-weight:600;color:var(--dim)}
-.totals-grid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.totals-grid.narrow{width:100%;max-width:100%;margin-left:0;margin-right:0;grid-template-columns:repeat(3,minmax(0,1fr))}.totals-grid.narrow .total-card{min-width:0;padding:12px 4px}.totals-grid.narrow .total-card .l,.totals-grid.narrow .total-card .c{overflow-wrap:anywhere}.totals-grid.narrow .total-card .v{font-size:clamp(15px,4.8vw,20px)}
-.total-card{border-radius:24px;padding:12px;text-align:center}
+.totals-sec,.totals-group{width:100%;max-width:100%}.totals-grid{margin-top:8px;width:100%;max-width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.total-card{min-width:0;max-width:100%;border-radius:24px;padding:12px 4px;text-align:center;overflow:hidden}.total-card .l{font-size:14px;font-weight:700;opacity:.8;overflow-wrap:anywhere}.total-card .v{margin-top:4px;white-space:nowrap;font-size:clamp(15px,4.8vw,20px);font-weight:800}.total-card .c{font-size:14px;font-weight:500;opacity:.8;overflow-wrap:anywhere}
 .total-card.tip{background:var(--tip-bg);color:var(--tip-text)}.total-card.mavra{background:var(--mavra-bg);color:var(--mavra-text)}
 .total-card.total{background:var(--total);color:var(--on-total)}
-.total-card .l{font-size:14px;font-weight:700;opacity:.8}.total-card .v{margin-top:4px;white-space:nowrap;font-size:20px;font-weight:800}
-.total-card .c{font-size:14px;font-weight:500;opacity:.8}
+
 /* charts */
 .charts-sec{margin-top:32px}.charts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .charts-head h2,.history-sec h2{margin:0;font-size:20px;font-weight:700}
