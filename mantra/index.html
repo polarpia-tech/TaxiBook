@@ -193,7 +193,6 @@ img{ -webkit-user-drag:none; user-drag:none; }
 .lock-copy{margin-top:16px;color:var(--muted);font-size:.86rem;line-height:1.65;background:var(--raise);border-radius:16px;padding:10px}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .shake{animation:shake .28s ease 2}
-
 </style>
 </head>
 <body translate="no" class="notranslate">
@@ -222,8 +221,6 @@ img{ -webkit-user-drag:none; user-drag:none; }
   <button data-tab="alerts"><span class="nav-ico" aria-hidden="true">🔔</span><span data-navlabel="alerts">Ειδοποιήσεις</span><span class="dot" id="alertDot" hidden></span></button>
   <button data-tab="more"><span class="nav-ico" aria-hidden="true">•••</span><span data-navlabel="more">Άλλα</span></button>
 </nav>
-
-
 
 <div class="lock" id="lockScreen" role="dialog" aria-label="Κλείδωμα PIN">
  <div class="lock-card" id="lockCard">
@@ -840,7 +837,6 @@ function applyStatic(){
  var ck=document.querySelector('#keypad [data-key="clear"]');if(ck)ck.setAttribute("aria-label",t("clearAria"));
  var bk=document.querySelector('#keypad [data-key="back"]');if(bk)bk.setAttribute("aria-label",t("backAria"));
  updateRoleLine();
- if(typeof renderOpening==="function")renderOpening();
 }
 function setLang(l){
  if(["de","el","ru","en"].indexOf(l)<0)return;
@@ -1017,7 +1013,6 @@ function pinRender(msg,ok){
  var locked=Date.now()<pinLockUntil;
  document.querySelectorAll("#keypad button").forEach(function(b){b.disabled=locked;});
 }
-
 function lockApp(){
  lockGeneration++;if(fingerAbort){try{fingerAbort.abort();}catch(e){}fingerAbort=null;}
  currentUser=null;pinEntry="";fingerState="idle";closeSheet();
@@ -1284,33 +1279,25 @@ function setGateOnline(id,online){
 function outsideLimitCard(){
  return '<div class="alert"><b>'+t("outsideLimitTitle")+'</b><span>'+t("outsideLimitDesc")+'</span><label class="f">'+t("notifyAfter")+'<select id="outsideLimit">'+outsideOptions()+'</select></label></div>';
 }
-var lastSearchSubmitAt=0,lastSearchSubmitValue=null,lastSearchSubmitResult=false,searchHitTimer=null;
+var lastSearchSubmitAt=0,lastSearchSubmitValue=null,searchHitTimer=null;
 function submitCarSearch(input){
- if(!input)return false;
+ if(!input)return;
  var value=input.value,now=Date.now();
- if(value===lastSearchSubmitValue&&now-lastSearchSubmitAt<600)return lastSearchSubmitResult;
+ if(value===lastSearchSubmitValue&&now-lastSearchSubmitAt<600)return;
  lastSearchSubmitAt=now;lastSearchSubmitValue=value;
  query=value;
- if(!query.trim()){
-  lastSearchSubmitResult=false;
-  input.blur();
-  return false;
- }
+ input.blur();
+ if(!query.trim())return;
  var keepLot=lotFilter,keepStatus=statusFilter,keepZone=zoneFilter;
  lotFilter="Όλες";statusFilter="Όλα";zoneFilter="Όλες";
  var list=S.cars.filter(matches).map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return carPriority(a.c)-carPriority(b.c)||a.i-b.i;}).map(function(x){return x.c;});
  if(!list.length){
-  lastSearchSubmitResult=false;
   lotFilter=keepLot;statusFilter=keepStatus;zoneFilter=keepZone;
   render();
-  input.blur();
   toast(t("noCarsMatch").replace(/<br\s*\/?>/gi," "));
-  return false;
+  return;
  }
- lastSearchSubmitResult=true;
- tab="cars";
  visibleCars=Math.max(15,list.length);
- input.blur();
  render();
  var firstId=list[0].id;
  requestAnimationFrame(function(){
@@ -1322,7 +1309,6 @@ function submitCarSearch(input){
   clearTimeout(searchHitTimer);
   searchHitTimer=setTimeout(function(){card.classList.remove("search-hit");},1800);
  });
- return true;
 }
 function scrollToCarList(){requestAnimationFrame(function(){var el=document.getElementById("carListStart");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});}
 function render(){
