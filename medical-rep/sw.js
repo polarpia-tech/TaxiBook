@@ -1,4 +1,4 @@
-const C="medical-rep-v3",PREFIX="medical-rep-",ASSETS=["./","index.html","manifest.webmanifest","icon.svg"];
+const C="medical-rep-v4",PREFIX="medical-rep-",ASSETS=["./","index.html","manifest.webmanifest","icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const req=e.request;if(req.method!=="GET")return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;const scope=new URL(self.registration.scope).pathname;if(!url.pathname.startsWith(scope))return;
