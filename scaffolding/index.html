@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="el" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#07110d">
+<title>ScaffoldPro Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#07110d;--card:#102019;--card2:#16281e;--line:#294536;--txt:#f4f7f4;--mut:#a9bcae;--gold:#d9a94e;--green:#35d07f;--red:#ff6b5e;--blue:#62b6ff}
+html,body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#173626 0,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overscroll-behavior-y:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea,select{user-select:text;-webkit-user-select:text}
+button{font:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 96px;min-height:100dvh}
+header.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:4px 0 14px}
+.logo{display:flex;gap:10px;align-items:center}.logo img{width:46px;height:46px;border-radius:13px}
+h1{font-size:24px;margin:0;line-height:1.05}.sub{color:var(--mut);font-size:13px;margin-top:3px}
+select.lang{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 10px;max-width:132px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.card h2,.card h3{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:13px}.big{font-size:30px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--txt);padding:16px 12px;text-align:left;min-height:96px}
+.tile .ic{font-size:27px;display:block;margin-bottom:7px}.tile b{display:block}.tile span{color:var(--mut);font-size:12px}
+.btn{border:0;border-radius:14px;padding:13px 15px;background:var(--gold);color:#171106;font-weight:800;width:100%}
+.btn.green{background:var(--green);color:#04150b}.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.red{background:#3a1714;color:#ffb3ab;border:1px solid #6e2b25}.btn:disabled{opacity:.45}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.row .shrink{flex:0 0 auto}
+label{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px}
+input,textarea,select.inp{width:100%;background:#0a1711;color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px}
+textarea{min-height:74px;resize:vertical}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:9px 13px}
+.chip.on{background:var(--gold);color:#171106;border-color:var(--gold);font-weight:800}
+.badge{display:inline-block;border-radius:999px;padding:4px 9px;background:#1d3527;color:#b9f4d2;font-size:12px;font-weight:700}
+.badge.warn{background:#3a2c10;color:#ffd98a}.badge.bad{background:#3a1714;color:#ffb3ab}.badge.blue{background:#12314a;color:#bfe3ff}
+.listitem{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:18px;padding:15px;margin:0 0 10px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.kv:last-child{border-bottom:0}
+.total{font-size:21px;font-weight:900;color:var(--gold)}
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,20,14,.96);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(12px)}
+nav.bottom button{background:transparent;border:0;color:var(--mut);border-radius:14px;padding:7px 2px;font-size:11px}
+nav.bottom button .ic{display:block;font-size:21px;line-height:1.1}
+nav.bottom button.on{background:#1d3527;color:var(--txt);font-weight:800}
+.lockwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px}
+.lock{width:min(430px,100%);text-align:center}
+.pinDots{font-size:34px;letter-spacing:12px;min-height:48px;color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.keys button{aspect-ratio:1.35;border-radius:17px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:25px;font-weight:800}
+.keys button:active{background:#244331}
+.fpbtn{display:flex;align-items:center;justify-content:center;gap:9px}
+.fpbtn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.photos figure{margin:0;position:relative}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
+.photos button{position:absolute;top:5px;right:5px;border:0;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;width:28px;height:28px}
+.checkrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.checkrow:last-child{border-bottom:0}.checkrow label{margin:0;color:var(--txt);font-size:14px}
+input[type=checkbox]{width:23px;height:23px;accent-color:var(--green)}
+.alert{border:1px solid #6e5518;background:#2b2110;color:#ffe2a1;border-radius:15px;padding:12px;margin:0 0 12px}
+.danger{border-color:#6e2b25;background:#2b1210;color:#ffc4bd}
+.quotePaper{background:#fff;color:#152018;border-radius:8px;padding:22px;margin:0 0 12px}
+.quotePaper .mut{color:#5b6a60}.quotePaper .kv{border-color:#e2e8e3}.quotePaper .total{color:#152018}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#e9f7ee;color:#102019;border-radius:999px;padding:11px 16px;font-weight:800;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+.hidden{display:none!important}.mt{margin-top:12px}.mb{margin-bottom:12px}.center{text-align:center}
+.progress{height:9px;background:#0a1711;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green)}
+@media print{body{background:#fff}nav.bottom,header.top,.noprint{display:none!important}#app{max-width:none;padding:0}.card{box-shadow:none;border:0;background:#fff;color:#000}.quotePaper{padding:0}}
+</style>
+</head>
+<body translate="no" class="notranslate">
+<div id="root"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return Number.isFinite(n)?n:0};
+const fmt=(n,d=2)=>Number(n||0).toLocaleString(langLocale(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>fmt(n,2)+" €";
+const todayISO=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LANGS=["de","el","ru","en"];
+const L={
+appSub:["Gerüstbau · Messen · Angebot · Baustelle","Σκαλωσιές · Μέτρηση · Προσφορά · Εργοτάξιο","Леса · Замер · Смета · Объект","Scaffolding · Measure · Quote · Site"],
+demo:["Demo v1 · Daten nur auf diesem Gerät","Demo v1 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v1 · данные только на этом устройстве","Demo v1 · data only on this device"],
+enterPin:["PIN eingeben","Βάλε PIN","Введите PIN","Enter PIN"],demoPin:["Demo-PIN: 1234","Demo PIN: 1234","Демо PIN: 1234","Demo PIN: 1234"],
+wrongPin:["Falscher PIN","Λάθος PIN","Неверный PIN","Wrong PIN"],unlockFp:["Mit Fingerabdruck entsperren","Ξεκλείδωμα με αποτύπωμα","Разблокировать отпечатком","Unlock with fingerprint"],
+rights:["Alle Rechte vorbehalten","Με επιφύλαξη παντός δικαιώματος","Все права защищены","All rights reserved"],
+today:["Heute","Σήμερα","Сегодня","Today"],sites:["Baustellen","Εργοτάξια","Объекты","Sites"],newMeasure:["Neue Messung","Νέα μέτρηση","Новый замер","New measurement"],
+offers:["Angebote","Προσφορές","Сметы","Quotes"],materials:["Material","Υλικά","Материалы","Materials"],reminders:["Erinnerungen","Υπενθυμίσεις","Напоминания","Reminders"],
+more:["Mehr","Άλλα","Ещё","More"],invoices:["Rechnungen","Τιμολόγια","Счета","Invoices"],messages:["Kundennachrichten","Μηνύματα πελάτη","Сообщения клиенту","Customer messages"],
+notifications:["Benachrichtigungen","Ειδοποιήσεις","Уведомления","Notifications"],prices:["Preise / Einstellungen","Τιμές / Ρυθμίσεις","Цены / Настройки","Prices / Settings"],
+security:["PIN / Fingerabdruck","PIN / Αποτύπωμα","PIN / Отпечаток","PIN / Fingerprint"],examples:["Beispiele laden","Φόρτωση παραδειγμάτων","Загрузить примеры","Load examples"],
+reset:["Demo zurücksetzen","Επαναφορά demo","Сбросить демо","Reset demo"],lock:["Sperren","Κλείδωμα","Заблокировать","Lock"],
+activeSites:["Aktive Baustellen","Ενεργά εργοτάξια","Активные объекты","Active sites"],openQuotes:["Offene Angebote","Ανοιχτές προσφορές","Открытые сметы","Open quotes"],
+dueSoon:["Fällig / bald","Λήγουν / σύντομα","Срок / скоро","Due / soon"],unpaid:["Unbezahlt","Απλήρωτα","Не оплачено","Unpaid"],
+startMeasure:["Messung starten","Ξεκίνα μέτρηση","Начать замер","Start measurement"],all:["Alle","Όλα","Все","All"],
+customer:["Kunde / Firma","Πελάτης / Εταιρεία","Клиент / Фирма","Customer / Company"],address:["Adresse Baustelle","Διεύθυνση εργοταξίου","Адрес объекта","Site address"],
+phone:["Telefon","Τηλέφωνο","Телефон","Phone"],email:["E-Mail","Email","Эл. почта","Email"],notes:["Notizen","Σημειώσεις","Заметки","Notes"],
+photos:["Fotos","Φωτογραφίες","Фото","Photos"],addPhotos:["Fotos hinzufügen","Πρόσθεσε φωτογραφίες","Добавить фото","Add photos"],
+photoHint:["Nur lokale Vorschau auf diesem Gerät.","Μόνο τοπική προεπισκόπηση σε αυτή τη συσκευή.","Только локальный просмотр на этом устройстве.","Local preview only on this device."],
+side:["Seite","Πλευρά","Сторона","Side"],length:["Länge m","Μήκος m","Длина м","Length m"],height:["Höhe m","Ύψος m","Высота м","Height m"],
+scaffoldType:["Gerüstart","Τύπος σκαλωσιάς","Тип лесов","Scaffold type"],facade:["Fassadengerüst","Σκαλωσιά πρόσοψης","Фасадные леса","Facade scaffold"],
+roof:["Dach / Traufe","Στέγη / μαρκίζα","Крыша / карниз","Roof / eaves"],interior:["Innen / mobil","Εσωτερική / κινητή","Внутренние / мобильные","Interior / mobile"],
+loadClass:["Lastklasse","Κατηγορία φορτίου","Класс нагрузки","Load class"],width:["Breite m","Πλάτος m","Ширина м","Width m"],
+stairs:["Treppe / Leiterzugang","Σκάλα / πρόσβαση","Лестница / доступ","Stairs / access"],net:["Schutznetz","Δίχτυ προστασίας","Защитная сетка","Safety net"],
+tarp:["Plane","Μουσαμάς","Тент","Tarp"],access:["Lkw-Zugang","Πρόσβαση φορτηγού","Доступ грузовика","Truck access"],
+ground:["Boden","Έδαφος","Грунт","Ground"],anchors:["Anker (Anzahl)","Αγκυρώσεις (αριθμός)","Анкеры (кол-во)","Anchors (count)"],
+good:["Gut","Καλή","Хороший","Good"],tight:["Eng","Στενή","Тесный","Tight"],difficult:["Schwierig","Δύσκολη","Сложный","Difficult"],
+flat:["Eben / fest","Επίπεδο / σταθερό","Ровный / твёрдый","Flat / firm"],slope:["Gefälle","Κλίση","Уклон","Slope"],soft:["Weich / prüfen","Μαλακό / έλεγχος","Мягкий / проверить","Soft / check"],
+yes:["Ja","Ναι","Да","Yes"],no:["Nein","Όχι","Нет","No"],auto:["Auto","Αυτόματα","Авто","Auto"],
+setupDate:["Aufbaudatum","Ημερομηνία στησίματος","Дата монтажа","Setup date"],dismantleDate:["Abbau geplant","Προγραμματισμένο λύσιμο","Плановый демонтаж","Planned dismantling"],
+rentalWeeks:["Grundstandzeit Wochen","Βασική διάρκεια εβδομάδες","Базовый срок, недели","Base rental weeks"],extensionWeeks:["Verlängerung Wochen","Παράταση εβδομάδες","Продление, недели","Extension weeks"],
+status:["Status","Κατάσταση","Статус","Status"],quoteSt:["Angebot","Προσφορά","Смета","Quote"],approved:["Genehmigt","Εγκρίθηκε","Утверждено","Approved"],
+settingUp:["Aufbau","Στήνεται","Монтаж","Setting up"],ready:["Bereit","Έτοιμο","Готово","Ready"],extension:["Verlängerung","Παράταση","Продление","Extension"],
+dismantling:["Abbau","Λύσιμο","Демонтаж","Dismantling"],invoiced:["Rechnung gestellt","Τιμολογήθηκε","Счёт выставлен","Invoiced"],paid:["Bezahlt","Πληρώθηκε","Оплачено","Paid"],
+calculation:["Berechnung","Υπολογισμός","Расчёт","Calculation"],area:["Fläche","Επιφάνεια","Площадь","Area"],levels:["Ebenen","Επίπεδα","Уровни","Levels"],
+bays:["Felder","Πεδία","Секции","Bays"],estWeight:["Geschätztes Gewicht","Εκτιμώμενο βάρος","Оценочный вес","Estimated weight"],
+estMaterials:["Materialschätzung","Εκτίμηση υλικών","Оценка материалов","Material estimate"],frames:["Rahmen / Ständer","Πλαίσια / ορθοστάτες","Рамы / стойки","Frames / standards"],
+platforms:["Beläge","Πλατφόρμες","Настилы","Platforms"],guardrails:["Geländer","Κουπαστές","Ограждения","Guardrails"],toeboards:["Bordbretter","Σανίδες ποδιού","Бортовые доски","Toe boards"],
+diagonals:["Diagonalen","Διαγώνια","Диагонали","Diagonals"],anchorMat:["Anker","Αγκυρώσεις","Анкеры","Anchors"],stairMat:["Treppenteile","Τεμάχια σκάλας","Элементы лестницы","Stair parts"],
+netMat:["Netz","Δίχτυ","Сетка","Net"],tarpMat:["Plane","Μουσαμάς","Тент","Tarp"],pcs:["Stk.","τεμ.","шт.","pcs"],
+setupCost:["Aufbau","Στήσιμο","Монтаж","Setup"],dismantleCost:["Abbau","Λύσιμο","Демонтаж","Dismantling"],rentalCost:["Standzeit","Ενοικίαση / παραμονή","Аренда / срок","Rental period"],
+extensionCost:["Verlängerung","Παράταση","Продление","Extension"],transport:["Transport","Μεταφορά","Транспорт","Transport"],extras:["Extras","Έξτρα","Дополнительно","Extras"],
+subtotal:["Zwischensumme netto","Υποσύνολο καθαρό","Итого без НДС","Subtotal net"],discount:["Rabatt","Έκπτωση","Скидка","Discount"],vat:["MwSt.","ΦΠΑ","НДС","VAT"],total:["Gesamt brutto","Σύνολο με ΦΠΑ","Итого с НДС","Total incl. VAT"],
+save:["Speichern","Αποθήκευση","Сохранить","Save"],saveQuote:["Speichern + Angebot","Αποθήκευση + Προσφορά","Сохранить + смета","Save + quote"],
+saved:["Gespeichert","Αποθηκεύτηκε","Сохранено","Saved"],delete:["Löschen","Διαγραφή","Удалить","Delete"],edit:["Bearbeiten","Επεξεργασία","Изменить","Edit"],
+back:["Zurück","Πίσω","Назад","Back"],cancel:["Abbrechen","Άκυρο","Отмена","Cancel"],confirm:["Bestätigen","Επιβεβαίωση","Подтвердить","Confirm"],
+quotePreview:["Angebotsvorschau","Προεπισκόπηση προσφοράς","Предпросмотр сметы","Quote preview"],printPdf:["Drucken / PDF","Εκτύπωση / PDF","Печать / PDF","Print / PDF"],
+share:["Teilen","Κοινοποίηση","Поделиться","Share"],valid14:["Gültig 14 Tage · Beispielpreise prüfen","Ισχύει 14 ημέρες · έλεγξε τιμές παραδείγματος","Действует 14 дней · проверьте примерные цены","Valid 14 days · check example prices"],
+examplePrices:["Beispielpreise — eigene Preise eintragen","Τιμές παραδείγματος — βάλε δικές σου τιμές","Примерные цены — введите свои","Example prices — enter your own prices"],
+perM2Setup:["Aufbau €/m²","Στήσιμο €/m²","Монтаж €/м²","Setup €/m²"],perM2Dismantle:["Abbau €/m²","Λύσιμο €/m²","Демонтаж €/м²","Dismantling €/m²"],
+perM2Week:["Standzeit €/m²/Woche","Ενοικίαση €/m²/εβδομάδα","Аренда €/м²/неделя","Rental €/m²/week"],perM2Ext:["Verlängerung €/m²/Woche","Παράταση €/m²/εβδομάδα","Продление €/м²/неделя","Extension €/m²/week"],
+transportFlat:["Transport pauschal €","Μεταφορά σταθερή €","Транспорт фикс. €","Transport flat €"],stairLevel:["Treppe €/Ebene","Σκάλα €/επίπεδο","Лестница €/уровень","Stairs €/level"],
+netM2:["Netz €/m²","Δίχτυ €/m²","Сетка €/м²","Net €/m²"],tarpM2:["Plane €/m²","Μουσαμάς €/m²","Тент €/м²","Tarp €/m²"],anchorEach:["Anker €/Stk.","Αγκύρωση €/τεμ.","Анкер €/шт.","Anchor €/each"],
+discountPct:["Rabatt %","Έκπτωση %","Скидка %","Discount %"],vatPct:["MwSt. %","ΦΠΑ %","НДС %","VAT %"],company:["Firmenname","Όνομα εταιρείας","Название фирмы","Company name"],
+safety:["Nur Mess-/Organisationshilfe. Kein Ersatz für Planung, Statik, Herstelleranleitung, Prüfung und Freigabe durch eine befähigte Person. Mengen vor Laden/Aufbau bestätigen. Die App genehmigt kein Gerüst.",
+"Μόνο βοήθημα μέτρησης/οργάνωσης. Δεν αντικαθιστά σχεδιασμό, στατική, οδηγίες κατασκευαστή, έλεγχο και απελευθέρωση από αρμόδιο πρόσωπο. Επιβεβαίωσε ποσότητες πριν φόρτωση/στήσιμο. Η εφαρμογή δεν εγκρίνει σκαλωσιά.",
+"Только помощь в замере/организации. Не заменяет проектирование, расчёт, инструкцию производителя, проверку и допуск компетентным лицом. Подтверждайте количества перед погрузкой/монтажом. Приложение не одобряет леса.",
+"Measurement/organisation aid only. Does not replace design, structural checks, manufacturer instructions, inspection and release by a competent person. Confirm quantities before loading/setup. The app never approves a scaffold."],
+noItems:["Noch nichts hier.","Τίποτα ακόμα εδώ.","Пока пусто.","Nothing here yet."],chooseSite:["Baustelle wählen","Διάλεξε εργοτάξιο","Выберите объект","Choose site"],
+loaded:["Geladen","Φορτώθηκε","Загружено","Loaded"],returned:["Zurück","Επέστρεψε","Возвращено","Returned"],damage:["Schaden / Verlust","Ζημιά / απώλεια","Повреждение / потеря","Damage / loss"],
+damageNote:["Schadennotiz","Σημείωση ζημιάς","Заметка о повреждении","Damage note"],refreshList:["Liste aus Berechnung neu erstellen","Ξαναφτιάξε λίστα από υπολογισμό","Пересоздать список из расчёта","Rebuild list from calculation"],
+overdue:["Überfällig","Εκπρόθεσμο","Просрочено","Overdue"],inDays:["in {n} Tagen","σε {n} ημέρες","через {n} дн.","in {n} days"],todayWord:["heute","σήμερα","сегодня","today"],
+setupReminder:["Aufbau","Στήσιμο","Монтаж","Setup"],dismantleReminder:["Abbau","Λύσιμο","Демонтаж","Dismantling"],rentalEnd:["Standzeit endet","Λήγει βασική διάρκεια","Срок аренды заканчивается","Rental period ends"],
+invoiceDue:["Rechnung fällig","Λήξη τιμολογίου","Срок счёта","Invoice due"],materialReturn:["Materialrückgabe prüfen","Έλεγξε επιστροφή υλικών","Проверить возврат материалов","Check material return"],
+supplierInvoice:["Lieferantenrechnung","Τιμολόγιο προμηθευτή","Счёт поставщика","Supplier invoice"],customerInvoice:["Kundenrechnung","Τιμολόγιο πελάτη","Счёт клиенту","Customer invoice"],
+photoInvoice:["Rechnung fotografieren","Φωτογράφισε τιμολόγιο","Сфотографировать счёт","Photograph invoice"],exampleInvoice:["Beispielrechnung","Παράδειγμα τιμολογίου","Пример счёта","Example invoice"],
+simulatedExtraction:["Simulierte Auslesung — echtes OCR später","Προσομοιωμένη εξαγωγή — πραγματικό OCR αργότερα","Симуляция распознавания — настоящее OCR позже","Simulated extraction — real OCR later"],
+supplier:["Lieferant","Προμηθευτής","Поставщик","Supplier"],invoiceNo:["Rechnungsnr.","Αριθμός τιμολογίου","Номер счёта","Invoice no."],date:["Datum","Ημερομηνία","Дата","Date"],
+dueDate:["Fällig am","Ημερομηνία λήξης","Срок оплаты","Due date"],item:["Artikel / Material","Είδος / υλικό","Товар / материал","Item / material"],qty:["Menge","Ποσότητα","Количество","Qty"],
+unit:["Einheit","Μονάδα","Единица","Unit"],unitPrice:["Preis/Einheit","Τιμή/μονάδα","Цена/ед.","Price/unit"],lineTotal:["Zeile","Σύνολο γραμμής","Строка","Line total"],
+archive:["Archivieren","Αρχειοθέτηση","Архивировать","Archive"],archived:["Archiviert","Αρχειοθετήθηκε","В архиве","Archived"],open:["Offen","Ανοιχτό","Открыто","Open"],
+priceRise:["Preis +{p}% vs. letzte Rechnung","Τιμή +{p}% από τελευταίο τιμολόγιο","Цена +{p}% к прошлому счёту","Price +{p}% vs last invoice"],
+qtyMismatch:["Menge weicht ab: Rechnung {a}, erwartet {b}","Ποσότητα διαφέρει: τιμολόγιο {a}, αναμενόμενο {b}","Количество отличается: счёт {a}, ожидалось {b}","Qty mismatch: invoice {a}, expected {b}"],
+expectedQty:["Erwartete Menge","Αναμενόμενη ποσότητα","Ожидаемое количество","Expected qty"],markPaid:["Als bezahlt markieren","Σήμανση πληρωμένο","Отметить оплачено","Mark paid"],
+markUnpaid:["Als unbezahlt markieren","Σήμανση απλήρωτο","Отметить не оплачено","Mark unpaid"],createCustomerInvoice:["Kundenrechnung aus Angebot/Baustelle","Τιμολόγιο πελάτη από προσφορά/εργοτάξιο","Счёт клиенту из сметы/объекта","Customer invoice from quote/site"],
+fromQuote:["Aus Angebot","Από προσφορά","Из сметы","From quote"],invoiceCreated:["Kundenrechnung erstellt","Δημιουργήθηκε τιμολόγιο πελάτη","Счёт клиенту создан","Customer invoice created"],
+event:["Ereignis","Γεγονός","Событие","Event"],channel:["Kanal","Κανάλι","Канал","Channel"],preview:["Vorschau","Προεπισκόπηση","Предпросмотр","Preview"],
+approveSend:["Genehmigen + Senden (Simulation)","Έγκριση + Αποστολή (προσομοίωση)","Одобрить + отправить (симуляция)","Approve + send (simulated)"],
+sentSim:["Gesendet (Simulation)","Στάλθηκε (προσομοίωση)","Отправлено (симуляция)","Sent (simulated)"],messageHistory:["Gesendete Nachrichten","Σταλμένα μηνύματα","Отправленные сообщения","Sent messages"],
+quoteSent:["Angebot gesendet","Προσφορά στάλθηκε","Смета отправлена","Quote sent"],quoteApproved:["Angebot genehmigt","Προσφορά εγκρίθηκε","Смета утверждена","Quote approved"],
+setupDateMsg:["Aufbautermin","Ημερομηνία στησίματος","Дата монтажа","Setup date"],readyMsg:["Gerüst bereit","Σκαλωσιά έτοιμη","Леса готовы","Scaffold ready"],
+extensionMsg:["Verlängerung","Παράταση","Продление","Extension"],dismantlingMsg:["Abbautermin","Ημερομηνία λυσίματος","Дата демонтажа","Dismantling date"],
+invoiceDueMsg:["Rechnung fällig","Λήξη τιμολογίου","Срок счёта","Invoice due"],invoicePaidMsg:["Rechnung bezahlt","Τιμολόγιο πληρώθηκε","Счёт оплачен","Invoice paid"],
+realSending:["Echtes Senden an Kunden und Push bei geschlossener App brauchen Backend + WhatsApp/SMS/E-Mail-Anbieter. Hier nur Simulation.",
+"Πραγματική αποστολή σε πελάτη και push με κλειστή εφαρμογή χρειάζονται backend + παρόχους WhatsApp/SMS/Email. Εδώ μόνο προσομοίωση.",
+"Настоящая отправка клиенту и push при закрытом приложении требуют backend + провайдеров WhatsApp/SMS/email. Здесь только симуляция.",
+"Real customer sending and closed-app push need a backend + WhatsApp/SMS/email providers. Simulation only here."],
+markRead:["Alle gelesen","Όλα διαβασμένα","Все прочитано","Mark all read"],soundTest:["Ton testen","Δοκιμή ήχου","Проверка звука","Test sound"],
+pushTest:["Push-Berechtigung + Test","Άδεια push + δοκιμή","Разрешение push + тест","Push permission + test"],pushOk:["Testbenachrichtigung gesendet","Στάλθηκε δοκιμαστική ειδοποίηση","Тестовое уведомление отправлено","Test notification sent"],
+pushDenied:["Push nicht erlaubt / nicht unterstützt","Push δεν επιτράπηκε / δεν υποστηρίζεται","Push не разрешён / не поддерживается","Push denied / unsupported"],
+priceRiseAlert:["Preisanstieg Rechnung","Αύξηση τιμής τιμολογίου","Рост цены в счёте","Invoice price rise"],unpaidAlert:["Unbezahlte Rechnung","Απλήρωτο τιμολόγιο","Неоплаченный счёт","Unpaid invoice"],
+currentPin:["Aktueller PIN","Τρέχων PIN","Текущий PIN","Current PIN"],newPin:["Neuer PIN (4–8 Ziffern)","Νέος PIN (4–8 ψηφία)","Новый PIN (4–8 цифр)","New PIN (4–8 digits)"],
+changePin:["PIN ändern","Αλλαγή PIN","Изменить PIN","Change PIN"],setupFp:["Fingerabdruck einrichten","Ρύθμιση αποτυπώματος","Настроить отпечаток","Set up fingerprint"],
+fpReady:["Fingerabdruck aktiv","Αποτύπωμα ενεργό","Отпечаток активен","Fingerprint active"],fpFail:["Fingerabdruck nicht möglich — PIN nutzen","Αποτύπωμα δεν έγινε — χρησιμοποίησε PIN","Отпечаток недоступен — используйте PIN","Fingerprint unavailable — use PIN"],
+install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v1 Demo","Έκδοση v1 demo","Версия v1 демо","Version v1 demo"],
+search:["Suchen…","Αναζήτηση…","Поиск…","Search…"],required:["Kunde und mindestens eine Seite mit Länge/Höhe nötig.","Χρειάζεται πελάτης και τουλάχιστον μία πλευρά με μήκος/ύψος.","Нужен клиент и хотя бы одна сторона с длиной/высотой.","Customer and at least one side with length/height required."]
+};
+let lang=localStorage.getItem("scaff_lang")||"el";
+if(!LANGS.includes(lang))lang="el";
+function langLocale(){return {de:"de-DE",el:"el-GR",ru:"ru-RU",en:"en-GB"}[lang]}
+function t(k,vars){let s=(L[k]&&L[k][LANGS.indexOf(lang)])||k;if(vars)for(const x in vars)s=s.replaceAll("{"+x+"}",vars[x]);return s}
+function setLang(v){lang=v;localStorage.setItem("scaff_lang",v);document.documentElement.lang=v;render()}
+function langSelect(){return `<select class="lang" aria-label="Language" onchange="setLang(this.value)">${[["de","Deutsch"],["el","Ελληνικά"],["ru","Русский"],["en","English"]].map(x=>`<option value="${x[0]}" ${lang===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select>`}
+const DEF_PRICES={company:"Gerüstbau Beispiel",setup:6,dismantle:4,rental:1.1,extension:.9,transport:180,stair:45,net:1.2,tarp:1.6,anchor:8,discount:0,vat:19};
+function blankProject(){return{id:uid(),customer:"",address:"",phone:"",email:"",notes:"",status:"quote",setupDate:todayISO(7),dismantleDate:todayISO(35),rentalWeeks:4,extensionWeeks:0,
+sides:[{on:true,length:"",height:""},{on:false,length:"",height:""},{on:false,length:"",height:""},{on:false,length:"",height:""}],
+type:"facade",load:"3",width:.73,stairs:true,net:false,tarp:false,access:"good",ground:"flat",anchors:"",photos:[],materials:[],damageNote:"",created:Date.now()}}
+function exampleProjects(){const a=blankProject();Object.assign(a,{customer:"Familie Müller",address:"Beispielstraße 12, München",phone:"+49 170 0000000",status:"approved",setupDate:todayISO(2),dismantleDate:todayISO(30),net:true,notes:"Einfamilienhaus, Vorderseite."});
+a.sides[0]={on:true,length:12,height:8};
+const b=blankProject();Object.assign(b,{customer:"Hausverwaltung Nord",address:"Lindenweg 4, München",status:"ready",setupDate:todayISO(-10),dismantleDate:todayISO(18),extensionWeeks:1,net:true,tarp:true,notes:"Mehrfamilienhaus, zwei Seiten."});
+b.sides[0]={on:true,length:24,height:14};b.sides[1]={on:true,length:16,height:14};
+const c=blankProject();Object.assign(c,{customer:"Café Sonne",address:"Marktplatz 3, München",status:"quote",setupDate:todayISO(9),dismantleDate:todayISO(23),type:"interior",width:.9,stairs:false,notes:"Kleine Innen-/Mobilbaustelle."});
+c.sides[0]={on:true,length:6,height:4};return[a,b,c]}
+function exampleInvoices(projects){return[
+{id:uid(),kind:"supplier",supplier:"Baustoff Beispiel GmbH",customer:"",projectId:projects[1]?.id||"",number:"RE-2026-1042",date:todayISO(-3),due:todayISO(4),status:"open",archived:false,photo:"",
+items:[{name:"Gerüstbelag 2,57 m",qty:40,expected:40,unit:"Stk.",price:18.5},{name:"Schutznetz",qty:120,expected:100,unit:"m²",price:1.35}],vat:19},
+{id:uid(),kind:"supplier",supplier:"Baustoff Beispiel GmbH",customer:"",projectId:"",number:"RE-2026-0988",date:todayISO(-32),due:todayISO(-18),status:"paid",archived:true,photo:"",
+items:[{name:"Gerüstbelag 2,57 m",qty:30,expected:30,unit:"Stk.",price:16.2},{name:"Schutznetz",qty:80,expected:80,unit:"m²",price:1.3}],vat:19},
+{id:uid(),kind:"customer",supplier:"",customer:projects[1]?.customer||"Hausverwaltung Nord",projectId:projects[1]?.id||"",number:"2026-001",date:todayISO(-1),due:todayISO(13),status:"open",archived:false,photo:"",
+items:[{name:"Gerüstbau / Standzeit",qty:1,expected:1,unit:"Pauschal",price:4200}],vat:19}]}
+let DB;
+try{DB=JSON.parse(localStorage.getItem("scaff_db_v1")||"null")}catch(e){DB=null}
+if(!DB||!Array.isArray(DB.projects)){const p=exampleProjects();DB={projects:p,invoices:exampleInvoices(p),prices:{...DEF_PRICES},pinHash:"",fpId:"",messages:[],readNotifs:[]};saveDB()}
+DB.prices={...DEF_PRICES,...DB.prices};DB.invoices=DB.invoices||[];DB.messages=DB.messages||[];DB.readNotifs=DB.readNotifs||[];
+function saveDB(){try{localStorage.setItem("scaff_db_v1",JSON.stringify(DB))}catch(e){toast("Storage full / Speicher voll")}}
+let view="today",selectedId=DB.projects[0]?.id||"",editing=null,siteFilter="all",invFilter="all",msgDraft=null,unlocked=false,pinEntry="",installPrompt=null;
+let navStack=[];
+function calc(p,prices=DB.prices){let area=0,levels=0,bays=0,bayLevels=0,totalLength=0,maxLevels=0;
+for(const s of p.sides){if(!s.on)continue;const len=num(s.length),h=num(s.height);if(len<=0||h<=0)continue;area+=len*h;totalLength+=len;const lv=Math.max(1,Math.ceil(h/2)),by=Math.max(1,Math.ceil(len/2.57));levels+=lv;bays+=by;bayLevels+=lv*by;maxLevels=Math.max(maxLevels,lv)}
+const anchors=p.anchors===""||p.anchors==null?Math.ceil(area/25):Math.max(0,Math.round(num(p.anchors)));
+const mats={frames:bayLevels?Math.round((bays+ (p.sides.filter(s=>s.on).length))*maxLevels*2):0,
+platforms:bayLevels*(num(p.width)>=.9?2:1),guardrails:Math.ceil(totalLength*maxLevels/2.57)*2,toeboards:Math.ceil(totalLength*maxLevels/2.57),
+diagonals:Math.ceil(bayLevels/2),anchors,stairMat:p.stairs?maxLevels*4:0,netMat:p.net?Math.ceil(area):0,tarpMat:p.tarp?Math.ceil(area):0};
+const weights={frames:18,platforms:14,guardrails:7,toeboards:5,diagonals:9,anchors:1.2,stairMat:16,netMat:.25,tarpMat:.4};
+const weight=Object.keys(mats).reduce((a,k)=>a+mats[k]*weights[k],0);
+const costs={setup:area*num(prices.setup),dismantle:area*num(prices.dismantle),rental:area*num(prices.rental)*num(p.rentalWeeks),
+extension:area*num(prices.extension)*num(p.extensionWeeks),transport:area?num(prices.transport):0,
+extras:(p.stairs?maxLevels*num(prices.stair):0)+(p.net?area*num(prices.net):0)+(p.tarp?area*num(prices.tarp):0)+anchors*num(prices.anchor)};
+const grossSub=Object.values(costs).reduce((a,b)=>a+b,0),discount=grossSub*num(prices.discount)/100,subtotal=grossSub-discount,vatAmt=subtotal*num(prices.vat)/100;
+return{area,levels,bays,bayLevels,maxLevels,totalLength,anchors,mats,weight,costs,grossSub,discount,subtotal,vatAmt,total:subtotal+vatAmt}}
+function invoiceTotals(inv){const net=(inv.items||[]).reduce((a,i)=>a+num(i.qty)*num(i.price),0),vat=net*num(inv.vat??19)/100;return{net,vat,total:net+vat}}
+function prevPrice(inv,item){const older=DB.invoices.filter(x=>x.id!==inv.id&&x.kind==="supplier"&&x.supplier===inv.supplier&&String(x.date)<String(inv.date)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+for(const o of older){const f=(o.items||[]).find(i=>i.name.trim().toLowerCase()===item.name.trim().toLowerCase()&&i.unit===item.unit);if(f)return num(f.price)}return null}
+function invoiceFlags(inv){const flags=[];for(const i of inv.items||[]){const prev=prevPrice(inv,i);if(prev>0){const pct=(num(i.price)-prev)/prev*100;if(pct>8)flags.push({type:"price",item:i.name,pct:Math.round(pct)})}
+if(num(i.expected)>0&&num(i.qty)!==num(i.expected))flags.push({type:"qty",item:i.name,a:i.qty,b:i.expected})}return flags}
+function daysUntil(iso){if(!iso)return 9999;const a=new Date(todayISO()+"T12:00"),b=new Date(iso+"T12:00");return Math.round((b-a)/86400000)}
+function dueLabel(iso){const d=daysUntil(iso);return d<0?t("overdue")+" · "+iso:d===0?t("todayWord"):t("inDays",{n:d})+" · "+iso}
+function ownerNotifs(){const out=[];
+for(const p of DB.projects){const add=(kind,date,title)=>{if(date&&daysUntil(date)<=7)out.push({id:kind+p.id+date,kind,date,title,sub:p.customer,view:"sites",pid:p.id})};
+add("setup",p.setupDate,t("setupReminder"));add("dismantle",p.dismantleDate,t("dismantleReminder"));
+if(p.setupDate&&num(p.rentalWeeks)>0){const d=new Date(p.setupDate+"T12:00");d.setDate(d.getDate()+num(p.rentalWeeks)*7);add("rental",d.toISOString().slice(0,10),t("rentalEnd"))}
+if((p.materials||[]).some(m=>m.loaded&&!m.returned)&&daysUntil(p.dismantleDate)<=3)add("material",p.dismantleDate,t("materialReturn"))}
+for(const inv of DB.invoices){if(inv.status!=="paid"&&daysUntil(inv.due)<=7)out.push({id:"inv"+inv.id,kind:"invoice",date:inv.due,title:t("invoiceDue"),sub:(inv.supplier||inv.customer)+" · "+money(invoiceTotals(inv).total),view:"invoices"});
+if(inv.status!=="paid"&&daysUntil(inv.due)<0)out.push({id:"unpaid"+inv.id,kind:"unpaid",date:inv.due,title:t("unpaidAlert"),sub:(inv.supplier||inv.customer)+" · "+money(invoiceTotals(inv).total),view:"invoices"});
+for(const f of invoiceFlags(inv))if(f.type==="price")out.push({id:"rise"+inv.id+f.item,kind:"rise",date:inv.date,title:t("priceRiseAlert"),sub:f.item+" +"+f.pct+"%",view:"invoices"})}
+return out.sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
+function unreadCount(){return ownerNotifs().filter(n=>!DB.readNotifs.includes(n.id)).length}
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.36)}catch(e){}}
+function toast(msg){const old=$(".toast");if(old)old.remove();const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const FP_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2-.5 3.8-1.4 5.4M9.2 13.2c.2 2.3-.3 4.6-1.5 6.5M6.3 10.5A6.5 6.5 0 0 1 18 12c0 1.8-.2 3.4-.7 5M4.6 8.2A9 9 0 0 1 20 12c0 1.2-.1 2.4-.3 3.5M12 8a4.5 4.5 0 0 1 4.5 4.5"/></svg>`;
+function header(){const un=unreadCount();return `<header class="top"><div class="logo"><img src="icon.svg" alt=""><div><h1>ScaffoldPro</h1><div class="sub">${t("appSub")}<br>${t("demo")}</div></div></div>
+<div>${langSelect()}<button class="chip" style="margin-top:7px;width:100%" onclick="go('notifications')">🔔 ${un?`<b>${un}</b>`:""}</button></div></header>`}
+function bottomNav(){const items=[["today","🏠",t("today")],["sites","🏗️",t("sites")],["measure","📐",t("newMeasure")],["offers","🧾",t("offers")],["more","☰",t("more")]];
+return `<nav class="bottom">${items.map(i=>`<button class="${view===i[0]||(i[0]==="more"&&["materials","reminders","invoices","messages","notifications","prices","security"].includes(view))?"on":""}" onclick="go('${i[0]}')"><span class="ic">${i[1]}</span>${i[2]}</button>`).join("")}</nav>`}
+function render(){document.documentElement.lang=lang;const root=$("#root");
+if(!unlocked){root.innerHTML=`<div class="lockwrap"><div class="lock"><div class="row" style="justify-content:flex-end"><span class="shrink">${langSelect()}</span></div>
+<img src="icon.svg" style="width:82px;height:82px;border-radius:22px" alt=""><h1 style="font-size:32px;margin-top:10px">ScaffoldPro</h1><div class="sub">${t("appSub")}</div>
+<div class="card mt"><h2>${t("enterPin")}</h2><div class="pinDots">${"●".repeat(pinEntry.length)||"○○○○"}</div><div class="mut small">${t("demoPin")}</div>
+<div class="keys">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?`<span></span>`:`<button onclick="pinKey('${k}')">${k}</button>`).join("")}</div>
+${DB.fpId?`<button class="btn ghost fpbtn" onclick="fpUnlock()">${FP_SVG}${t("unlockFp")}</button>`:""}</div>
+<div class="mut small">© 2026 Pavlos Michailidis Bacarrat<br>${t("rights")} · ${t("version")}</div></div></div>`;return}
+let body="";
+if(view==="today")body=vToday();else if(view==="sites")body=vSites();else if(view==="measure")body=vMeasure();else if(view==="offers")body=vOffers();
+else if(view==="materials")body=vMaterials();else if(view==="reminders")body=vReminders();else if(view==="invoices")body=vInvoices();
+else if(view==="messages")body=vMessages();else if(view==="notifications")body=vNotifications();else if(view==="prices")body=vPrices();
+else if(view==="security")body=vSecurity();else if(view==="quote")body=vQuote();else body=vMore();
+root.innerHTML=`<div id="app">${header()}${body}<div class="mut small center mt">© 2026 Pavlos Michailidis Bacarrat · ${t("version")}</div></div>${bottomNav()}`;
+window.scrollTo(0,0)}
+function go(v,push=true){if(push&&view!==v){navStack.push(view);history.pushState({v},"","#"+v)}view=v;render()}
+window.addEventListener("popstate",()=>{if(!unlocked)return;if(msgDraft){msgDraft=null;render();return}const prev=navStack.pop();if(prev){view=prev;render()}});
+async function hashPin(pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("scaff:"+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "plain:"+pin}}
+async function pinKey(k){if(k==="⌫"){pinEntry=pinEntry.slice(0,-1);render();return}if(pinEntry.length>=8)return;pinEntry+=k;render();
+const expected=DB.pinHash||await hashPin("1234");if(await hashPin(pinEntry)===expected){unlocked=true;pinEntry="";history.replaceState({v:"today"},"","#today");render();if(unreadCount())beep()}
+else if(pinEntry.length>=4&&!DB.pinHash){toast(t("wrongPin"));pinEntry="";setTimeout(render,250)}else if(pinEntry.length===8){toast(t("wrongPin"));pinEntry="";setTimeout(render,250)}}
+function statusBadge(s){const cls=s==="ready"||s==="paid"?"":s==="quote"?"warn":s==="extension"?"blue":"";return `<span class="badge ${cls}">${t(s==="quote"?"quoteSt":s)}</span>`}
+function projectCard(p){const c=calc(p);return `<button class="listitem" onclick="openProject('${p.id}')"><div class="row"><b>${esc(p.customer||"—")}</b><span class="shrink">${statusBadge(p.status)}</span></div>
+<div class="mut small">${esc(p.address||"")}</div><div class="row small mt"><span>${fmt(c.area,1)} m² · ${c.maxLevels} ${t("levels")}</span><span style="text-align:right"><b>${money(c.total)}</b></span></div>
+<div class="mut small">🏗️ ${p.setupDate||"—"} · ↩️ ${p.dismantleDate||"—"}</div></button>`}
+function vToday(){const active=DB.projects.filter(p=>!["quote","paid"].includes(p.status)).length,openQ=DB.projects.filter(p=>p.status==="quote").length;
+const due=ownerNotifs().filter(n=>daysUntil(n.date)<=7).length,unpaidInv=DB.invoices.filter(i=>i.status!=="paid");
+const tiles=[["sites","🏗️",t("sites"),active+" "+t("activeSites")],["measure","📐",t("newMeasure"),t("startMeasure")],["offers","🧾",t("offers"),openQ+" "+t("openQuotes")],
+["materials","🧱",t("materials"),""],["invoices","💶",t("invoices"),unpaidInv.length+" "+t("unpaid")],["reminders","⏰",t("reminders"),due+" "+t("dueSoon")],
+["messages","💬",t("messages"),""],["notifications","🔔",t("notifications"),unreadCount()+""]];
+return `<div class="grid3 mb"><div class="card center"><div class="big">${active}</div><div class="mut small">${t("activeSites")}</div></div>
+<div class="card center"><div class="big">${openQ}</div><div class="mut small">${t("openQuotes")}</div></div>
+<div class="card center"><div class="big">${money(unpaidInv.reduce((a,i)=>a+invoiceTotals(i).total,0))}</div><div class="mut small">${t("unpaid")}</div></div></div>
+<button class="btn green mb" onclick="newProject()">＋ ${t("newMeasure")}</button>
+<div class="grid2">${tiles.map(x=>`<button class="tile" onclick="go('${x[0]}')"><span class="ic">${x[1]}</span><b>${x[2]}</b><span>${esc(x[3])}</span></button>`).join("")}</div>
+<div class="card mt"><h3>${t("reminders")}</h3>${ownerNotifs().slice(0,4).map(notifRow).join("")||`<div class="mut">${t("noItems")}</div>`}</div>
+<div class="alert">⚠️ ${t("safety")}</div>`}
+function notifRow(n){const un=!DB.readNotifs.includes(n.id);return `<div class="kv"><span>${un?"🔴":"⚪"} <b>${esc(n.title)}</b><br><span class="mut small">${esc(n.sub||"")}</span></span><span class="small" style="text-align:right">${dueLabel(n.date)}</span></div>`}
+function vSites(){const sts=["all","quote","approved","settingUp","ready","extension","dismantling","invoiced","paid"];
+const list=DB.projects.filter(p=>siteFilter==="all"||p.status===siteFilter);
+return `<div class="chips">${sts.map(s=>`<button class="chip ${siteFilter===s?"on":""}" onclick="siteFilter='${s}';render()">${s==="all"?t("all"):t(s==="quote"?"quoteSt":s)}</button>`).join("")}</div>
+<button class="btn green mb" onclick="newProject()">＋ ${t("newMeasure")}</button>${list.map(projectCard).join("")||`<div class="card mut">${t("noItems")}</div>`}`}
+function openProject(id){selectedId=id;editing=JSON.parse(JSON.stringify(DB.projects.find(p=>p.id===id)));go("measure")}
+function newProject(){editing=blankProject();selectedId=editing.id;go("measure")}
+function field(label,html){return `<label>${label}</label>${html}`}
+function inp(path,val,type="text",extra=""){return `<input type="${type}" value="${esc(val??"")}" oninput="setEdit('${path}',this.value)" ${extra}>`}
+function sel(path,val,opts){return `<select class="inp" onchange="setEdit('${path}',this.value)">${opts.map(o=>`<option value="${o[0]}" ${String(val)===String(o[0])||(!isNaN(num(val))&&num(val)===num(o[0])&&String(val).match(/^[0-9.]+$/))?"selected":""}>${o[1]}</option>`).join("")}</select>`}
+function setEdit(path,val){if(val==="true")val=true;else if(val==="false")val=false;const parts=path.split(".");let o=editing;for(let i=0;i<parts.length-1;i++)o=o[parts[i]];o[parts.at(-1)]=val;
+const c=$("#calcBox");if(c)c.innerHTML=calcHtml(editing)}
+function setEditBool(path,val){setEdit(path,val);render()}
+function calcHtml(p){const c=calc(p);const matRows=Object.keys(c.mats).filter(k=>c.mats[k]>0).map(k=>`<div class="kv"><span>${t(k)}</span><b>${fmt(c.mats[k],k==="netMat"||k==="tarpMat"?0:0)} ${k==="netMat"||k==="tarpMat"?"m²":t("pcs")}</b></div>`).join("");
+return `<div class="grid3 center"><div><div class="big">${fmt(c.area,1)}</div><div class="mut small">m² ${t("area")}</div></div>
+<div><div class="big">${c.maxLevels}</div><div class="mut small">${t("levels")}</div></div><div><div class="big">${c.bays}</div><div class="mut small">${t("bays")}</div></div></div>
+<div class="kv"><span>${t("estWeight")}</span><b>${fmt(c.weight,0)} kg</b></div><h3 class="mt">${t("estMaterials")}</h3>${matRows||`<div class="mut">${t("noItems")}</div>`}
+<h3 class="mt">${t("calculation")}</h3>
+<div class="kv"><span>${t("setupCost")}</span><span>${money(c.costs.setup)}</span></div><div class="kv"><span>${t("dismantleCost")}</span><span>${money(c.costs.dismantle)}</span></div>
+<div class="kv"><span>${t("rentalCost")} (${num(p.rentalWeeks)} Wo.)</span><span>${money(c.costs.rental)}</span></div>
+<div class="kv"><span>${t("extensionCost")} (${num(p.extensionWeeks)} Wo.)</span><span>${money(c.costs.extension)}</span></div>
+<div class="kv"><span>${t("transport")}</span><span>${money(c.costs.transport)}</span></div><div class="kv"><span>${t("extras")}</span><span>${money(c.costs.extras)}</span></div>
+<div class="kv"><span>${t("subtotal")}</span><span>${money(c.subtotal)}</span></div>
+${c.discount?`<div class="kv"><span>${t("discount")}</span><span>−${money(c.discount)}</span></div>`:""}
+<div class="kv"><span>${t("vat")} ${num(DB.prices.vat)}%</span><span>${money(c.vatAmt)}</span></div>
+<div class="kv"><span class="total">${t("total")}</span><span class="total">${money(c.total)}</span></div>
+<div class="mut small mt">⚠️ ${t("examplePrices")}</div>`}
+function vMeasure(){if(!editing)editing=blankProject();const p=editing;
+const sides=p.sides.map((s,i)=>`<div class="card" style="background:#0d1d14"><div class="row"><b>${t("side")} ${"ABCD"[i]}</b><span class="shrink"><input type="checkbox" ${s.on?"checked":""} onchange="setEditBool('sides.${i}.on',this.checked)"></span></div>
+${s.on?`<div class="grid2"><div>${field(t("length"),inp(`sides.${i}.length`,s.length,"number",'inputmode="decimal" step="0.1" min="0"'))}</div>
+<div>${field(t("height"),inp(`sides.${i}.height`,s.height,"number",'inputmode="decimal" step="0.1" min="0"'))}</div></div>
+<div class="mut small mt">${fmt(num(s.length)*num(s.height),1)} m² · ${Math.ceil(num(s.height)/2)||0} ${t("levels")} · ${Math.ceil(num(s.length)/2.57)||0} ${t("bays")}</div>`:""}</div>`).join("");
+return `<div class="card"><h2>📐 ${t("newMeasure")}</h2>
+${field(t("customer"),inp("customer",p.customer))}${field(t("address"),inp("address",p.address))}
+<div class="grid2"><div>${field(t("phone"),inp("phone",p.phone,"tel"))}</div><div>${field(t("email"),inp("email",p.email,"email"))}</div></div>
+${field(t("status"),sel("status",p.status,["quote","approved","settingUp","ready","extension","dismantling","invoiced","paid"].map(s=>[s,t(s==="quote"?"quoteSt":s)])))}
+<label>${t("photos")}</label><input type="file" accept="image/*" capture="environment" multiple onchange="addPhotos(this)">
+<div class="mut small">${t("photoHint")}</div><div class="photos">${(p.photos||[]).map((ph,i)=>`<figure><img src="${ph}" alt=""><button onclick="removePhoto(${i})">×</button></figure>`).join("")}</div></div>
+${sides}
+<div class="card"><h3>🏗️ ${t("scaffoldType")}</h3>
+<div class="grid2"><div>${field(t("scaffoldType"),sel("type",p.type,[["facade",t("facade")],["roof",t("roof")],["interior",t("interior")]]))}</div>
+<div>${field(t("loadClass"),sel("load",p.load,[["2","2 · 150 kg/m²"],["3","3 · 200 kg/m²"],["4","4 · 300 kg/m²"],["5","5 · 450 kg/m²"]]))}</div>
+<div>${field(t("width"),sel("width",p.width,[["0.73","0,73 m"],["0.9","0,90 m"],["1.09","1,09 m"]]))}</div>
+<div>${field(t("anchors"),inp("anchors",p.anchors,"number",`placeholder="${t("auto")}" min="0"`))}</div></div>
+<div class="grid2"><div>${field(t("stairs"),sel("stairs",String(p.stairs),[["true",t("yes")],["false",t("no")]]))}</div>
+<div>${field(t("net"),sel("net",String(p.net),[["true",t("yes")],["false",t("no")]]))}</div>
+<div>${field(t("tarp"),sel("tarp",String(p.tarp),[["true",t("yes")],["false",t("no")]]))}</div>
+<div>${field(t("access"),sel("access",p.access,[["good",t("good")],["tight",t("tight")],["difficult",t("difficult")]]))}</div></div>
+${field(t("ground"),sel("ground",p.ground,[["flat",t("flat")],["slope",t("slope")],["soft",t("soft")]]))}
+<div class="grid2"><div>${field(t("setupDate"),inp("setupDate",p.setupDate,"date"))}</div><div>${field(t("dismantleDate"),inp("dismantleDate",p.dismantleDate,"date"))}</div>
+<div>${field(t("rentalWeeks"),inp("rentalWeeks",p.rentalWeeks,"number",'min="0" step="1"'))}</div><div>${field(t("extensionWeeks"),inp("extensionWeeks",p.extensionWeeks,"number",'min="0" step="1"'))}</div></div>
+${field(t("notes"),`<textarea oninput="setEdit('notes',this.value)">${esc(p.notes)}</textarea>`)}</div>
+<div class="card" id="calcBox">${calcHtml(p)}</div>
+<div class="alert">⚠️ ${t("safety")}</div>
+<button class="btn green" onclick="saveProject(false)">${t("save")}</button>
+<button class="btn mt" onclick="saveProject(true)">${t("saveQuote")}</button>
+${DB.projects.some(x=>x.id===p.id)?`<button class="btn red mt" onclick="deleteProject()">${t("delete")}</button>`:""}`}
+function normalizeEdit(){for(const k of["stairs","net","tarp"])editing[k]=editing[k]===true||editing[k]==="true";editing.width=num(editing.width)||.73}
+function saveProject(toQuote){normalizeEdit();const c=calc(editing);
+if(!editing.customer.trim()||c.area<=0){toast(t("required"));return}
+const i=DB.projects.findIndex(p=>p.id===editing.id);const copy=JSON.parse(JSON.stringify(editing));
+if(i>=0)DB.projects[i]=copy;else DB.projects.unshift(copy);selectedId=copy.id;saveDB();toast(t("saved"));
+if(toQuote)go("quote");else go("sites")}
+function deleteProject(){if(!confirm(t("delete")+"?"))return;DB.projects=DB.projects.filter(p=>p.id!==editing.id);selectedId=DB.projects[0]?.id||"";saveDB();go("sites")}
+function addPhotos(input){const files=[...input.files].slice(0,6);let done=0;if(!files.length)return;
+for(const f of files){const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const cv=document.createElement("canvas"),scale=Math.min(1,800/Math.max(img.width,img.height));
+cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+editing.photos.push(cv.toDataURL("image/jpeg",.72));URL.revokeObjectURL(url);if(++done===files.length)render()};img.onerror=()=>{if(++done===files.length)render()};img.src=url}}
+function removePhoto(i){editing.photos.splice(i,1);render()}
+function vOffers(){return DB.projects.map(p=>{const c=calc(p);return `<div class="card"><div class="row"><b>${esc(p.customer)}</b><span class="shrink">${statusBadge(p.status)}</span></div>
+<div class="mut small">${esc(p.address)} · ${fmt(c.area,1)} m²</div><div class="kv"><span>${t("total")}</span><b>${money(c.total)}</b></div>
+<div class="row mt"><button class="btn" onclick="selectedId='${p.id}';go('quote')">${t("quotePreview")}</button>
+<button class="btn ghost" onclick="createCustomerInvoice('${p.id}')">${t("createCustomerInvoice")}</button></div></div>`}).join("")||`<div class="card mut">${t("noItems")}</div>`}
+function quoteProject(){return DB.projects.find(p=>p.id===selectedId)||DB.projects[0]}
+function vQuote(){const p=quoteProject();if(!p)return `<div class="card mut">${t("noItems")}</div>`;const c=calc(p);
+return `<div class="quotePaper"><div class="row"><div><b style="font-size:21px">${esc(DB.prices.company)}</b><div class="mut small">${t("appSub")}</div></div><div style="text-align:right"><b>${t("offers")}</b><div class="mut small">${todayISO()}</div></div></div>
+<hr><b>${esc(p.customer)}</b><div class="mut">${esc(p.address)}<br>${esc(p.phone)} ${esc(p.email)}</div>
+<div class="kv mt"><span>${t("area")} / ${t("levels")} / ${t("bays")}</span><b>${fmt(c.area,1)} m² · ${c.maxLevels} · ${c.bays}</b></div>
+<div class="kv"><span>${t("setupDate")} → ${t("dismantleDate")}</span><span>${p.setupDate} → ${p.dismantleDate}</span></div>
+<div class="kv"><span>${t("setupCost")} + ${t("dismantleCost")}</span><span>${money(c.costs.setup+c.costs.dismantle)}</span></div>
+<div class="kv"><span>${t("rentalCost")} ${num(p.rentalWeeks)} Wo.</span><span>${money(c.costs.rental)}</span></div>
+<div class="kv"><span>${t("extensionCost")} ${num(p.extensionWeeks)} Wo.</span><span>${money(c.costs.extension)}</span></div>
+<div class="kv"><span>${t("transport")} + ${t("extras")}</span><span>${money(c.costs.transport+c.costs.extras)}</span></div>
+<div class="kv"><span>${t("subtotal")}</span><span>${money(c.subtotal)}</span></div>
+<div class="kv"><span>${t("vat")} ${num(DB.prices.vat)}%</span><span>${money(c.vatAmt)}</span></div>
+<div class="kv"><span class="total">${t("total")}</span><span class="total">${money(c.total)}</span></div>
+<p class="mut small">${t("valid14")}<br>⚠️ ${t("safety")}</p></div>
+<div class="row noprint"><button class="btn" onclick="window.print()">${t("printPdf")}</button><button class="btn ghost" onclick="shareQuote()">${t("share")}</button></div>
+<button class="btn green mt noprint" onclick="prepareMessage('${p.id}','quoteSent')">${t("messages")} · WhatsApp/SMS/Email</button>`}
+async function shareQuote(){const p=quoteProject(),c=calc(p),text=`${DB.prices.company} · ${t("offers")} ${p.customer}: ${fmt(c.area,1)} m² · ${money(c.total)}`;
+try{if(navigator.share)await navigator.share({title:t("offers"),text,url:location.href});else{await navigator.clipboard.writeText(text+" "+location.href);toast(t("saved"))}}catch(e){}}
+function ensureMaterials(p){const c=calc(p);if(!p.materials||!p.materials.length){p.materials=Object.keys(c.mats).filter(k=>c.mats[k]>0).map(k=>({key:k,qty:c.mats[k],loaded:false,returned:false,damage:false}))}return p.materials}
+function vMaterials(){const p=quoteProject();if(!p)return `<div class="card mut">${t("noItems")}</div>`;ensureMaterials(p);
+const done=p.materials.filter(m=>m.returned).length;
+return `<label>${t("chooseSite")}</label><select class="inp mb" onchange="selectedId=this.value;render()">${DB.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.customer)} · ${esc(x.address)}</option>`).join("")}</select>
+<div class="card"><h2>🧱 ${esc(p.customer)}</h2><div class="progress"><i style="width:${p.materials.length?done/p.materials.length*100:0}%"></i></div>
+<div class="mut small mt">${done}/${p.materials.length} ${t("returned")} · ${fmt(calc(p).weight,0)} kg</div>
+<div class="checkrow"><b>${t("materials")}</b><b>${t("loaded")}</b><b>${t("returned")}</b></div>
+${p.materials.map((m,i)=>`<div class="checkrow"><label>${t(m.key)} · <b>${m.qty}</b><br><span class="small mut"><input type="checkbox" style="width:18px;height:18px" ${m.damage?"checked":""} onchange="matToggle(${i},'damage',this.checked)"> ${t("damage")}</span></label>
+<input type="checkbox" ${m.loaded?"checked":""} onchange="matToggle(${i},'loaded',this.checked)">
+<input type="checkbox" ${m.returned?"checked":""} onchange="matToggle(${i},'returned',this.checked)"></div>`).join("")}
+${field(t("damageNote"),`<textarea onchange="matNote(this.value)">${esc(p.damageNote||"")}</textarea>`)}
+<button class="btn ghost mt" onclick="rebuildMaterials()">${t("refreshList")}</button></div>
+<div class="alert">⚠️ ${t("safety")}</div>`}
+function matToggle(i,k,v){const p=quoteProject();ensureMaterials(p);p.materials[i][k]=v;saveDB();render()}
+function matNote(v){const p=quoteProject();p.damageNote=v;saveDB();toast(t("saved"))}
+function rebuildMaterials(){const p=quoteProject();p.materials=[];ensureMaterials(p);saveDB();render()}
+function vReminders(){const list=ownerNotifs();return `<div class="card"><h2>⏰ ${t("reminders")}</h2>${list.map(n=>`<button class="listitem" onclick="go('${n.view}')">${notifRow(n)}</button>`).join("")||`<div class="mut">${t("noItems")}</div>`}</div>
+<div class="alert">${t("realSending")}</div>`}
+let invDraft=null;
+function vInvoices(){const filters=[["all",t("all")],["supplier",t("supplierInvoice")],["customer",t("customerInvoice")],["open",t("open")],["paid",t("paid")],["archived",t("archived")]];
+const list=DB.invoices.filter(i=>invFilter==="all"?true:invFilter==="archived"?i.archived:invFilter==="open"?i.status!=="paid"&&!i.archived:invFilter==="paid"?i.status==="paid":i.kind===invFilter);
+return `<div class="card"><h2>💶 ${t("invoices")}</h2><div class="row"><label class="btn" style="text-align:center;margin:0">📷 ${t("photoInvoice")}<input type="file" accept="image/*" capture="environment" class="hidden" onchange="invoicePhoto(this)"></label>
+<button class="btn ghost" onclick="invoiceExample()">${t("exampleInvoice")}</button></div>
+<div class="mut small mt">${t("simulatedExtraction")} · ${t("photoHint")}</div>
+${invDraft?invDraftHtml():""}</div>
+<div class="chips">${filters.map(f=>`<button class="chip ${invFilter===f[0]?"on":""}" onclick="invFilter='${f[0]}';render()">${f[1]}</button>`).join("")}</div>
+${list.map(invCard).join("")||`<div class="card mut">${t("noItems")}</div>`}
+<div class="alert">${t("realSending")}</div>`}
+function invDraftHtml(){const d=invDraft,tot=invoiceTotals(d);return `<div class="card mt" style="background:#0d1d14"><h3>✨ ${t("simulatedExtraction")}</h3>
+${d.photo?`<img src="${d.photo}" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px">`:""}
+<div class="grid2"><div>${field(t("supplier"),`<input value="${esc(d.supplier)}" oninput="invDraft.supplier=this.value">`)}</div>
+<div>${field(t("invoiceNo"),`<input value="${esc(d.number)}" oninput="invDraft.number=this.value">`)}</div>
+<div>${field(t("date"),`<input type="date" value="${d.date}" oninput="invDraft.date=this.value">`)}</div>
+<div>${field(t("dueDate"),`<input type="date" value="${d.due}" oninput="invDraft.due=this.value">`)}</div></div>
+${d.items.map((i,x)=>`<div class="card" style="padding:11px"><b>${esc(i.name)}</b><div class="grid3">
+<div>${field(t("qty"),`<input type="number" value="${i.qty}" oninput="invDraft.items[${x}].qty=num(this.value);refreshInvDraft()">`)}</div>
+<div>${field(t("expectedQty"),`<input type="number" value="${i.expected}" oninput="invDraft.items[${x}].expected=num(this.value);refreshInvDraft()">`)}</div>
+<div>${field(t("unitPrice")+" €/"+esc(i.unit),`<input type="number" step="0.01" value="${i.price}" oninput="invDraft.items[${x}].price=num(this.value);refreshInvDraft()">`)}</div></div>
+<div class="mut small">${t("lineTotal")}: ${money(num(i.qty)*num(i.price))}</div></div>`).join("")}
+<div id="invDraftTotals">${invTotalsHtml(d)}</div>
+<div class="row mt"><button class="btn green" onclick="saveInvoiceDraft()">${t("archive")}</button><button class="btn ghost" onclick="invDraft=null;render()">${t("cancel")}</button></div></div>`}
+function invTotalsHtml(inv){const tot=invoiceTotals(inv);return `<div class="kv"><span>${t("subtotal")}</span><span>${money(tot.net)}</span></div>
+<div class="kv"><span>${t("vat")} ${num(inv.vat)}%</span><span>${money(tot.vat)}</span></div><div class="kv"><span class="total">${t("total")}</span><span class="total">${money(tot.total)}</span></div>`}
+function refreshInvDraft(){const e=$("#invDraftTotals");if(e)e.innerHTML=invTotalsHtml(invDraft)}
+function invoiceExample(){invDraft={id:uid(),kind:"supplier",supplier:"Baustoff Beispiel GmbH",customer:"",projectId:selectedId,number:"RE-2026-"+Math.floor(1000+Math.random()*9000),
+date:todayISO(),due:todayISO(14),status:"open",archived:false,photo:"",vat:19,
+items:[{name:"Gerüstbelag 2,57 m",qty:40,expected:40,unit:"Stk.",price:18.5},{name:"Schutznetz",qty:120,expected:100,unit:"m²",price:1.35},{name:"Anker",qty:24,expected:24,unit:"Stk.",price:7.9}]};render()}
+function invoicePhoto(input){const f=input.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+img.onload=()=>{const cv=document.createElement("canvas"),scale=Math.min(1,900/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);invoiceExample();invDraft.photo=cv.toDataURL("image/jpeg",.72);URL.revokeObjectURL(url);render()};img.src=url}
+function saveInvoiceDraft(){DB.invoices.unshift(invDraft);invDraft=null;saveDB();toast(t("archived"));render()}
+function invCard(inv){const tot=invoiceTotals(inv),flags=invoiceFlags(inv);
+return `<div class="card"><div class="row"><b>${inv.kind==="supplier"?"🏭 "+esc(inv.supplier):"👤 "+esc(inv.customer)}</b><span class="shrink"><span class="badge ${inv.status==="paid"?"":"warn"}">${inv.status==="paid"?t("paid"):t("unpaid")}</span></span></div>
+<div class="mut small">${esc(inv.number)} · ${inv.date} · ${t("dueDate")}: ${inv.due} (${dueLabel(inv.due)}) ${inv.archived?"· "+t("archived"):""}</div>
+${inv.photo?`<img src="${inv.photo}" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-top:10px">`:""}
+${(inv.items||[]).map(i=>`<div class="kv"><span>${esc(i.name)}<br><span class="mut small">${i.qty} ${esc(i.unit)} × ${money(i.price)}</span></span><b>${money(num(i.qty)*num(i.price))}</b></div>`).join("")}
+${flags.map(f=>`<div class="alert ${f.type==="price"?"danger":""}">⚠️ ${f.type==="price"?t("priceRise",{p:f.pct}):t("qtyMismatch",{a:f.a,b:f.b})} · ${esc(f.item)}</div>`).join("")}
+${invTotalsHtml(inv)}
+<div class="row mt"><button class="btn ${inv.status==="paid"?"ghost":"green"}" onclick="toggleInvoicePaid('${inv.id}')">${inv.status==="paid"?t("markUnpaid"):t("markPaid")}</button>
+<button class="btn ghost" onclick="toggleInvoiceArchive('${inv.id}')">${t("archive")}</button></div></div>`}
+function toggleInvoicePaid(id){const i=DB.invoices.find(x=>x.id===id);i.status=i.status==="paid"?"open":"paid";saveDB();render()}
+function toggleInvoiceArchive(id){const i=DB.invoices.find(x=>x.id===id);i.archived=!i.archived;saveDB();render()}
+function createCustomerInvoice(pid){const p=DB.projects.find(x=>x.id===pid);if(!p)return;const c=calc(p);
+const inv={id:uid(),kind:"customer",supplier:"",customer:p.customer,projectId:p.id,number:"2026-"+String(DB.invoices.filter(i=>i.kind==="customer").length+1).padStart(3,"0"),
+date:todayISO(),due:todayISO(14),status:p.status==="paid"?"paid":"open",archived:false,photo:"",vat:num(DB.prices.vat),
+items:[{name:t("fromQuote")+" · "+fmt(c.area,1)+" m²",qty:1,expected:1,unit:"Pauschal",price:Math.round(c.subtotal*100)/100}]};
+DB.invoices.unshift(inv);if(p.status!=="paid")p.status="invoiced";saveDB();toast(t("invoiceCreated"));go("invoices")}
+const MSG_EVENTS=["quoteSent","quoteApproved","setupDateMsg","readyMsg","extensionMsg","dismantlingMsg","invoiceDueMsg","invoicePaidMsg"];
+function messageText(p,event){const c=calc(p),co=DB.prices.company;
+const map={
+quoteSent:{de:`Hallo ${p.customer}, Ihr Gerüst-Angebot für ${p.address}: ${fmt(c.area,1)} m², gesamt ${money(c.total)}. Gültig 14 Tage. Fragen? Einfach antworten. – ${co}`,
+el:`Γεια σας ${p.customer}, η προσφορά σκαλωσιάς για ${p.address}: ${fmt(c.area,1)} m², σύνολο ${money(c.total)}. Ισχύει 14 ημέρες. Για ερωτήσεις απαντήστε εδώ. – ${co}`,
+ru:`Здравствуйте, ${p.customer}. Смета на леса для ${p.address}: ${fmt(c.area,1)} м², итого ${money(c.total)}. Действует 14 дней. – ${co}`,
+en:`Hello ${p.customer}, your scaffolding quote for ${p.address}: ${fmt(c.area,1)} m², total ${money(c.total)}. Valid 14 days. – ${co}`},
+quoteApproved:{de:`Vielen Dank, ${p.customer}. Das Angebot ist genehmigt. Aufbau geplant: ${p.setupDate}. – ${co}`,el:`Ευχαριστούμε ${p.customer}. Η προσφορά εγκρίθηκε. Στήσιμο: ${p.setupDate}. – ${co}`,ru:`Спасибо, ${p.customer}. Смета утверждена. Монтаж: ${p.setupDate}. – ${co}`,en:`Thank you ${p.customer}. Quote approved. Setup planned: ${p.setupDate}. – ${co}`},
+setupDateMsg:{de:`Hallo ${p.customer}, Gerüstaufbau am ${p.setupDate} bei ${p.address}. Bitte Zugang freihalten. – ${co}`,el:`Γεια σας ${p.customer}, στήσιμο σκαλωσιάς στις ${p.setupDate}, ${p.address}. Παρακαλώ ελεύθερη πρόσβαση. – ${co}`,ru:`Здравствуйте, ${p.customer}. Монтаж лесов ${p.setupDate}, ${p.address}. Освободите доступ. – ${co}`,en:`Hello ${p.customer}, scaffold setup on ${p.setupDate} at ${p.address}. Please keep access clear. – ${co}`},
+readyMsg:{de:`Hallo ${p.customer}, das Gerüst bei ${p.address} ist aufgebaut. Nutzung nur nach Freigabe durch die befähigte Person. – ${co}`,el:`Γεια σας ${p.customer}, η σκαλωσιά στο ${p.address} στήθηκε. Χρήση μόνο μετά από απελευθέρωση αρμόδιου προσώπου. – ${co}`,ru:`Здравствуйте, ${p.customer}. Леса по адресу ${p.address} установлены. Использование только после допуска компетентным лицом. – ${co}`,en:`Hello ${p.customer}, the scaffold at ${p.address} is erected. Use only after release by the competent person. – ${co}`},
+extensionMsg:{de:`Hallo ${p.customer}, die Standzeit wird um ${num(p.extensionWeeks)} Woche(n) verlängert. Zusatzkosten laut Angebot. – ${co}`,el:`Γεια σας ${p.customer}, η διάρκεια παρατείνεται ${num(p.extensionWeeks)} εβδομάδα/ες. Επιπλέον κόστος σύμφωνα με προσφορά. – ${co}`,ru:`Здравствуйте, ${p.customer}. Срок продлён на ${num(p.extensionWeeks)} нед. Доплата по смете. – ${co}`,en:`Hello ${p.customer}, rental is extended by ${num(p.extensionWeeks)} week(s). Extra cost as quoted. – ${co}`},
+dismantlingMsg:{de:`Hallo ${p.customer}, Gerüstabbau geplant am ${p.dismantleDate}. Bitte Zugang freihalten. – ${co}`,el:`Γεια σας ${p.customer}, λύσιμο σκαλωσιάς στις ${p.dismantleDate}. Παρακαλώ ελεύθερη πρόσβαση. – ${co}`,ru:`Здравствуйте, ${p.customer}. Демонтаж лесов ${p.dismantleDate}. Освободите доступ. – ${co}`,en:`Hello ${p.customer}, scaffold dismantling planned on ${p.dismantleDate}. Please keep access clear. – ${co}`},
+invoiceDueMsg:{de:`Hallo ${p.customer}, freundliche Erinnerung: Ihre Rechnung ist fällig. Bitte prüfen und zahlen. Vielen Dank. – ${co}`,el:`Γεια σας ${p.customer}, υπενθύμιση: το τιμολόγιό σας λήγει. Παρακαλώ ελέγξτε και πληρώστε. Ευχαριστούμε. – ${co}`,ru:`Здравствуйте, ${p.customer}. Напоминание: срок счёта наступил. Проверьте и оплатите. Спасибо. – ${co}`,en:`Hello ${p.customer}, friendly reminder: your invoice is due. Please check and pay. Thank you. – ${co}`},
+invoicePaidMsg:{de:`Vielen Dank, ${p.customer}. Ihre Zahlung ist eingegangen. – ${co}`,el:`Ευχαριστούμε ${p.customer}. Η πληρωμή σας ελήφθη. – ${co}`,ru:`Спасибо, ${p.customer}. Оплата получена. – ${co}`,en:`Thank you ${p.customer}. Your payment has been received. – ${co}`}};
+return (map[event]||map.quoteSent)[lang]}
+function prepareMessage(pid,event="quoteSent"){const p=DB.projects.find(x=>x.id===pid)||DB.projects[0];if(!p)return;
+msgDraft={pid:p.id,event,channel:"WhatsApp",text:messageText(p,event)};go("messages")}
+function vMessages(){const p=DB.projects.find(x=>x.id===(msgDraft?.pid||selectedId))||DB.projects[0];
+if(!msgDraft&&p)msgDraft={pid:p.id,event:"quoteSent",channel:"WhatsApp",text:messageText(p,"quoteSent")};
+return `<div class="card"><h2>💬 ${t("messages")}</h2>
+<label>${t("chooseSite")}</label><select class="inp" onchange="prepareMessage(this.value,msgDraft.event)">${DB.projects.map(x=>`<option value="${x.id}" ${x.id===msgDraft.pid?"selected":""}>${esc(x.customer)} · ${esc(x.address)}</option>`).join("")}</select>
+<label>${t("event")}</label><select class="inp" onchange="msgDraft.event=this.value;msgDraft.text=messageText(DB.projects.find(x=>x.id===msgDraft.pid),this.value);render()">${MSG_EVENTS.map(e=>`<option value="${e}" ${msgDraft.event===e?"selected":""}>${t(e)}</option>`).join("")}</select>
+<label>${t("channel")}</label><div class="chips">${["WhatsApp","SMS","Email"].map(ch=>`<button class="chip ${msgDraft.channel===ch?"on":""}" onclick="msgDraft.channel='${ch}';render()">${ch}</button>`).join("")}</div>
+<label>${t("preview")}</label><textarea style="min-height:130px" oninput="msgDraft.text=this.value">${esc(msgDraft.text)}</textarea>
+<div class="mut small mt">${esc(p?.phone||"")} ${esc(p?.email||"")}</div>
+<button class="btn green mt" onclick="approveSendMessage()">${t("approveSend")}</button></div>
+<div class="alert">${t("realSending")}</div>
+<div class="card"><h3>${t("messageHistory")}</h3>${DB.messages.slice(0,10).map(m=>`<div class="kv"><span><b>${esc(m.channel)}</b> · ${esc(m.customer)}<br><span class="mut small">${esc(m.text)}</span></span><span class="badge">${t("sentSim")}</span></div>`).join("")||`<div class="mut">${t("noItems")}</div>`}</div>`}
+function approveSendMessage(){const p=DB.projects.find(x=>x.id===msgDraft.pid);
+DB.messages.unshift({id:uid(),customer:p?.customer||"",channel:msgDraft.channel,event:msgDraft.event,text:msgDraft.text,at:new Date().toISOString()});
+saveDB();toast(t("sentSim"));render()}
+function vNotifications(){const list=ownerNotifs();
+return `<div class="card"><h2>🔔 ${t("notifications")} ${unreadCount()?`<span class="badge bad">${unreadCount()}</span>`:""}</h2>
+${list.map(n=>`<button class="listitem" onclick="go('${n.view}')">${notifRow(n)}</button>`).join("")||`<div class="mut">${t("noItems")}</div>`}
+<div class="row mt"><button class="btn ghost" onclick="markAllRead()">${t("markRead")}</button><button class="btn ghost" onclick="beep()">${t("soundTest")}</button></div>
+<button class="btn mt" onclick="pushTest()">${t("pushTest")}</button></div>
+<div class="alert">${t("realSending")}</div>`}
+function markAllRead(){DB.readNotifs=[...new Set([...DB.readNotifs,...ownerNotifs().map(n=>n.id)])];saveDB();render()}
+async function pushTest(){try{if(!("Notification"in window)||!("serviceWorker"in navigator))throw 0;
+const perm=await Notification.requestPermission();if(perm!=="granted")throw 0;
+const reg=await navigator.serviceWorker.ready;await reg.showNotification("ScaffoldPro",{body:t("pushOk"),icon:"icon.svg",badge:"icon.svg"});toast(t("pushOk"))}
+catch(e){toast(t("pushDenied"))}}
+function vMore(){const tiles=[["materials","🧱",t("materials")],["invoices","💶",t("invoices")],["reminders","⏰",t("reminders")],["messages","💬",t("messages")],
+["notifications","🔔",t("notifications")],["prices","⚙️",t("prices")],["security","🔐",t("security")]];
+return `<div class="grid2">${tiles.map(x=>`<button class="tile" onclick="go('${x[0]}')"><span class="ic">${x[1]}</span><b>${x[2]}</b></button>`).join("")}</div>
+<div class="card mt"><button class="btn ghost" onclick="loadExamples()">${t("examples")}</button>
+${installPrompt?`<button class="btn mt" onclick="installApp()">${t("install")}</button>`:""}
+<button class="btn ghost mt" onclick="unlocked=false;pinEntry='';render()">🔒 ${t("lock")}</button>
+<button class="btn red mt" onclick="resetDemo()">${t("reset")}</button></div>
+<div class="alert">⚠️ ${t("safety")}</div>`}
+function loadExamples(){const p=exampleProjects();DB.projects=[...p,...DB.projects];DB.invoices=[...exampleInvoices(p),...DB.invoices];selectedId=p[0].id;saveDB();toast(t("saved"));go("today")}
+function resetDemo(){if(!confirm(t("reset")+"?"))return;localStorage.removeItem("scaff_db_v1");location.reload()}
+function vPrices(){const f=(k,label,step="0.01")=>field(label,`<input type="number" step="${step}" value="${DB.prices[k]}" onchange="DB.prices.${k}=num(this.value);saveDB();toast(t('saved'))">`);
+return `<div class="card"><h2>⚙️ ${t("prices")}</h2><div class="alert">${t("examplePrices")}</div>
+${field(t("company"),`<input value="${esc(DB.prices.company)}" onchange="DB.prices.company=this.value;saveDB()">`)}
+<div class="grid2"><div>${f("setup",t("perM2Setup"))}</div><div>${f("dismantle",t("perM2Dismantle"))}</div>
+<div>${f("rental",t("perM2Week"))}</div><div>${f("extension",t("perM2Ext"))}</div>
+<div>${f("transport",t("transportFlat"),"1")}</div><div>${f("stair",t("stairLevel"),"1")}</div>
+<div>${f("net",t("netM2"))}</div><div>${f("tarp",t("tarpM2"))}</div>
+<div>${f("anchor",t("anchorEach"))}</div><div>${f("discount",t("discountPct"))}</div>
+<div>${f("vat",t("vatPct"))}</div></div></div>`}
+function vSecurity(){return `<div class="card"><h2>🔐 ${t("security")}</h2>
+${field(t("currentPin"),`<input id="curPin" type="password" inputmode="numeric" maxlength="8">`)}
+${field(t("newPin"),`<input id="newPin" type="password" inputmode="numeric" maxlength="8">`)}
+<button class="btn mt" onclick="changePin()">${t("changePin")}</button>
+<button class="btn ghost fpbtn mt" onclick="setupFp()">${FP_SVG}${DB.fpId?t("fpReady"):t("setupFp")}</button>
+<div class="mut small mt">${t("demoPin")}</div></div>`}
+async function changePin(){const cur=$("#curPin").value,nw=$("#newPin").value;
+const expected=DB.pinHash||await hashPin("1234");
+if(await hashPin(cur)!==expected||!/^\d{4,8}$/.test(nw)){toast(t("wrongPin"));return}
+DB.pinHash=await hashPin(nw);saveDB();toast(t("saved"));render()}
+function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")}
+function fromB64url(s){s=s.replaceAll("-","+").replaceAll("_","/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function setupFp(){try{if(!window.PublicKeyCredential)throw 0;
+const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+rp:{name:"ScaffoldPro"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Owner"},
+pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"preferred"},timeout:60000}});
+DB.fpId=b64url(cred.rawId);saveDB();toast(t("fpReady"));render()}catch(e){toast(t("fpFail"))}}
+async function fpUnlock(){try{const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+allowCredentials:[{type:"public-key",id:fromB64url(DB.fpId)}],userVerification:"preferred",timeout:60000}});
+if(!cred)throw 0;unlocked=true;pinEntry="";render()}catch(e){toast(t("fpFail"))}}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});
+async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.documentElement.lang=lang;render();
+
+</script>
+</body>
+</html>
