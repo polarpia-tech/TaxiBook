@@ -46,10 +46,11 @@ main{flex:1;padding:6px 16px 16px;overflow-y:auto}
 .b-grey{background:rgba(138,154,144,.2);color:#C4D2C8}
 .b-blue{background:rgba(107,184,255,.16);color:var(--blue)}
 .empty{color:var(--muted);text-align:center;padding:28px 10px;line-height:1.5}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,23,16,.96);border-top:1px solid rgba(255,255,255,.06)}
-nav button{background:transparent;color:var(--muted);padding:9px 2px;border-radius:14px;font-size:.82rem;font-weight:800;position:relative}
-nav button.sel{background:rgba(217,169,78,.18);color:var(--gold)}
-nav .dot{position:absolute;top:4px;right:calc(50% - 22px);background:var(--red);color:#1A0505;border-radius:999px;font-size:.68rem;padding:0 6px;font-weight:900}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px 8px calc(5px + env(safe-area-inset-bottom));background:rgba(10,23,16,.96);border-top:1px solid rgba(255,255,255,.06)}
+nav button{background:transparent;color:var(--muted);padding:4px 2px 3px;border-radius:12px;font-size:.68rem;font-weight:800;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+nav .nav-ico{font-size:.95rem;line-height:1}
+nav button.sel{background:rgba(62,207,142,.16);color:var(--green)}
+nav .dot{position:absolute;top:2px;right:calc(50% - 16px);background:var(--red);color:#1A0505;border-radius:999px;font-size:.6rem;padding:0 5px;font-weight:900}
 footer{padding:4px 16px 8px;text-align:center;color:var(--grey);font-size:.74rem;line-height:1.5}
 .sheet{position:fixed;inset:0;background:rgba(3,7,5,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.open{display:flex}
@@ -168,14 +169,14 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v10 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v11 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
-  <button data-tab="cars" class="sel"><span data-navlabel="cars">🚗 Αυτοκίνητα</span></button>
-  <button data-tab="lots"><span data-navlabel="lots">🅿️ Μάντρες</span></button>
-  <button data-tab="alerts"><span data-navlabel="alerts">🔔 Ειδοποιήσεις</span><span class="dot" id="alertDot" hidden></span></button>
-  <button data-tab="more"><span data-navlabel="more">••• Άλλα</span></button>
+  <button data-tab="cars" class="sel"><span class="nav-ico" aria-hidden="true">🚗</span><span data-navlabel="cars">Αυτοκίνητα</span></button>
+  <button data-tab="lots"><span class="nav-ico" aria-hidden="true">⊞</span><span data-navlabel="lots">Μάντρες</span></button>
+  <button data-tab="alerts"><span class="nav-ico" aria-hidden="true">🔔</span><span data-navlabel="alerts">Ειδοποιήσεις</span><span class="dot" id="alertDot" hidden></span></button>
+  <button data-tab="more"><span class="nav-ico" aria-hidden="true">•••</span><span data-navlabel="more">Άλλα</span></button>
 </nav>
 
 <div class="lock" id="lockScreen" role="dialog" aria-label="Κλείδωμα PIN">
@@ -214,8 +215,8 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v10 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
-navCars:"🚗 Αυτοκίνητα",navLots:"🅿️ Μάντρες",navAlerts:"🔔 Ειδοποιήσεις",navMore:"••• Άλλα",
+footer:"Έκδοση v11 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
 lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
 welcome:"✓ Καλώς ήρθες · {role}",wrongPinTry:"✕ Λάθος PIN · προσπάθεια {n}/3",
@@ -314,8 +315,8 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v10 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
-navCars:"🚗 Autos",navLots:"🅿️ Plätze",navAlerts:"🔔 Meldungen",navMore:"••• Mehr",
+footer:"Version v11 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
 lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
 welcome:"✓ Willkommen · {role}",wrongPinTry:"✕ Falsche PIN · Versuch {n}/3",
@@ -414,8 +415,8 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v10 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
-navCars:"🚗 Автомобили",navLots:"🅿️ Площадки",navAlerts:"🔔 Уведомления",navMore:"••• Ещё",
+footer:"Версия v11 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
 lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
 welcome:"✓ Добро пожаловать · {role}",wrongPinTry:"✕ Неверный PIN · попытка {n}/3",
@@ -514,8 +515,8 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v10 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
-navCars:"🚗 Cars",navLots:"🅿️ Lots",navAlerts:"🔔 Alerts",navMore:"••• More",
+footer:"Version v11 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
 lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
 welcome:"✓ Welcome · {role}",wrongPinTry:"✕ Wrong PIN · attempt {n}/3",
