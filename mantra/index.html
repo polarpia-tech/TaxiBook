@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#07110D;--card:#0E1D16;--raise:#14271E;--gold:#D9A94E;--text:#F4F7F4;--muted:#A9BDB0;--green:#3ECF8E;--amber:#F2C14E;--red:#FF7A6B;--blue:#6BB8FF;--grey:#8A9A90;--radius:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer;border:0}
 input,select{font:inherit}
@@ -165,9 +165,11 @@ img{ -webkit-user-drag:none; user-drag:none; }
 .map-pin{position:absolute;z-index:2;background:var(--blue);color:#04101F;font-weight:950;border-radius:999px;padding:6px 10px;font-size:.82rem;box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .map-label{position:absolute;z-index:2;color:#D8E6DC;font-size:.8rem;font-weight:800}
 
-.lock{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 0%,#16301F 0%,var(--bg) 62%);display:flex;align-items:center;justify-content:center;padding:18px}
+.lock{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 0%,#16301F 0%,var(--bg) 62%);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto}
 .lock.hide{display:none}
-.lock-card{width:min(360px,100%);background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.lock-card{width:min(360px,100%);margin:auto;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow-wrap:anywhere}
+@media(max-height:620px){.lock{padding:8px}.lock-card{padding:12px 16px}.keypad{gap:6px}.keypad button{padding:9px 0;font-size:1.1rem}.pin-dots{margin:10px 0 2px}.lock-pins{margin-top:8px;padding:6px}}
+.finger-retry{display:none;width:100%;margin-top:10px;padding:13px;border-radius:16px;background:var(--gold);color:#141005;font-weight:900}.finger-retry.show{display:block}
 .lock-card h2{margin:0 0 4px;font-size:1.35rem}
 .lock-card .sub{color:var(--muted);font-size:.92rem;line-height:1.5}
 .pin-dots{display:flex;gap:14px;justify-content:center;margin:18px 0 6px}
@@ -202,7 +204,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v21 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v22 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -226,6 +228,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
    <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
    <button data-key="clear" aria-label="Καθαρισμός">C</button><button data-key="0">0</button><button data-key="back" aria-label="Διαγραφή">⌫</button>
   </div>
+  <button class="finger-retry" id="fingerRetryBtn" type="button">👆</button>
   <div class="lock-pins" id="lockPins"></div>
  </div>
 </div>
@@ -248,9 +251,9 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",gatesOfflineShort:"{n} πύλες offline",liveNow:"Ζωντανά",lastMoveSec:"τελευταία κίνηση πριν {n} δευτ.",lastMoveMin:"τελευταία κίνηση πριν {n} λεπ.",lastMoveAt:"τελευταία κίνηση {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} δεν απαντάει. Τελευταία σύνδεση {when}. Έλεγχος ρεύμα / ίντερνετ / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ξανασυνδέθηκε. Η ειδοποίηση offline έσβησε αυτόματα.",lastConnNow:"τελευταία σύνδεση μόλις τώρα",lastConnSec:"τελευταία σύνδεση πριν {n} δευτ.",lastConnMin:"τελευταία σύνδεση πριν {n} λεπ.",lastConnAt:"τελευταία σύνδεση {t}",gateSimTitle:"🚧 Προσομοίωση πύλης (demo)",gateSimDesc:"Δοκίμασε τι γίνεται αν μια πύλη πέσει offline: κόκκινο pulse, ειδοποίηση και τελευταία σύνδεση. Μόλις ξαναγίνει online, η ειδοποίηση σβήνει μόνη της.",simMakeOffline:"Κάνε {gate} offline",simMakeOnline:"Κάνε {gate} online",openMore:"Άνοιξε Άλλα",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v21 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+footer:"Έκδοση v22 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
-lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
+lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",pinHidden:"Τα PIN άλλαξαν και δεν εμφανίζονται.",fingerRetry:"Δοκίμασε ξανά δακτυλικό",currentPinWrong:"Λάθος τρέχον PIN.",gateOfflineBlock:"Η πύλη είναι offline. Η κίνηση δεν καταγράφηκε.",duplicateVin:"Υπάρχει ήδη αυτοκίνητο με αυτό το VIN.",duplicateFolder:"Υπάρχει ήδη αυτοκίνητο με αυτόν τον φάκελο.",invalidVin:"Γράψε έγκυρο VIN, τουλάχιστον 6 χαρακτήρες.",invalidYear:"Γράψε έγκυρο έτος.",soldTransitBlock:"Δεν γίνεται πώληση όσο το αυτοκίνητο μετακινείται.",pushFailed:"Η δοκιμαστική ειδοποίηση απέτυχε σε αυτή τη συσκευή.",resetConfirm:"Επαναφορά αρχικών δεδομένων; Πύλες και όριο εκτός θα επανέλθουν επίσης.",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
 welcome:"✓ Καλώς ήρθες · {role}",wrongPinTry:"✕ Λάθος PIN · προσπάθεια {n}/3",
 wrongPinLock:"✕ Λάθος PIN · κλείδωμα 8 δευτερόλεπτα",lockedWait:"🔒 Κλειδωμένο · περίμενε {s}δ",
@@ -350,9 +353,9 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",gatesOfflineShort:"{n} Tore offline",liveNow:"Live",lastMoveSec:"letzte Bewegung vor {n} Sek.",lastMoveMin:"letzte Bewegung vor {n} Min.",lastMoveAt:"letzte Bewegung {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} antwortet nicht. Letzte Verbindung {when}. Strom / Internet / Gateway prüfen.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ist wieder verbunden. Die Offline-Meldung wurde automatisch gelöscht.",lastConnNow:"letzte Verbindung gerade eben",lastConnSec:"letzte Verbindung vor {n} Sek.",lastConnMin:"letzte Verbindung vor {n} Min.",lastConnAt:"letzte Verbindung {t}",gateSimTitle:"🚧 Tor-Simulation (Demo)",gateSimDesc:"Teste, was passiert, wenn ein Tor offline geht: roter Puls, Meldung und letzte Verbindung. Sobald es wieder online ist, löscht sich die Meldung von selbst.",simMakeOffline:"{gate} offline schalten",simMakeOnline:"{gate} online schalten",openMore:"Mehr öffnen",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v21 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+footer:"Version v22 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
-lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
+lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",pinHidden:"PINs wurden geändert und werden nicht angezeigt.",fingerRetry:"Fingerabdruck erneut versuchen",currentPinWrong:"Falsche aktuelle PIN.",gateOfflineBlock:"Das Tor ist offline. Die Bewegung wurde nicht aufgezeichnet.",duplicateVin:"Ein Auto mit dieser VIN existiert bereits.",duplicateFolder:"Ein Auto mit dieser Akte existiert bereits.",invalidVin:"Gib eine gültige VIN mit mindestens 6 Zeichen ein.",invalidYear:"Gib ein gültiges Baujahr ein.",soldTransitBlock:"Verkauf ist während der Verlegung nicht möglich.",pushFailed:"Die Testmeldung ist auf diesem Gerät fehlgeschlagen.",resetConfirm:"Anfangsdaten zurücksetzen? Tore und Außenlimit werden ebenfalls zurückgesetzt.",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
 welcome:"✓ Willkommen · {role}",wrongPinTry:"✕ Falsche PIN · Versuch {n}/3",
 wrongPinLock:"✕ Falsche PIN · Sperre 8 Sekunden",lockedWait:"🔒 Gesperrt · warte {s} Sek.",
@@ -452,9 +455,9 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",gatesOfflineShort:"{n} ворот офлайн",liveNow:"В реальном времени",lastMoveSec:"последнее движение {n} сек. назад",lastMoveMin:"последнее движение {n} мин. назад",lastMoveAt:"последнее движение в {t}",gateOfflineAlert:"⚠ {gate} офлайн",gateOfflineBody:"{gate} не отвечает. Последнее подключение {when}. Проверьте питание / интернет / шлюз.",gateOnlineAlert:"✓ {gate} онлайн",gateOnlineBody:"{gate} снова подключены. Уведомление об офлайне снято автоматически.",lastConnNow:"последнее подключение только что",lastConnSec:"последнее подключение {n} сек. назад",lastConnMin:"последнее подключение {n} мин. назад",lastConnAt:"последнее подключение в {t}",gateSimTitle:"🚧 Симуляция ворот (демо)",gateSimDesc:"Проверьте, что происходит, когда ворота уходят офлайн: красный пульс, уведомление и последнее подключение. Как только они снова онлайн, уведомление снимается само.",simMakeOffline:"Сделать {gate} офлайн",simMakeOnline:"Сделать {gate} онлайн",openMore:"Открыть «Ещё»",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v21 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+footer:"Версия v22 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
-lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
+lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",pinHidden:"PIN изменены и не отображаются.",fingerRetry:"Повторить отпечаток",currentPinWrong:"Неверный текущий PIN.",gateOfflineBlock:"Ворота офлайн. Движение не записано.",duplicateVin:"Автомобиль с таким VIN уже есть.",duplicateFolder:"Автомобиль с такой папкой уже есть.",invalidVin:"Введите действительный VIN, минимум 6 символов.",invalidYear:"Введите действительный год.",soldTransitBlock:"Продажа во время перемещения невозможна.",pushFailed:"Тестовое уведомление не удалось на этом устройстве.",resetConfirm:"Сбросить начальные данные? Ворота и лимит также сбросятся.",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
 welcome:"✓ Добро пожаловать · {role}",wrongPinTry:"✕ Неверный PIN · попытка {n}/3",
 wrongPinLock:"✕ Неверный PIN · блокировка 8 секунд",lockedWait:"🔒 Заблокировано · подождите {s} с",
@@ -554,9 +557,9 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",gatesOfflineShort:"{n} gates offline",liveNow:"Live",lastMoveSec:"last movement {n} sec ago",lastMoveMin:"last movement {n} min ago",lastMoveAt:"last movement {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} is not responding. Last connection {when}. Check power / internet / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} reconnected. The offline alert cleared automatically.",lastConnNow:"last connection just now",lastConnSec:"last connection {n} sec ago",lastConnMin:"last connection {n} min ago",lastConnAt:"last connection {t}",gateSimTitle:"🚧 Gate simulation (demo)",gateSimDesc:"Try what happens if a gate goes offline: red pulse, alert and last connection. As soon as it is back online, the alert clears by itself.",simMakeOffline:"Make {gate} offline",simMakeOnline:"Make {gate} online",openMore:"Open More",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v21 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+footer:"Version v22 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
-lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
+lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",pinHidden:"PINs have been changed and are not shown.",fingerRetry:"Try fingerprint again",currentPinWrong:"Wrong current PIN.",gateOfflineBlock:"The gate is offline. The movement was not recorded.",duplicateVin:"A car with this VIN already exists.",duplicateFolder:"A car with this folder already exists.",invalidVin:"Enter a valid VIN, at least 6 characters.",invalidYear:"Enter a valid year.",soldTransitBlock:"Cannot sell while the car is moving.",pushFailed:"The test notification failed on this device.",resetConfirm:"Reset initial data? Gates and outside limit will also reset.",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
 welcome:"✓ Welcome · {role}",wrongPinTry:"✕ Wrong PIN · attempt {n}/3",
 wrongPinLock:"✕ Wrong PIN · locked for 8 seconds",lockedWait:"🔒 Locked · wait {s}s",
@@ -869,7 +872,32 @@ function seed(){return {
  ]
 };}
 var S;
-try{S=JSON.parse(localStorage.getItem(LS))||seed();}catch(e){S=seed();}
+function cleanStr(v,max,fallback){return typeof v==="string"&&v.trim()?v.trim().slice(0,max||120):(fallback||"");}
+function sanitizeState(raw){
+ var d=seed();if(!raw||typeof raw!=="object"||Array.isArray(raw))return d;
+ var out=d;
+ out.companyName=cleanStr(raw.companyName,40,d.companyName);
+ if(raw.lotNames&&typeof raw.lotNames==="object"){out.lotNames={"Α":cleanStr(raw.lotNames["Α"],30,"Moosach"),"Β":cleanStr(raw.lotNames["Β"],30,"Trudering")};if(out.lotNames["Α"].toLowerCase()===out.lotNames["Β"].toLowerCase())out.lotNames=d.lotNames;}
+ if(raw.pins&&typeof raw.pins==="object"){var seen={};["owner","employee","seller"].forEach(function(r){var v=String(raw.pins[r]||"");out.pins[r]=/^\d{4}$/.test(v)&&!seen[v]?v:d.pins[r];seen[out.pins[r]]=1;});}
+ if(raw.webauthn&&typeof raw.webauthn==="object"){out.webauthn={};["owner","employee","seller"].forEach(function(r){var w=raw.webauthn[r];if(w&&typeof w.id==="string"&&/^[A-Za-z0-9_-]{8,500}$/.test(w.id))out.webauthn[r]={id:w.id,createdAt:cleanStr(w.createdAt,40,"")};});}
+ if(raw.gates&&typeof raw.gates==="object"){["Α","Β"].forEach(function(id){var g=raw.gates[id];if(g&&typeof g==="object")out.gates[id]={online:g.online!==false,lastSeen:Number.isFinite(g.lastSeen)&&g.lastSeen>0?g.lastSeen:Date.now()};});}
+ if([10,30,60,300,900,1800,3600].indexOf(raw.outsideLimitSec)>-1)out.outsideLimitSec=raw.outsideLimitSec;
+ if(Array.isArray(raw.tags)){var tids={};out.tags=raw.tags.filter(function(tg){return tg&&typeof tg.id==="string"&&/^[A-Za-z0-9_-]{2,40}$/.test(tg.id)&&!tids[tg.id]&&(tids[tg.id]=1);}).map(function(tg){return {id:tg.id,battery:Math.max(0,Math.min(100,Number(tg.battery)||0)),carId:typeof tg.carId==="string"?tg.carId:null};});if(!out.tags.length)out.tags=d.tags;}
+ if(Array.isArray(raw.cars)){var cids={};out.cars=raw.cars.filter(function(c){return c&&typeof c.id==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(c.id)&&!cids[c.id]&&(cids[c.id]=1)&&cleanStr(c.model,80);}).map(function(c){
+  var lot=["Α","Β","Έξω"].indexOf(c.lot)>-1?c.lot:"Α";
+  var tr=null;if(c.transit&&["Α","Β"].indexOf(c.transit.from)>-1&&["Α","Β"].indexOf(c.transit.to)>-1&&c.transit.from!==c.transit.to)tr={from:c.transit.from,to:c.transit.to,since:Number.isFinite(c.transit.since)?c.transit.since:Date.now()};
+  return {id:c.id,model:cleanStr(c.model,80),color:cleanStr(c.color,40,"Γκρι"),hex:/^#[0-9A-Fa-f]{6}$/.test(c.hex||"")?c.hex:"#7C858C",year:Math.max(1950,Math.min(new Date().getFullYear()+1,parseInt(c.year,10)||2021)),vin:cleanStr(c.vin,40,"VIN000000").toUpperCase(),folder:cleanStr(c.folder,40,"Φ-νέο"),lot:tr?"Έξω":lot,zone:cleanStr(c.zone,80,"Σειρά 1"),status:["Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].indexOf(c.status)>-1?c.status:"Διαθέσιμο",tag:cleanStr(c.tag,40,""),bleMin:(c.bleMin==null?null:Math.max(0,Number(c.bleMin)||0)),bleSeen:Number.isFinite(c.bleSeen)?c.bleSeen:null,last:cleanStr(c.last,240,""),hist:Array.isArray(c.hist)?c.hist.filter(function(x){return typeof x==="string";}).slice(0,80).map(function(x){return x.slice(0,300);}):[],transit:tr,outsideSince:Number.isFinite(c.outsideSince)?c.outsideSince:null,outsideAlerted:!!c.outsideAlerted,outsideFrom:(c.outsideFrom&&["Α","Β"].indexOf(c.outsideFrom.lot)>-1)?{lot:c.outsideFrom.lot,zone:cleanStr(c.outsideFrom.zone,80,"Σειρά 1"),status:cleanStr(c.outsideFrom.status,40,"Διαθέσιμο")}:null};
+ });}
+ if(Array.isArray(raw.feed))out.feed=raw.feed.filter(function(f){return f&&typeof f.x==="string";}).slice(0,40).map(function(f){return {t:cleanStr(f.t,10,""),ts:Number.isFinite(f.ts)?f.ts:null,x:f.x.slice(0,300)};});
+ if(Array.isArray(raw.notifs))out.notifs=raw.notifs.filter(function(n){return n&&typeof n.title==="string"&&typeof n.body==="string";}).slice(0,30).map(function(n){return {t:cleanStr(n.t,10,""),title:n.title.slice(0,240),body:n.body.slice(0,400),warn:!!n.warn};});
+ if(Array.isArray(raw.archive))out.archive=raw.archive.filter(function(c){return c&&cleanStr(c.model,80);}).slice(0,200).map(function(c){return {id:cleanStr(c.id,60,"a"),model:cleanStr(c.model,80),color:cleanStr(c.color,40,"Γκρι"),year:parseInt(c.year,10)||2021,vin:cleanStr(c.vin,40,""),folder:cleanStr(c.folder,40,""),sold:cleanStr(c.sold,160,""),tagFreed:cleanStr(c.tagFreed,40,"")};});
+ // repair tag links both ways
+ var carById={};out.cars.forEach(function(c){carById[c.id]=c;});
+ out.tags.forEach(function(tg){if(tg.carId&&(!carById[tg.carId]||carById[tg.carId].tag!==tg.id))tg.carId=null;});
+ out.cars.forEach(function(c){var tg=out.tags.filter(function(x){return x.id===c.tag;})[0];if(tg)tg.carId=c.id;});
+ return out;
+}
+try{S=sanitizeState(JSON.parse(localStorage.getItem(LS)));}catch(e){S=seed();}
 if(!S.feed)S.feed=seed().feed;if(!S.notifs)S.notifs=[];if(!S.outsideLimitSec)S.outsideLimitSec=900;
 if(!S.companyName||typeof S.companyName!=="string"||!S.companyName.trim())S.companyName="Bavarian Auto";
 if(!S.lotNames)S.lotNames={"Α":"Moosach","Β":"Trudering"};
@@ -903,7 +931,8 @@ function migrateLotTexts(){
  (S.notifs||[]).forEach(function(n){n.title=migrateLotText(n.title);n.body=migrateLotText(n.body);});
 }
 migrateLotTexts();
-S.cars.forEach(function(c){if(c.lot==='Έξω'&&!c.outsideSince)c.outsideSince=Date.now();});
+S.cars.forEach(function(c){if(c.lot==="Έξω"&&!c.outsideSince)c.outsideSince=Date.now();if(c.bleMin!=null&&!c.bleSeen)c.bleSeen=Date.now()-c.bleMin*60000;});
+function bleMinutes(c){if(c.lot==="Έξω"||c.transit)return null;if(c.bleSeen)return Math.max(0,Math.floor((Date.now()-c.bleSeen)/60000));return c.bleMin;}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 var ROLE_NAMES={owner:"Ιδιοκτήτης",employee:"Υπάλληλος",seller:"Πωλητής"};
 var currentUser=null;
@@ -919,10 +948,12 @@ function updateRoleLine(){
  var el=document.getElementById("roleLine");
  if(el)el.textContent=currentUser?t("signedIn",{role:roleName()}):t("lockedPin");
  var lp=document.getElementById("lockPins");
- if(lp)lp.innerHTML=esc(t("pinDemo"))+"<br>👑 "+esc(t("roleOwner"))+" <b>"+esc(S.pins.owner)+"</b> · 🧑‍🔧 "+esc(t("roleEmployee"))+" <b>"+esc(S.pins.employee)+"</b><br>💼 "+esc(t("roleSeller"))+" <b>"+esc(S.pins.seller)+"</b>";
+ if(lp){var demoPins=S.pins.owner==="1234"&&S.pins.employee==="2222"&&S.pins.seller==="3333";
+ lp.innerHTML=demoPins?esc(t("pinDemo"))+"<br>👑 "+esc(t("roleOwner"))+" <b>1234</b> · 🧑‍🔧 "+esc(t("roleEmployee"))+" <b>2222</b><br>💼 "+esc(t("roleSeller"))+" <b>3333</b>":esc(t("pinHidden"))+"<br>👑 "+esc(t("roleOwner"))+" · 🧑‍🔧 "+esc(t("roleEmployee"))+" · 💼 "+esc(t("roleSeller"));}
+ var frb=document.getElementById("fingerRetryBtn");if(frb)frb.textContent="👆 "+t("fingerRetry");
 }
 var pinEntry="",pinWrong=0,pinLockUntil=0,pinLockTimer=null;
-var fingerMsg="",autoFingerState="idle";
+var fingerMsg="",autoFingerState="idle",lockGeneration=0,fingerAbort=null;
 function b64url(buf){var b=new Uint8Array(buf),x="";b.forEach(function(v){x+=String.fromCharCode(v);});return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function b64urlBuf(x){x=String(x).replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var bin=atob(x),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer;}
 function fingerSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get);}
@@ -943,25 +974,28 @@ async function registerFingerprint(role){
 function scheduleAutoFingerprint(){
  var roles=fingerRoles();
  if(currentUser||!roles.length||!fingerSupported()||autoFingerState!=="idle")return;
- autoFingerState="pending";
+ autoFingerState="pending";var gen=lockGeneration;
+ var rb=document.getElementById("fingerRetryBtn");if(rb)rb.classList.remove("show");
  setTimeout(async function(){
-  if(currentUser||document.getElementById("lockScreen").classList.contains("hide")){autoFingerState="idle";return;}
+  if(gen!==lockGeneration||currentUser||document.getElementById("lockScreen").classList.contains("hide")){if(gen===lockGeneration)autoFingerState="idle";return;}
   pinRender(t("fingerPrompt"),true);
   try{
+   fingerAbort=("AbortController" in window)?new AbortController():null;
    var cred=await navigator.credentials.get({publicKey:{
     challenge:crypto.getRandomValues(new Uint8Array(32)),
     allowCredentials:roles.map(function(r){return {type:"public-key",id:b64urlBuf(S.webauthn[r].id)};}),
-    userVerification:"required",timeout:60000}});
+    userVerification:"required",timeout:60000},signal:fingerAbort?fingerAbort.signal:undefined});
    if(!cred)throw new Error("cancelled");
-   if(currentUser)return;
+   if(gen!==lockGeneration||currentUser)return;
    var id=b64url(cred.rawId),role=roles.filter(function(r){return S.webauthn[r].id===id;})[0];
    if(!role)throw new Error("unknown credential");
    autoFingerState="idle";pinRender("✓ "+t("role"+role.charAt(0).toUpperCase()+role.slice(1)),true);
-   setTimeout(function(){if(!currentUser)unlockApp(role);},180);
+   setTimeout(function(){if(gen===lockGeneration&&!currentUser)unlockApp(role);},180);
   }catch(e){
-   if(currentUser)return;
+   if(gen!==lockGeneration||currentUser)return;
    autoFingerState="failed";
    pinRender(t("fingerFailed"));
+   var rb2=document.getElementById("fingerRetryBtn");if(rb2)rb2.classList.add("show");
   }
  },60);
 }
@@ -973,12 +1007,16 @@ function pinRender(msg,ok){
  document.querySelectorAll("#keypad button").forEach(function(b){b.disabled=locked;});
 }
 function lockApp(){
+ lockGeneration++;if(fingerAbort){try{fingerAbort.abort();}catch(e){}fingerAbort=null;}
  currentUser=null;pinEntry="";autoFingerState="idle";closeSheet();
+ var nb=document.getElementById("notifyBanner");if(nb)nb.classList.remove("show");
  document.getElementById("lockScreen").classList.remove("hide");
  updateRoleLine();pinRender("");render();scheduleAutoFingerprint();
 }
 function unlockApp(role){
+ lockGeneration++;if(fingerAbort){try{fingerAbort.abort();}catch(e){}fingerAbort=null;}
  currentUser=role;pinEntry="";pinWrong=0;autoFingerState="idle";
+ var rb=document.getElementById("fingerRetryBtn");if(rb)rb.classList.remove("show");
  document.getElementById("lockScreen").classList.add("hide");
  updateRoleLine();render();
  toast(t("welcome",{role:roleName()}));
@@ -992,7 +1030,7 @@ function pinKey(k){
  if(pinEntry.length<4)return;
  var role=null;
  ["owner","employee","seller"].forEach(function(r){if(S.pins[r]===pinEntry)role=r;});
- if(role){pinRender("✓ "+t("role"+role.charAt(0).toUpperCase()+role.slice(1)),true);setTimeout(function(){unlockApp(role);},250);return;}
+ if(role){var gen=lockGeneration;pinRender("✓ "+t("role"+role.charAt(0).toUpperCase()+role.slice(1)),true);setTimeout(function(){if(gen===lockGeneration&&!currentUser)unlockApp(role);},250);return;}
  pinWrong++;pinEntry="";
  var card=document.getElementById("lockCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
  if(pinWrong>=3){
@@ -1011,7 +1049,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function carSvg(hex){return '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 42 L18 28 Q20 24 28 23 L42 12 Q45 9 52 9 L74 9 Q82 9 88 15 L98 23 L108 26 Q114 28 114 36 L114 42 Q114 46 108 46 L100 46 A11 11 0 0 0 78 46 L44 46 A11 11 0 0 0 22 46 L12 46 Q8 46 8 42 Z" fill="'+hex+'" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="33" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><circle cx="89" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><path d="M46 22 L54 13 L72 13 L84 22 Z" fill="rgba(180,220,255,.45)"/></svg>';}
 function tireSvg(){return '<svg class="tire-spin" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0B0E10" stroke="#050708" stroke-width="2"/><circle cx="24" cy="24" r="19.5" fill="none" stroke="#2A3136" stroke-width="3" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="13.5" fill="#161C20" stroke="#8E9AA1" stroke-width="1.6"/><g stroke="#C7D0D6" stroke-width="4.6" stroke-linecap="round"><path d="M24 24 L24 12.5"/><path d="M24 24 L35 20.4"/><path d="M24 24 L30.8 33.3"/><path d="M24 24 L17.2 33.3"/><path d="M24 24 L13 20.4"/></g><circle cx="24" cy="24" r="5.2" fill="#9AA7AE" stroke="#5C686F" stroke-width="1.2"/><g fill="#39434A"><circle cx="24" cy="20.8" r="1.15"/><circle cx="27.1" cy="23" r="1.15"/><circle cx="25.9" cy="26.6" r="1.15"/><circle cx="22.1" cy="26.6" r="1.15"/><circle cx="20.9" cy="23" r="1.15"/></g><circle cx="24" cy="24" r="1.7" fill="#E4EBEF"/></svg>';}
 function statusBadge(c){
- if(c.bleMin!=null&&c.bleMin>720)return '<span class="badge b-bad">'+esc(t("tagSilent"))+'</span>'+(c.lot==="Έξω"?tireSvg():'');
+ if(bleMinutes(c)!=null&&bleMinutes(c)>720)return '<span class="badge b-bad">'+esc(t("tagSilent"))+'</span>'+(c.lot==="Έξω"?tireSvg():'');
  if(c.lot==="Έξω")return '<span class="badge b-wait">'+esc(t("outsideBadge",{status:statusName(c.status)}))+'</span>'+tireSvg();
  if(c.status==="Κρατημένο")return '<span class="badge b-wait">◷ '+esc(statusName(c.status))+'</span>';
  if(c.status==="Συνεργείο")return '<span class="badge b-blue">🔧 '+esc(statusName(c.status))+'</span>';
@@ -1023,7 +1061,7 @@ function alerts(){
   a.push({t:t("gateOfflineAlert",{gate:gateLabel(id)}),s:t("gateOfflineBody",{gate:gateLabel(id),when:lastConnText(id)}),gate:id});
  });
  S.cars.forEach(function(c){
-  if(c.bleMin!=null&&c.bleMin>720)a.push({t:t("alertTagSilent",{model:c.model}),s:t("alertTagSilentBody",{folder:folderName(c.folder),lot:lotLabel(c.lot),zone:zoneName(c.zone)}),car:c.id});
+  if(bleMinutes(c)!=null&&bleMinutes(c)>720)a.push({t:t("alertTagSilent",{model:c.model}),s:t("alertTagSilentBody",{folder:folderName(c.folder),lot:lotLabel(c.lot),zone:zoneName(c.zone)}),car:c.id});
   var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];
   if(tg&&tg.battery<20)a.push({t:t("alertBattery",{model:c.model}),s:t("alertBatteryBody",{tag:c.tag,pct:tg.battery}),car:c.id});
   if(c.transit)a.push({t:t("alertTransit",{model:c.model}),s:t("alertTransitBody",{folder:folderName(c.folder),from:lotLabel(c.transit.from),to:lotLabel(c.transit.to)}),car:c.id});
@@ -1047,15 +1085,15 @@ function carPriority(c){
  var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];
  if(c.lot==="Έξω"&&c.outsideAlerted)return 0;
  if(c.lot==="Έξω")return 1;
- if(c.bleMin!=null&&c.bleMin>720)return 2;
+ if(bleMinutes(c)!=null&&bleMinutes(c)>720)return 2;
  if(tg&&tg.battery<20)return 3;
  if(c.transit)return 4;
  return 5;
 }
 function carCard(c){
- return '<button class="car'+(c.transit?' transit':'')+'" data-car="'+c.id+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
+ return '<button class="car'+(c.transit?' transit':'')+'" data-car="'+esc(c.id)+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
  '<h3>'+esc(c.model)+' · '+esc(colorName(c.color))+'</h3>'+
- '<span class="meta">'+c.year+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+' · '+esc(c.tag)+'<br>'+esc(trStored(c.last))+(c.lot==='Έξω'?'<br><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b>':'')+'</span><br>'+
+ '<span class="meta">'+esc(c.year)+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+' · '+esc(c.tag)+'<br>'+esc(trStored(c.last))+(c.lot==='Έξω'?'<br><b data-countdown="'+esc(c.id)+'">'+esc(countdownText(c))+'</b>':'')+'</span><br>'+
  '<span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+
  (c.transit?'<span class="transit-route"><span>'+esc(lotName(c.transit.from))+'</span><span class="route-line"><i></i></span><span>'+esc(lotName(c.transit.to))+'</span></span>':'')+'</span></button>';
 }
@@ -1089,27 +1127,32 @@ function pushCard(){
 function showSystemNotification(title,body){
  if(pushPerm()!=="granted")return;
  var opts={body:body,icon:"icon.svg",badge:"icon.svg",tag:"mantra-alert",data:{url:"./"}};
+ var fallback=function(){try{new Notification(title,opts);return true;}catch(e){return false;}};
  if("serviceWorker" in navigator){
-  navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,opts);}).catch(function(){try{new Notification(title,opts);}catch(e){}});
- }else{try{new Notification(title,opts);}catch(e){}}
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;if(!fallback())alert(t("pushFailed"));}},3000);
+  navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,opts);}).then(function(){if(!done){done=true;clearTimeout(timer);}}).catch(function(){if(!done){done=true;clearTimeout(timer);if(!fallback())alert(t("pushFailed"));}});
+ }else if(!fallback())alert(t("pushFailed"));
 }
 function notify(title,body,warn){
+ S.notifs.unshift({t:nowT(),title:title,body:body,warn:!!warn});
+ S.notifs=S.notifs.slice(0,30);save();
+ if(!currentUser)return;
  var n=document.getElementById("notifyBanner");
  n.className="notify show"+(warn?" warn":"");
  n.innerHTML="<b>"+esc(trStored(title))+"</b><span>"+esc(trStored(body))+"</span>";
  beep(warn);
  clearTimeout(notifyTimer);
  notifyTimer=setTimeout(function(){n.classList.remove("show");},5200);
- S.notifs.unshift({t:nowT(),title:title,body:body,warn:!!warn});
- S.notifs=S.notifs.slice(0,30);save();
  if(document.hidden)showSystemNotification(trStored(title),trStored(body));
 }
 function addFeed(x){S.feed.unshift({t:nowT(),ts:Date.now(),x:x});S.feed=S.feed.slice(0,40);save();updateLive();}
 var transitTimers={};
 function startTransit(c,to){
  var from=c.lot;
+ if(!gateState(from).online||!gateState(to).online){toast(t("gateOfflineBlock"));return;}
  c.transit={from:from,to:to,since:Date.now()};c.outsideSince=Date.now();c.outsideAlerted=false;
- c.lot="Έξω";c.zone="Μετακίνηση "+lotName(from)+"→"+lotName(to);c.bleMin=null;
+ c.outsideFrom={lot:from,zone:c.zone,status:c.status};c.lot="Έξω";c.zone="Μετακίνηση "+lotName(from)+"→"+lotName(to);c.bleMin=null;c.bleSeen=null;
  c.last="Βγήκε από "+lotLabelCanon(from)+" · σήμερα "+nowT()+" → "+lotLabelCanon(to);
  c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(from)+": έξοδος → "+lotLabelCanon(to)+actorSuffix());
  addFeed("🚧 "+c.model+" — βγήκε από "+lotLabelCanon(from)+" → "+lotLabelCanon(to));
@@ -1122,28 +1165,17 @@ function finishTransit(id){
  var c=S.cars.filter(function(x){return x.id===id;})[0];
  if(!c||!c.transit)return;
  var from=c.transit.from,to=c.transit.to;
- c.transit=null;c.outsideSince=null;c.outsideAlerted=false;c.lot=to;c.zone="Σειρά "+(1+Math.floor(Math.random()*3));c.bleMin=0;
+ if(!gateState(to).online){clearTimeout(transitTimers[id]);transitTimers[id]=setTimeout(function(){finishTransit(id);},5000);return;}
+ c.transit=null;c.outsideFrom=null;c.outsideSince=null;c.outsideAlerted=false;c.lot=to;c.zone="Σειρά "+(1+Math.floor(Math.random()*3));c.bleMin=0;c.bleSeen=Date.now();
  c.last="Μπήκε "+lotLabelCanon(to)+" · σήμερα "+nowT()+" · BLE "+c.zone;
  c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabelCanon(to)+", "+c.zone);
  c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(to)+": είσοδος (από "+lotLabelCanon(from)+")");
  addFeed("🚧 "+c.model+" — μπήκε "+lotLabelCanon(to)+", "+c.zone);
  addFeed("📡 BLE επιβεβαίωση "+c.model+" · "+lotLabelCanon(to));
  save();render();
- if(document.getElementById("sheet").classList.contains("open"))openCar(c.id);
+ if(document.getElementById("sheet").classList.contains("open")&&window._sheetCarId===c.id)openCar(c.id);
  notify("✓ Άφιξη "+lotLabelCanon(to),c.model+" · "+c.folder+" μπήκε "+lotLabelCanon(to)+", "+c.zone+". BLE επιβεβαιωμένο.",false);
 }
-function outsideTimeout(c){
- setTimeout(function(){
-  var car=S.cars.filter(function(x){return x.id===c.id;})[0];
-  if(car&&car.lot==="Έξω"&&!car.transit){
-   addFeed("⚠ "+car.model+" — εκτός μάντρας, δεν επέστρεψε στον αναμενόμενο χρόνο");
-   car.hist.unshift("Σήμερα "+nowT()+" — ⚠ Εκτός μάντρας περισσότερο από αναμενόμενο");
-   save();render();
-   notify("⚠ Εκτός μάντρας",car.model+" δεν επέστρεψε στον αναμενόμενο χρόνο. Έλεγχος.",true);
-  }
- },20000);
-}
-
 function fmtDur(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?(m+" "+t("durMin")+" "+("0"+r).slice(-2)+" "+t("durSec")):(r+" "+t("durSec"));}
 function fmtDurCanon(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?(m+"λ "+("0"+r).slice(-2)+"δ"):(r+"δ");}
 function outsideRemaining(c){if(!c.outsideSince)return null;return S.outsideLimitSec-(Date.now()-c.outsideSince)/1000;}
@@ -1151,16 +1183,19 @@ function countdownText(c){
  var rem=outsideRemaining(c);if(rem==null)return "";
  return rem>0?t("countdownIn",{d:fmtDur(rem)}):t("countdownOver",{d:fmtDur(-rem)});
 }
+var lastGateSave=0,lastBleMinute=-1;
 function checkOutside(){
  if(typeof S!=="undefined"&&S.gates)["Α","Β"].forEach(function(id){if(S.gates[id]&&S.gates[id].online)S.gates[id].lastSeen=Date.now();});
+ if(Date.now()-lastGateSave>30000){lastGateSave=Date.now();save();}
  updateLive();
  S.cars.forEach(function(c){
-  if(c.lot==="Έξω"&&c.outsideSince&&!c.outsideAlerted&&outsideRemaining(c)<=0){
+  var transitGrace=c.transit?Math.max(S.outsideLimitSec,20):S.outsideLimitSec;
+  if(c.lot==="Έξω"&&c.outsideSince&&!c.outsideAlerted&&(Date.now()-c.outsideSince)/1000>=transitGrace){
    c.outsideAlerted=true;
    addFeed("⚠ "+c.model+" — εκτός μάντρας πάνω από όριο "+fmtDurCanon(S.outsideLimitSec));
    c.hist.unshift("Σήμερα "+nowT()+" — ⚠ Εκτός μάντρας πάνω από όριο "+fmtDurCanon(S.outsideLimitSec)+" — ειδοποίηση χρήστη");
    save();render();
-   if(document.getElementById("sheet").classList.contains("open"))openCar(c.id);
+   if(document.getElementById("sheet").classList.contains("open")&&window._sheetCarId===c.id)openCar(c.id);
    notify("⚠ Αυτοκίνητο εκτός μάντρας",c.model+" · "+c.folder+" δεν μπήκε σε καμία μάντρα μέσα σε "+fmtDurCanon(S.outsideLimitSec)+". Έλεγχος τώρα.",true);
   }
  });
@@ -1168,6 +1203,11 @@ function checkOutside(){
   var c=S.cars.filter(function(x){return x.id===el.dataset.countdown;})[0];
   if(c)el.textContent=countdownText(c);
  });
+ var minute=Math.floor(Date.now()/60000);
+ if(minute!==lastBleMinute){var firstBle=lastBleMinute<0;lastBleMinute=minute;
+  if(!firstBle&&currentUser&&!document.getElementById("sheet").classList.contains("open")&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){
+   var mm=document.getElementById("main"),st=mm?mm.scrollTop:0;render();if(mm)mm.scrollTop=st;
+  }}
 }
 function outsideOptions(){
  return '<option value="10">'+t("s10")+'</option><option value="30">'+t("s30")+'</option><option value="60">'+t("m1")+'</option><option value="300">'+t("m5")+'</option><option value="900">'+t("m15")+'</option><option value="1800">'+t("m30")+'</option><option value="3600">'+t("m60")+'</option>';
@@ -1187,12 +1227,13 @@ function gateSimCard(){
  ["Α","Β"].forEach(function(id){
   var st=gateState(id);
   h+='<div style="margin-top:10px"><b>🚧 '+esc(gateLabel(id))+'</b> '+gateStatusHtml(id)+'<br><span data-lastconn="'+id+'">'+esc(lastConnText(id))+'</span>';
-  if(can("status"))h+='<button class="btn '+(st.online?"btn-red":"btn-green")+'" data-gate-toggle="'+id+'">'+esc(t(st.online?"simMakeOffline":"simMakeOnline",{gate:gateLabel(id)}))+'</button>';
+  if(currentUser==="owner")h+='<button class="btn '+(st.online?"btn-red":"btn-green")+'" data-gate-toggle="'+id+'">'+esc(t(st.online?"simMakeOffline":"simMakeOnline",{gate:gateLabel(id)}))+'</button>';
   h+='</div>';
  });
  return h+'</div>';
 }
 function setGateOnline(id,online){
+ if(currentUser!=="owner")return;
  if(!S.gates)S.gates={};
  var st=S.gates[id]||(S.gates[id]={online:true,lastSeen:Date.now()});
  if(st.online===online)return;
@@ -1217,6 +1258,7 @@ function scrollToCarList(){requestAnimationFrame(function(){var el=document.getE
 function render(){
  updateRoleLine();
  var m=document.getElementById("main"),h="";
+ if(!currentUser){m.innerHTML="";var d0=document.getElementById("alertDot");if(d0)d0.hidden=true;return;}
  var al=alerts(),dot=document.getElementById("alertDot");
  dot.hidden=!al.length;dot.textContent=al.length;
  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("sel",b.dataset.tab===tab);});
@@ -1262,25 +1304,25 @@ function render(){
   var free=S.tags.filter(function(tg){return !tg.carId;});
   h+='<h2 class="sec">'+t("moreTitle")+'</h2>';
   h+='<div class="alert"><b>👤 '+esc(roleName())+'</b><span>'+t(currentUser==="owner"?"accessOwner":currentUser==="employee"?"accessEmployee":"accessSeller")+'</span><button class="btn btn-dark" id="lockBtn">'+t("lockBtn")+'</button></div>';
-  h+='<div class="alert"><b>'+t("changePin")+'</b><span>'+t(currentUser==="owner"?"changePinOwnerDesc":"changePinOwnDesc")+'</span>'+(currentUser==="owner"?'<label class="f">'+t("roleLabel")+'<select id="pinRole"><option value="owner">👑 '+t("roleOwner")+'</option><option value="employee">🧑‍🔧 '+t("roleEmployee")+'</option><option value="seller">💼 '+t("roleSeller")+'</option></select></label>':'')+'<label class="f">'+t("newPin")+'<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="'+esc(t("fourDigits"))+'"></label><button class="btn btn-gold" id="changePinBtn">'+t("savePin")+'</button></div>';
+  h+='<div class="alert"><b>'+t("changePin")+'</b><span>'+t(currentUser==="owner"?"changePinOwnerDesc":"changePinOwnDesc")+'</span>'+(currentUser==="owner"?'<label class="f">'+t("roleLabel")+'<select id="pinRole"><option value="owner">👑 '+t("roleOwner")+'</option><option value="employee">🧑‍🔧 '+t("roleEmployee")+'</option><option value="seller">💼 '+t("roleSeller")+'</option></select></label>':'')+'<label class="f">'+t("currentPin")+'<input id="currentPinChange" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label class="f">'+t("newPin")+'<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="'+esc(t("fourDigits"))+'"></label><button class="btn btn-gold" id="changePinBtn">'+t("savePin")+'</button></div>';
   h+='<div class="alert"><b>'+t("fingerTitle")+'</b><span>'+esc(t(S.webauthn[currentUser]?"fingerActive":"fingerSetupDesc",{role:roleName()}))+'</span><label class="f">'+t("currentPin")+'<input id="fingerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>'+(fingerMsg?'<span role="status">'+esc(t("fingerMsg_"+fingerMsg))+'</span>':'')+(S.webauthn[currentUser]?'<button class="btn btn-dark" id="fingerRemoveBtn">'+t("fingerDisable")+'</button>':'<button class="btn btn-gold" id="fingerSetupBtn">'+t("fingerEnable")+'</button>')+'</div>';
   h+=pushCard();
   h+=gateSimCard();
   if(currentUser!=="owner")h+='<div class="alert"><b>'+t("packages")+'</b><span>'+t("packagesOwnerOnly")+'</span></div>';
   if(currentUser==="owner"){h+='<h2 class="sec">'+t("packages")+'</h2><p class="note">'+t("packagesNote")+'</p>';
   h+='<div class="pkg"><h3>Basic</h3><div class="tagline">'+t("basicTag")+'</div><div class="price">'+t("setupFrom",{p:"2.900 €"})+'</div><div class="note">'+t("basicNote")+'</div><ul><li>'+esc(t("basic1",{a:lotName("Α"),b:lotName("Β")}))+'</li><li>'+t("basic2")+'</li><li>'+t("basic3")+'</li><li>'+t("basic4")+'</li><li>'+t("basic5")+'</li></ul></div>';
-  h+='<div class="pkg"><h3>Plus</h3><div class="tagline">'+t("plusTag")+'</div><div class="price">Setup 3.900–5.900 €</div><div class="note">'+t("plusNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("plus2")+'</li><li>'+t("plus3")+'</li><li>'+t("plus4")+'</li></ul></div>';
-  h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">'+t("proTag")+'</div><div class="price">Setup 4.900–7.900 €</div><div class="note">'+t("proNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("pro2")+'</li><li>'+t("pro3")+'</li><li>'+t("pro4")+'</li><li>'+t("pro5")+'</li></ul></div>';
+  h+='<div class="pkg"><h3>Plus</h3><div class="tagline">'+t("plusTag")+'</div><div class="price">'+t("setupFrom",{p:"3.900–5.900 €"})+'</div><div class="note">'+t("plusNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("plus2")+'</li><li>'+t("plus3")+'</li><li>'+t("plus4")+'</li></ul></div>';
+  h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">'+t("proTag")+'</div><div class="price">'+t("setupFrom",{p:"4.900–7.900 €"})+'</div><div class="note">'+t("proNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("pro2")+'</li><li>'+t("pro3")+'</li><li>'+t("pro4")+'</li><li>'+t("pro5")+'</li></ul></div>';
   h+='<div class="pkg ent"><h3>🏢 Enterprise</h3><div class="tagline">'+t("entTag")+'</div><div class="price">'+t("setupFrom",{p:"7.900 €"})+'</div><div class="note">'+t("entNote")+'</div><ul><li>'+t("allPro")+'</li><li>'+t("ent2")+'</li><li>'+t("ent3")+'</li><li>'+t("ent4")+'</li><li>'+t("ent5")+'</li></ul><div class="map-ph"><span class="map-label" style="left:12px;top:10px">🅿️ '+esc(lotName("Α"))+'</span><span class="map-label" style="right:12px;bottom:10px">🅿️ '+esc(lotName("Β"))+'</span><span class="map-pin" style="left:44%;top:38%">'+t("gpsTest")+'</span></div><p class="note">'+t("mapNote")+'</p></div>';}
   h+=outsideLimitCard();
   if(currentUser==="owner")h+='<div class="alert"><b>'+t("companyTitle")+'</b><span>'+t("companyDesc")+'</span><label class="f">'+t("companyLabel")+'<input id="companyNameInput" maxlength="40" value="'+esc(companyName())+'"></label><button class="btn btn-gold" id="saveCompanyBtn">'+t("saveCompany")+'</button></div>';
   else h+='<div class="alert"><b>'+t("companyTitle")+'</b><span>'+esc(companyName())+'<br>'+t("changeOwnerOnly")+'</span></div>';
   if(currentUser==="owner")h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+t("lotNamesDesc")+'</span><label class="f">'+t("lot1")+'<input id="lotNameA" maxlength="30" value="'+esc(lotName("Α"))+'"></label><label class="f">'+t("lot2")+'<input id="lotNameB" maxlength="30" value="'+esc(lotName("Β"))+'"></label><button class="btn btn-gold" id="saveLotNames">'+t("saveNames")+'</button></div>';
   else h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+esc(lotLabel("Α"))+' · '+esc(lotLabel("Β"))+'<br>'+t("changeOwnerOnly")+'</span></div>';
-  h+='<div class="alert"><b>'+t("tagsTitle")+'</b><span>'+t("tagsSummary",{total:S.tags.length,inCars:S.tags.length-free.length,free:free.length,list:free.length?" ("+free.map(function(tg){return tg.id;}).join(", ")+")":""})+'</span></div>';
+  h+='<div class="alert"><b>'+t("tagsTitle")+'</b><span>'+t("tagsSummary",{total:S.tags.length,inCars:S.tags.length-free.length,free:free.length,list:free.length?" ("+free.map(function(tg){return esc(tg.id);}).join(", ")+")":""})+'</span></div>';
   h+='<div class="alert"><b>'+t("rolesTitle")+'</b><span>'+t("rolesDesc",{role:esc(roleName())})+'</span></div>';
   h+='<h2 class="sec">'+t("archiveTitle")+'</h2>';
-  h+=S.archive.length?S.archive.map(function(c){return '<div class="alert"><b>'+esc(c.model)+' · '+esc(colorName(c.color))+' '+c.year+'</b><span>VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+'<br>'+esc(trStored(c.sold))+' · '+esc(t("tagFreed",{tag:c.tagFreed}))+'</span></div>';}).join("")
+  h+=S.archive.length?S.archive.map(function(c){return '<div class="alert"><b>'+esc(c.model)+' · '+esc(colorName(c.color))+' '+esc(c.year)+'</b><span>VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+'<br>'+esc(trStored(c.sold))+' · '+esc(t("tagFreed",{tag:c.tagFreed}))+'</span></div>';}).join("")
    :'<div class="empty">'+t("noSold")+'</div>';
   if(currentUser==="owner")h+='<button class="btn btn-dark" id="resetBtn">'+t("resetBtn")+'</button>';
   h+='<p class="note">'+esc(t("techNote",{a:lotName("Α"),b:lotName("Β")}))+'</p>';
@@ -1292,20 +1334,22 @@ function render(){
  m.querySelectorAll("[data-gate-toggle]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.gateToggle;setGateOnline(id,!gateState(id).online);});});
  m.querySelectorAll("[data-open-more]").forEach(function(b){b.addEventListener("click",function(){navigateTab("more");});});
  m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);zoneFilter="Όλες";visibleCars=15;render();scrollToCarList();});});
- m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";visibleCars=15;render();if(lotFilter==="Α"||lotFilter==="Β")scrollToCarList();});});
+ m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";visibleCars=15;render();scrollToCarList();});});
  m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");scrollToCarList();});});
  m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");scrollToCarList();});});
- m.querySelectorAll("[data-clear-zone]").forEach(function(b){b.addEventListener("click",function(){zoneFilter="Όλες";visibleCars=15;render();});});
- m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;visibleCars=15;render();});});
+ m.querySelectorAll("[data-clear-zone]").forEach(function(b){b.addEventListener("click",function(){zoneFilter="Όλες";visibleCars=15;render();scrollToCarList();});});
+ m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;visibleCars=15;render();scrollToCarList();});});
  var mc=document.getElementById("moreCarsBtn");if(mc)mc.addEventListener("click",function(){visibleCars+=15;render();});
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
  var ol=document.getElementById("outsideLimit");
- if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title=t("onlyOwnerLimit");ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast(t("outsideLimitToast",{d:fmtDur(S.outsideLimitSec)}));checkOutside();});}
- var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn,keepCompany=S.companyName;S=seed();if(keepCompany)S.companyName=keepCompany;if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast(t("resetDone"));});
+ if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title=t("onlyOwnerLimit");ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω"&&outsideRemaining(c)>0)c.outsideAlerted=false;});save();render();toast(t("outsideLimitToast",{d:fmtDur(S.outsideLimitSec)}));checkOutside();});}
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){if(!confirm(t("resetConfirm")))return;Object.keys(transitTimers).forEach(function(k){clearTimeout(transitTimers[k]);});transitTimers={};var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn,keepCompany=S.companyName;S=seed();if(keepCompany)S.companyName=keepCompany;if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();S.cars.forEach(function(c){if(c.lot==="Έξω"&&!c.outsideSince)c.outsideSince=Date.now();if(c.bleMin!=null&&!c.bleSeen)c.bleSeen=Date.now()-c.bleMin*60000;});save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";visibleCars=15;tab="cars";applyStatic();render();toast(t("resetDone"));});
  var lk=document.getElementById("lockBtn");if(lk)lk.addEventListener("click",lockApp);
  var cp=document.getElementById("changePinBtn");
  if(cp)cp.addEventListener("click",function(){
   var role=currentUser==="owner"?document.getElementById("pinRole").value:currentUser;
+  var curPin=document.getElementById("currentPinChange");
+  if(!curPin||curPin.value!==S.pins[currentUser]){alert(t("currentPinWrong"));return;}
   var np=document.getElementById("newPin").value.trim();
   if(!/^\d{4}$/.test(np)){alert(t("pinMust4"));return;}
   var dup=["owner","employee","seller"].filter(function(r){return r!==role&&S.pins[r]===np;})[0];
@@ -1356,18 +1400,28 @@ function render(){
   S.lotNames={"Α":a,"Β":b};save();applyStatic();render();toast(t("lotsSaved",{a:a,b:b}));
  });
 }
-var backEntries=[{tab:"cars"}],backSuppress=false;
-function backPush(entry){backEntries.push(entry);try{history.pushState({mantraBack:backEntries.length},"",location.href);}catch(e){}}
-function navigateTab(next){if(tab===next&&!document.getElementById("sheet").classList.contains("open")){render();return;}tab=next;backPush({tab:next});render();}
+var backEntries=[{tab:"cars"}],backPos=0,backSuppress=false;
+try{history.replaceState({mantraPos:0},"",location.href);}catch(e){}
+function backPush(entry){backEntries=backEntries.slice(0,backPos+1);backEntries.push(entry);backPos++;try{history.pushState({mantraPos:backPos},"",location.href);}catch(e){}}
+function applyBackEntry(entry){
+ var sh=document.getElementById("sheet");
+ if(entry&&entry.sheet){sh.classList.add("open");}
+ else{sh.classList.remove("open");window._sheetCarId=null;}
+ tab=(entry&&entry.tab)||"cars";render();
+ var mm=document.getElementById("main");if(mm)mm.scrollTop=0;
+}
+function navigateTab(next){var sh=document.getElementById("sheet");if(tab===next&&!sh.classList.contains("open")){render();var mm=document.getElementById("main");if(mm)mm.scrollTop=0;return;}tab=next;backPush({tab:next});render();var m2=document.getElementById("main");if(m2)m2.scrollTop=0;}
 function openSheet(html){var sh=document.getElementById("sheet");document.getElementById("sheetCard").innerHTML=html;if(!sh.classList.contains("open")){sh.classList.add("open");backPush({tab:tab,sheet:true});}}
-function closeSheet(){var sh=document.getElementById("sheet");if(!sh.classList.contains("open"))return;sh.classList.remove("open");if(backEntries.length>1&&backEntries[backEntries.length-1].sheet){backEntries.pop();backSuppress=true;try{history.back();}catch(e){backSuppress=false;}}}
-window.addEventListener("popstate",function(){
- if(backSuppress){backSuppress=false;return;}
- if(backEntries.length>1)backEntries.pop();
- var cur=backEntries[backEntries.length-1]||{tab:"cars"};
- document.getElementById("sheet").classList.remove("open");
- tab=cur.tab||"cars";render();
- if(!currentUser){try{history.back();}catch(e){}}
+function closeSheet(){var sh=document.getElementById("sheet");if(!sh.classList.contains("open"))return;sh.classList.remove("open");window._sheetCarId=null;if(backPos>0&&backEntries[backPos]&&backEntries[backPos].sheet){backSuppress=true;try{history.back();}catch(e){backSuppress=false;backPos--;}}}
+window.addEventListener("popstate",function(e){
+ var pos=(e.state&&typeof e.state.mantraPos==="number")?e.state.mantraPos:backPos-1;
+ if(backSuppress){backSuppress=false;backPos=Math.max(0,pos);return;}
+ if(!currentUser){ // locked: back/forward stays on lock screen
+  try{history.pushState({mantraPos:backPos},"",location.href);}catch(err){}
+  return;
+ }
+ backPos=Math.max(0,Math.min(pos,backEntries.length-1));
+ applyBackEntry(backEntries[backPos]);
 });
 document.getElementById("sheet").addEventListener("click",function(e){if(e.target.id==="sheet")closeSheet();});
 function openCar(id){
@@ -1384,8 +1438,8 @@ function openCar(id){
    '<div><small>VIN</small><b>…'+esc(c.vin.slice(-6))+'</b></div>'+
    '<div><small>'+t("folderLabel")+'</small><b>'+esc(folderName(c.folder))+'</b></div>'+
    '<div><small>'+t("keyTag")+'</small><b>'+esc(c.tag)+(tag?" · 🔋 "+tag.battery+"%":"")+'</b></div>'+
-   (c.lot==='Έξω'?'<div><small>'+t("outsideLotLabel")+'</small><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b></div>':'')+
-   '<div><small>'+t("bleConfirm")+'</small><b>'+(c.bleMin==null?t("bleOutside"):c.bleMin>720?t("bleOver24"):t("bleAgo",{n:c.bleMin}))+'</b></div>'+
+   (c.lot==='Έξω'?'<div><small>'+t("outsideLotLabel")+'</small><b data-countdown="'+esc(c.id)+'">'+esc(countdownText(c))+'</b></div>':'')+
+   '<div><small>'+t("bleConfirm")+'</small><b>'+(bleMinutes(c)==null?t("bleOutside"):bleMinutes(c)>720?t("bleOver24"):t("bleAgo",{n:bleMinutes(c)}))+'</b></div>'+
   '</div>'+
   '<div class="note">'+esc(trStored(c.last))+'</div>'+
   '<div class="gate-anim" id="gateAnim"></div>'+
@@ -1396,8 +1450,8 @@ function openCar(id){
     : c.lot!=="Έξω"
     ? '<button class="btn btn-gold" id="moveBtn">'+esc(t("moveBtn",{from:lotLabel(c.lot),to:lotName(other)}))+'</button>'+
       '<div class="row2"><button class="btn btn-dark" id="zoneBtn">'+t("bleChangeRow")+'</button><button class="btn btn-dark" id="outBtn">'+t("exitTest")+'</button></div>'
-    : '<button class="btn btn-gold" id="backBtn">'+esc(t("returnTo",{lot:lotLabel("Α")}))+'</button>')+
-  (can("status")?'<div class="row2"><button class="btn btn-dark" id="statusBtn">'+esc(t("statusBtn",{status:statusName(c.status)}))+'</button>'+(currentUser==="owner"?'<button class="btn btn-red" id="soldBtn">'+t("soldBtn")+'</button>':'<button class="btn btn-dark" disabled>'+t("soldOnlyOwner")+'</button>')+'</div>':'')+
+    : '<button class="btn btn-gold" id="backBtn">'+esc(t("returnTo",{lot:lotLabel(c.outsideFrom?c.outsideFrom.lot:"Α")}))+'</button>')+
+  (can("status")?'<div class="row2"><button class="btn btn-dark" id="statusBtn">'+esc(t("statusBtn",{status:statusName(c.status)}))+'</button>'+(currentUser==="owner"?'<button class="btn btn-red" id="soldBtn"'+(c.transit?' disabled':'')+'>'+t("soldBtn")+'</button>':'<button class="btn btn-dark" disabled>'+t("soldOnlyOwner")+'</button>')+'</div>':'')+
   (tag&&tag.battery<20?'<div class="alert"><b>'+esc(t("alertBattery",{model:c.model}))+'</b><span>'+esc(t("batteryLowNote",{pct:tag.battery}))+'</span>'+(can("status")?'<button class="btn btn-green" id="batteryBtn">'+t("batteryBtn")+'</button>':'')+'</div>':'')+
   '<div class="hist"><h4>'+t("historyTitle")+'</h4><ul>'+c.hist.map(function(x){return '<li>'+esc(trStored(x))+'</li>';}).join("")+'</ul></div>'
  );
@@ -1405,16 +1459,18 @@ function openCar(id){
  if(mv)mv.addEventListener("click",function(){startTransit(c,other);});
  var zb=document.getElementById("zoneBtn");
  if(zb)zb.addEventListener("click",function(){
-   var n=parseInt(c.zone.replace(/\D/g,""),10)||1;n=n%3+1;c.zone="Σειρά "+n;c.bleMin=0;
+   if(!gateState(c.lot).online){toast(t("gateOfflineBlock"));return;}
+   var n=parseInt(c.zone.replace(/\D/g,""),10)||1;n=n%3+1;c.zone="Σειρά "+n;c.bleMin=0;c.bleSeen=Date.now();
    c.last="BLE επιβεβαίωση "+lotLabelCanon(c.lot)+" · μόλις τώρα";
    c.hist.unshift("Σήμερα "+nowT()+" — BLE "+lotLabelCanon(c.lot)+", "+c.zone+actorSuffix());
    save();render();openCar(c.id);toast(t("bleZoneToast",{lot:lotLabel(c.lot),zone:zoneName(c.zone)}));
  });
  var ob=document.getElementById("outBtn");
  if(ob)ob.addEventListener("click",function(){
+   if(!gateState(c.lot).online){toast(t("gateOfflineBlock"));return;}
    c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(c.lot)+": έξοδος, κατάσταση Δοκιμή"+actorSuffix());
-   var fromLot=c.lot;
-   c.lot="Έξω";c.outsideSince=Date.now();c.outsideAlerted=false;c.zone="Δοκιμή";c.status="Δοκιμή";c.bleMin=null;c.last=gateLabelCanon(fromLot)+": έξοδος · σήμερα "+nowT()+" (δοκιμή)";
+   var fromLot=c.lot;c.outsideFrom={lot:fromLot,zone:c.zone,status:c.status};
+   c.lot="Έξω";c.outsideSince=Date.now();c.outsideAlerted=false;c.zone="Δοκιμή";c.status="Δοκιμή";c.bleMin=null;c.bleSeen=null;c.last=gateLabelCanon(fromLot)+": έξοδος · σήμερα "+nowT()+" (δοκιμή)";
    addFeed("🚧 "+c.model+" — βγήκε από "+lotLabelCanon(fromLot)+" για δοκιμή");
    save();render();openCar(c.id);
    notify("🚧 Έξοδος πύλης "+lotName(fromLot),c.model+" · "+c.folder+" βγήκε για δοκιμή.",false);
@@ -1422,15 +1478,20 @@ function openCar(id){
  });
  var bb=document.getElementById("backBtn");
  if(bb)bb.addEventListener("click",function(){
-   c.lot="Α";c.outsideSince=null;c.outsideAlerted=false;c.zone="Σειρά 1";c.status="Διαθέσιμο";c.bleMin=0;c.last="Μπήκε "+lotLabelCanon("Α")+" · σήμερα "+nowT();
-   c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabelCanon("Α")+", Σειρά 1");
-   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon("Α")+": είσοδος"+actorSuffix());
-   addFeed("🚧 "+c.model+" — μπήκε "+lotLabelCanon("Α")+", Σειρά 1");
+   var dest=c.outsideFrom?c.outsideFrom.lot:"Α";
+   if(!gateState(dest).online){toast(t("gateOfflineBlock"));return;}
+   var zone=c.outsideFrom?c.outsideFrom.zone:"Σειρά 1";
+   var prevStatus=c.outsideFrom?c.outsideFrom.status:"Διαθέσιμο";
+   c.lot=dest;c.outsideSince=null;c.outsideAlerted=false;c.zone=zone;c.status=prevStatus==="Δοκιμή"?"Διαθέσιμο":prevStatus;c.bleMin=0;c.bleSeen=Date.now();c.outsideFrom=null;
+   c.last="Μπήκε "+lotLabelCanon(dest)+" · σήμερα "+nowT();
+   c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabelCanon(dest)+", "+zone);
+   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(dest)+": είσοδος"+actorSuffix());
+   addFeed("🚧 "+c.model+" — μπήκε "+lotLabelCanon(dest)+", "+zone);
    save();render();openCar(c.id);
-   notify("✓ Άφιξη "+lotLabelCanon("Α"),c.model+" · "+c.folder+" μπήκε "+lotLabelCanon("Α")+", Σειρά 1. BLE επιβεβαιωμένο.",false);
+   notify("✓ Άφιξη "+lotLabelCanon(dest),c.model+" · "+c.folder+" μπήκε "+lotLabelCanon(dest)+", "+zone+". BLE επιβεβαιωμένο.",false);
  });
  var stb=document.getElementById("statusBtn");if(stb)stb.addEventListener("click",function(){if(!can("status"))return;
-   var order=["Διαθέσιμο","Κρατημένο","Συνεργείο"];
+   var order=c.lot==="Έξω"?["Δοκιμή","Κρατημένο","Συνεργείο"]:["Διαθέσιμο","Κρατημένο","Συνεργείο"];
    c.status=order[(order.indexOf(c.status)+1)%order.length];
    c.hist.unshift("Σήμερα "+nowT()+" — Κατάσταση: "+c.status+actorSuffix());
    save();render();openCar(c.id);
@@ -1442,8 +1503,9 @@ function openCar(id){
    save();render();openCar(c.id);toast(t("batteryToast",{tag:c.tag}));
  });
  var sob=document.getElementById("soldBtn");if(sob)sob.addEventListener("click",function(){if(currentUser!=="owner")return;
+   if(c.transit){alert(t("soldTransitBlock"));return;}
    if(!confirm(t("soldConfirm",{model:c.model,tag:c.tag})))return;
-   var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];if(tg){tg.carId=null;tg.battery=100;}
+   var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];if(tg){tg.carId=null;}
    S.archive.unshift({id:c.id,model:c.model,color:c.color,year:c.year,vin:c.vin,folder:c.folder,sold:"Πουλήθηκε σήμερα "+nowT()+actorSuffix(),tagFreed:c.tag});
    S.cars=S.cars.filter(function(x){return x.id!==c.id;});
    save();closeSheet();render();toast(t("soldToast",{tag:c.tag}));
@@ -1458,7 +1520,7 @@ function openAdd(){
   '<h2>'+t("addTitle")+'</h2><div class="note">'+t("addNote")+'</div>'+
   '<label class="f">'+t("brandModel")+'<input id="fModel" placeholder="'+esc(t("brandPh"))+'"></label>'+
   '<label class="f">'+t("colorLabel")+'<select id="fColor">'+["Μαύρο","Λευκό","Γκρι","Ασημί","Μπλε","Κόκκινο","Πράσινο"].map(function(col){return '<option value="'+col+'">'+esc(colorName(col))+'</option>';}).join("")+'</select></label>'+
-  '<div class="row2"><label class="f">'+t("yearLabel")+'<input id="fYear" type="number" value="2021"></label>'+
+  '<div class="row2"><label class="f">'+t("yearLabel")+'<input id="fYear" type="number" min="1950" max="2100" value="2021"></label>'+
   '<label class="f">'+t("lotField")+'<select id="fLot"><option value="Α">'+esc(lotLabel("Α"))+'</option><option value="Β">'+esc(lotLabel("Β"))+'</option></select></label></div>'+
   '<label class="f">VIN<input id="fVin" placeholder="'+esc(t("vinPh"))+'"></label>'+
   '<label class="f">'+t("folderNum")+'<input id="fFolder" placeholder="'+esc(t("folderPh"))+'"></label>'+
@@ -1470,24 +1532,32 @@ function openAdd(){
   var tagId=document.getElementById("fTag").value;
   if(!model){alert(t("enterModel"));return;}
   if(!tagId){alert(t("noFreeTagAlert"));return;}
+  var vinRaw=document.getElementById("fVin").value.trim().toUpperCase().replace(/[\s-]/g,"");
+  if(vinRaw&&!/^[A-Z0-9]{6,40}$/.test(vinRaw)){alert(t("invalidVin"));return;}
+  if(vinRaw&&S.cars.some(function(x){return x.vin.toUpperCase().replace(/[\s-]/g,"")===vinRaw;})){alert(t("duplicateVin"));return;}
+  var folderRaw=document.getElementById("fFolder").value.trim();
+  if(folderRaw&&S.cars.some(function(x){return x.folder.trim().toLowerCase()===folderRaw.toLowerCase();})){alert(t("duplicateFolder"));return;}
+  var yearRaw=parseInt(document.getElementById("fYear").value,10);
+  if(!yearRaw||yearRaw<1950||yearRaw>new Date().getFullYear()+1){alert(t("invalidYear"));return;}
   var hexMap={"Μαύρο":"#2B2F33","Λευκό":"#E8ECEA","Γκρι":"#7C858C","Ασημί":"#C9CFD2","Μπλε":"#2E5FA3","Κόκκινο":"#A63A32","Πράσινο":"#3E6B4F"};
   var color=document.getElementById("fColor").value;
   var id="c"+Date.now();
-  var vin=document.getElementById("fVin").value.trim()||("VIN"+Math.floor(100000+Math.random()*900000));
+  var vin=vinRaw||("VIN"+Math.floor(100000+Math.random()*900000));
   var lot=document.getElementById("fLot").value;
-  S.cars.unshift({id:id,model:model,color:color,hex:hexMap[color]||"#7C858C",year:parseInt(document.getElementById("fYear").value,10)||2021,
-   vin:vin,folder:document.getElementById("fFolder").value.trim()||"Φ-νέο",lot:lot,zone:"Σειρά 1",status:"Διαθέσιμο",tag:tagId,bleMin:0,
+  S.cars.unshift({id:id,model:model,color:color,hex:hexMap[color]||"#7C858C",year:yearRaw,
+   vin:vin,folder:folderRaw||"Φ-νέο",lot:lot,zone:"Σειρά 1",status:"Διαθέσιμο",tag:tagId,bleMin:0,bleSeen:Date.now(),
    last:"Εγγραφή + tag "+tagId+" · σήμερα "+nowT(),hist:["Σήμερα "+nowT()+" — Εγγραφή, tag "+tagId+" δέθηκε, "+lotLabelCanon(lot)+" Σειρά 1"+actorSuffix()]});
   var tg=S.tags.filter(function(x){return x.id===tagId;})[0];if(tg)tg.carId=id;
-  save();closeSheet();lotFilter="Όλες";query="";navigateTab("cars");toast(t("addedToast",{model:model,tag:tagId,lot:lotLabel(lot)}));
+  save();closeSheet();lotFilter="Όλες";zoneFilter="Όλες";statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");scrollToCarList();toast(t("addedToast",{model:model,tag:tagId,lot:lotLabel(lot)}));
  });
 }
 document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){navigateTab(b.dataset.tab);});});
 document.querySelectorAll("#keypad button").forEach(function(b){b.addEventListener("click",function(){pinKey(b.dataset.key);});});
 document.querySelectorAll(".lang-sel").forEach(function(sel){sel.addEventListener("change",function(){setLang(sel.value);});});
+document.getElementById("fingerRetryBtn").addEventListener("click",function(){if(autoFingerState==="failed"){autoFingerState="idle";scheduleAutoFingerprint();}});
 applyStatic();pinRender("");
 render();scheduleAutoFingerprint();checkOutside();setInterval(checkOutside,1000);
-S.cars.forEach(function(c){if(c.transit){transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},4000);}});
+S.cars.forEach(function(c){if(c.transit){var wait=Math.max(1000,12000-(Date.now()-(c.transit.since||Date.now())));transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},wait);}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 </script>
 </body>
