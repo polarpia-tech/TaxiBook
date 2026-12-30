@@ -134,6 +134,7 @@
     show(stack[stack.length - 1]);
   }
   window.ownerGoBack = goBack;
+  window.ownerCanGoBack = function(){ return stack.length > 1 || currentScreen !== "today"; };
   window.ownerCurrentScreen = function(){ return currentScreen; };
 
   function openPres(id){

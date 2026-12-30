@@ -169,7 +169,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v14 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v15 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -215,7 +215,7 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v14 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+footer:"Έκδοση v15 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
 lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
@@ -317,7 +317,7 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v14 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+footer:"Version v15 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
 lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
@@ -419,7 +419,7 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v14 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+footer:"Версия v15 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
 lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
@@ -521,7 +521,7 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v14 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+footer:"Version v15 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
 lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
@@ -1163,8 +1163,8 @@ function render(){
  m.querySelectorAll("[data-car]").forEach(function(b){b.addEventListener("click",function(){openCar(b.dataset.car);});});
  m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);render();});});
  m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";render();});});
- m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){tab="cars";lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";render();window.scrollTo(0,0);});});
- m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");tab="cars";lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";render();window.scrollTo(0,0);});});
+ m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";navigateTab("cars");window.scrollTo(0,0);});});
+ m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";navigateTab("cars");window.scrollTo(0,0);});});
  m.querySelectorAll("[data-clear-zone]").forEach(function(b){b.addEventListener("click",function(){zoneFilter="Όλες";render();});});
  m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;render();});});
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
@@ -1225,8 +1225,19 @@ function render(){
   S.lotNames={"Α":a,"Β":b};save();applyStatic();render();toast(t("lotsSaved",{a:a,b:b}));
  });
 }
-function openSheet(html){document.getElementById("sheetCard").innerHTML=html;document.getElementById("sheet").classList.add("open");}
-function closeSheet(){document.getElementById("sheet").classList.remove("open");}
+var backEntries=[{tab:"cars"}],backSuppress=false;
+function backPush(entry){backEntries.push(entry);try{history.pushState({mantraBack:backEntries.length},"",location.href);}catch(e){}}
+function navigateTab(next){if(tab===next&&!document.getElementById("sheet").classList.contains("open")){render();return;}tab=next;backPush({tab:next});render();}
+function openSheet(html){var sh=document.getElementById("sheet");document.getElementById("sheetCard").innerHTML=html;if(!sh.classList.contains("open")){sh.classList.add("open");backPush({tab:tab,sheet:true});}}
+function closeSheet(){var sh=document.getElementById("sheet");if(!sh.classList.contains("open"))return;sh.classList.remove("open");if(backEntries.length>1&&backEntries[backEntries.length-1].sheet){backEntries.pop();backSuppress=true;try{history.back();}catch(e){backSuppress=false;}}}
+window.addEventListener("popstate",function(){
+ if(backSuppress){backSuppress=false;return;}
+ if(backEntries.length>1)backEntries.pop();
+ var cur=backEntries[backEntries.length-1]||{tab:"cars"};
+ document.getElementById("sheet").classList.remove("open");
+ tab=cur.tab||"cars";render();
+ if(!currentUser){try{history.back();}catch(e){}}
+});
 document.getElementById("sheet").addEventListener("click",function(e){if(e.target.id==="sheet")closeSheet();});
 function openCar(id){
  var c=S.cars.filter(function(x){return x.id===id;})[0];if(!c)return;
@@ -1337,10 +1348,10 @@ function openAdd(){
    vin:vin,folder:document.getElementById("fFolder").value.trim()||"Φ-νέο",lot:lot,zone:"Σειρά 1",status:"Διαθέσιμο",tag:tagId,bleMin:0,
    last:"Εγγραφή + tag "+tagId+" · σήμερα "+nowT(),hist:["Σήμερα "+nowT()+" — Εγγραφή, tag "+tagId+" δέθηκε, "+lotLabelCanon(lot)+" Σειρά 1"+actorSuffix()]});
   var tg=S.tags.filter(function(x){return x.id===tagId;})[0];if(tg)tg.carId=id;
-  save();closeSheet();tab="cars";lotFilter="Όλες";query="";render();toast(t("addedToast",{model:model,tag:tagId,lot:lotLabel(lot)}));
+  save();closeSheet();lotFilter="Όλες";query="";navigateTab("cars");toast(t("addedToast",{model:model,tag:tagId,lot:lotLabel(lot)}));
  });
 }
-document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;render();});});
+document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){navigateTab(b.dataset.tab);});});
 document.querySelectorAll("#keypad button").forEach(function(b){b.addEventListener("click",function(){pinKey(b.dataset.key);});});
 document.querySelectorAll(".lang-sel").forEach(function(sel){sel.addEventListener("change",function(){setLang(sel.value);});});
 applyStatic();pinRender("");

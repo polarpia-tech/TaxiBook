@@ -209,13 +209,12 @@
   if(window.history&&history.pushState){
     history.pushState({alazani:1},"",location.href);
     window.addEventListener("popstate",function(){
-      history.pushState({alazani:1},"",location.href);
       var sheet=document.getElementById("installSheet");
-      if(sheet&&!sheet.hidden){sheet.hidden=true;return;}
-      if(document.body.getAttribute("data-mode")==="owner"&&window.ownerGoBack){window.ownerGoBack();return;}
+      if(sheet&&!sheet.hidden){history.pushState({alazani:1},"",location.href);sheet.hidden=true;return;}
+      if(document.body.getAttribute("data-mode")==="owner"&&window.ownerUnlocked&&window.ownerCanGoBack&&window.ownerCanGoBack()){history.pushState({alazani:1},"",location.href);window.ownerGoBack();return;}
       var pres=document.querySelector('.pres-screen:not([hidden])');
-      if(pres&&pres.getAttribute("data-pres")!=="home"&&window.openPresScreen){window.openPresScreen("home");return;}
-      if(window.setAppMode)window.setAppMode("owner");
+      if(document.body.getAttribute("data-mode")!=="owner"&&pres&&pres.getAttribute("data-pres")!=="home"&&window.openPresScreen){history.pushState({alazani:1},"",location.href);window.openPresScreen("home");return;}
+      history.back();
     });
   }
 })();
