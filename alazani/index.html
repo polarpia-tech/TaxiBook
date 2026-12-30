@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v62</div>
+    <div>AI Γραμματέας · Έκδοση demo v63</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -146,6 +146,14 @@
                 <label>Επιβεβαίωση νέου κωδικού<input class="oa-input" id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
                 <div class="pin-msg" id="pinChangeMsg" role="status"></div>
                 <div class="order-actions"><button type="button" class="oa-bigbtn ghost" id="pinChangeCancel">Άκυρο</button><button type="submit" class="oa-bigbtn main">Αποθήκευση κωδικού</button></div>
+                <div class="pin-fingerprint">
+                  <b>👆 Δακτυλικό αποτύπωμα</b>
+                  <div id="fingerStatus" role="status">Γράψε πρώτα τον τωρινό κωδικό παραπάνω. Μετά, στο άνοιγμα θα ζητείται αυτόματα· ο κωδικός μένει εφεδρεία.</div>
+                  <div class="order-actions">
+                    <button type="button" class="oa-bigbtn ghost" id="fingerSetupBtn">Ενεργοποίηση δακτυλικού</button>
+                    <button type="button" class="oa-bigbtn ghost" id="fingerRemoveBtn" hidden>Απενεργοποίηση δακτυλικού</button>
+                  </div>
+                </div>
               </form>
               <div class="presentation-checklist" id="presentationChecklist"><b>Πριν την επίδειξη</b><span>1. Επαναφορά παρουσίασης</span><span id="checklistPin">2. PIN 1234</span><span>3. Ήχος ανοίγει μόνος του + ένταση κινητού</span><span>4. Δοκίμασε ήχο</span></div>
               <button type="button" class="more-item" id="resetPresentationBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-refresh"></use></svg></span><span><b>Επαναφορά παρουσίασης</b><small>Καθαρά δεδομένα, όπως στην αρχή</small></span><span class="chev">›</span></button>

@@ -14,10 +14,10 @@
 
   /* ---- reset presentation: version-neutral, explicit confirm ---- */
   function resetPresentation(){
-    if(!confirm("Επαναφορά παρουσίασης;\n\nΘα καθαρίσουν από αυτή τη συσκευή: κρατήσεις, ειδοποιήσεις, προμηθευτές, παραγγελίες, τιμολόγια και φωτογραφία τιμολογίου, συνομιλίες, κλειστές ημερομηνίες/ωράριο/παύση/συνομιλία ιδιοκτήτριας και ο κωδικός (ξαναγίνεται demo 1234).\n\nΣυνέχεια;"))return;
+    if(!confirm("Επαναφορά παρουσίασης;\n\nΘα καθαρίσουν από αυτή τη συσκευή: κρατήσεις, ειδοποιήσεις, προμηθευτές, παραγγελίες, τιμολόγια και φωτογραφία τιμολογίου, συνομιλίες, κλειστές ημερομηνίες/ωράριο/παύση/συνομιλία ιδιοκτήτριας ο κωδικός (ξαναγίνεται demo 1234) και το δακτυλικό αποτύπωμα.\n\nΣυνέχεια;"))return;
     ["alazaniDemoSuppliers","alazaniDemoOrders","alazaniDemoPriceHistory","alazaniDemoInvoices",
      "alazaniDemoInvoicePhoto","alazaniDemoVoiceLang",
-     "alazaniOwnerPinHashV1","alazaniOAStateV1","alazaniClosedDates","alazaniAppliedHour",
+     "alazaniOwnerPinHashV1","alazaniOwnerWebAuthnV1","alazaniOAStateV1","alazaniClosedDates","alazaniAppliedHour",
      "alazaniDemoReservationsV1","alazaniDemoNotificationsV1","alazaniDemoUndoV1",
      "alazaniDemoSoundOnV1"].forEach(function(k){
       try{localStorage.removeItem(k);}catch(e){}

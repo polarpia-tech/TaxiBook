@@ -5,11 +5,12 @@
    recovery is the presentation reset, reachable from the lock screen. */
 (function(){
   var KEY="alazaniOwnerPinHashV1";
+  var FINGER_KEY="alazaniOwnerWebAuthnV1";
   function hash(pin){var h=2166136261;var s="alazani-demo:"+pin;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return "fnv"+(h>>>0).toString(16);}
   function storedRaw(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
   function stored(){return storedRaw()||hash("1234");}
   function isCustom(){var v=storedRaw();return !!v&&v!==hash("1234");}
-  var entered="", fails=0, lockedUntil=0, unlocking=false, lastFocus=null;
+  var entered="", fails=0, lockedUntil=0, unlocking=false, lastFocus=null, autoFingerState="idle", fingerMsg="";
   /* demo-safe only: this is a presentation gate on this device, not real
      security — the hash is obfuscation, recovery is the reset below. */
   window.ownerUnlocked=false;
@@ -24,6 +25,56 @@
     if(el)el.textContent=isCustom()
       ? "2. PIN: ο κωδικός που όρισες (όχι πια 1234 — επαναφορά για demo PIN)"
       : "2. PIN 1234";
+  }
+
+  function b64url(buf){var b=new Uint8Array(buf),x="";b.forEach(function(v){x+=String.fromCharCode(v);});return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+  function b64urlBuf(x){x=String(x).replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var bin=atob(x),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer;}
+  function fingerSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get);}
+  function fingerCred(){try{var v=JSON.parse(localStorage.getItem(FINGER_KEY)||"null");return v&&v.id?v:null;}catch(e){return null;}}
+  function syncFingerprint(){
+    var cred=fingerCred(),setup=document.getElementById("fingerSetupBtn"),
+        remove=document.getElementById("fingerRemoveBtn"),status=document.getElementById("fingerStatus");
+    if(setup)setup.hidden=!!cred;
+    if(remove)remove.hidden=!cred;
+    if(status)status.textContent=fingerMsg||(cred
+      ?"Ενεργό σε αυτή τη συσκευή. Στο άνοιγμα ζητείται αυτόματα· ο κωδικός μένει εφεδρεία."
+      :"Γράψε πρώτα τον τωρινό κωδικό παραπάνω. Μετά, στο άνοιγμα θα ζητείται αυτόματα· ο κωδικός μένει εφεδρεία.");
+  }
+  async function registerFingerprint(){
+    if(!fingerSupported())throw new Error("unsupported");
+    if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error("unsupported");
+    var cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"Restaurant Alazani Valley"},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Ιδιοκτήτρια"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+      timeout:60000,attestation:"none"}});
+    if(!cred)throw new Error("cancelled");
+    localStorage.setItem(FINGER_KEY,JSON.stringify({id:b64url(cred.rawId),createdAt:new Date().toISOString()}));
+  }
+  function scheduleAutoFingerprint(){
+    var cred=fingerCred();
+    if(window.ownerUnlocked||lock.hidden||!cred||!fingerSupported()||autoFingerState!=="idle")return;
+    autoFingerState="pending";
+    setTimeout(async function(){
+      if(window.ownerUnlocked||lock.hidden){autoFingerState="idle";return;}
+      msg.textContent="👆 Δακτυλικό αποτύπωμα…";
+      try{
+        var got=await navigator.credentials.get({publicKey:{
+          challenge:crypto.getRandomValues(new Uint8Array(32)),
+          allowCredentials:[{type:"public-key",id:b64urlBuf(cred.id)}],
+          userVerification:"required",timeout:60000}});
+        if(!got)throw new Error("cancelled");
+        if(window.ownerUnlocked||lock.hidden)return;
+        autoFingerState="idle";unlocking=true;msg.textContent="Σωστό δακτυλικό.";
+        setTimeout(unlock,180);
+      }catch(e){
+        if(window.ownerUnlocked||lock.hidden)return;
+        autoFingerState="failed";
+        msg.textContent="Το δακτυλικό δεν δούλεψε. Βάλε τον κωδικό. "+pinHint();
+      }
+    },60);
   }
   document.querySelectorAll("#pinPad [data-pin]").forEach(function(b){
     var v=b.getAttribute("data-pin");
@@ -51,14 +102,16 @@
       var f=document.getElementById(id);if(f)f.value="";
     });
     var out=document.getElementById("pinChangeMsg");if(out)out.textContent="";
+    fingerMsg="";syncFingerprint();
   }
   window.closePinChangeForm=closePinForm;
   function showLock(){
-    entered="";unlocking=false;render();syncChecklist();closePinForm();
+    entered="";unlocking=false;autoFingerState="idle";render();syncChecklist();closePinForm();
     msg.textContent=fails>=3?"Πολλές λάθος προσπάθειες. Περίμενε λίγο. "+pinHint():pinHint();
     if(lock.hidden)lastFocus=document.activeElement;
     lock.hidden=false;
     var owner=document.getElementById("ownerApp"); if(owner)owner.hidden=true;
+    scheduleAutoFingerprint();
   }
   function hideLock(){
     lock.hidden=true;entered="";render();
@@ -74,7 +127,7 @@
     if(show)showLock(); else hideLock();
   };
   function unlock(){
-    window.ownerUnlocked=true;fails=0;entered="";unlocking=false;hideLock();closePinForm();
+    window.ownerUnlocked=true;fails=0;entered="";unlocking=false;autoFingerState="idle";hideLock();closePinForm();
     if(window.onOwnerUnlocked)window.onOwnerUnlocked();
     else if(window.setAppMode)window.setAppMode("owner");
   }
@@ -141,6 +194,21 @@
   });
   var cancelBtn=document.getElementById("pinChangeCancel");
   if(cancelBtn)cancelBtn.addEventListener("click",closePinForm);
+  var fingerSetup=document.getElementById("fingerSetupBtn");
+  if(fingerSetup)fingerSetup.addEventListener("click",async function(){
+    var cur=document.getElementById("pinCurrent").value.trim();
+    if(hash(cur)!==stored()){fingerMsg="Γράψε πρώτα τον σωστό τωρινό κωδικό παραπάνω.";syncFingerprint();return;}
+    try{await registerFingerprint();fingerMsg="✓ Το δακτυλικό ενεργοποιήθηκε. Στο επόμενο άνοιγμα θα ζητηθεί αυτόματα.";}
+    catch(e){fingerMsg="Δεν ενεργοποιήθηκε εδώ. Ίσως το κινητό/browser δεν το υποστηρίζει ή ακυρώθηκε. Ο κωδικός δουλεύει κανονικά.";}
+    syncFingerprint();
+  });
+  var fingerRemove=document.getElementById("fingerRemoveBtn");
+  if(fingerRemove)fingerRemove.addEventListener("click",function(){
+    var cur=document.getElementById("pinCurrent").value.trim();
+    if(hash(cur)!==stored()){fingerMsg="Γράψε πρώτα τον σωστό τωρινό κωδικό παραπάνω.";syncFingerprint();return;}
+    try{localStorage.removeItem(FINGER_KEY);}catch(e){}
+    fingerMsg="Το δακτυλικό απενεργοποιήθηκε.";syncFingerprint();
+  });
   if(form)form.addEventListener("submit",function(e){
     e.preventDefault();
     var cur=document.getElementById("pinCurrent").value.trim();
@@ -157,7 +225,7 @@
     closePinForm();syncChecklist();
     if(typeof notify==="function")notify("Ο κωδικός ιδιοκτήτριας άλλαξε. Να τον θυμάσαι — δεν εμφανίζεται πουθενά.",false);
   });
-  syncChecklist();
+  syncChecklist();syncFingerprint();
   /* Initial state: owner locked until PIN entered. */
   showLock();
 })();

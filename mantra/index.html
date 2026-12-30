@@ -163,7 +163,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer>
-  Έκδοση v8 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v9 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -200,7 +200,7 @@ var LS="mantra-demo-v1";
 function nowT(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
 function seed(){return {
  lotNames:{"Α":"Moosach","Β":"Trudering"},
- pins:{owner:"1234",employee:"2222",seller:"3333"},
+ pins:{owner:"1234",employee:"2222",seller:"3333"},webauthn:{},
  tags:[
   {id:"TAG-01",battery:92,carId:"c1"},{id:"TAG-02",battery:88,carId:"c2"},{id:"TAG-03",battery:76,carId:"c3"},
   {id:"TAG-04",battery:81,carId:"c4"},{id:"TAG-05",battery:64,carId:"c5"},{id:"TAG-06",battery:90,carId:"c6"},
@@ -235,6 +235,7 @@ try{S=JSON.parse(localStorage.getItem(LS))||seed();}catch(e){S=seed();}
 if(!S.feed)S.feed=seed().feed;if(!S.notifs)S.notifs=[];if(!S.outsideLimitSec)S.outsideLimitSec=900;
 if(!S.lotNames)S.lotNames={"Α":"Moosach","Β":"Trudering"};
 if(!S.pins)S.pins={owner:"1234",employee:"2222",seller:"3333"};
+if(!S.webauthn||typeof S.webauthn!=="object")S.webauthn={};
 ["owner","employee","seller"].forEach(function(r){if(!/^\d{4}$/.test(String(S.pins[r]||"")))S.pins[r]={owner:"1234",employee:"2222",seller:"3333"}[r];});
 if(!S.lotNames["Α"])S.lotNames["Α"]="Moosach";
 if(!S.lotNames["Β"])S.lotNames["Β"]="Trudering";
@@ -277,6 +278,50 @@ function updateRoleLine(){
  if(lp)lp.innerHTML="PIN demo<br>👑 Ιδιοκτήτης <b>"+esc(S.pins.owner)+"</b> · 🧑‍🔧 Υπάλληλος <b>"+esc(S.pins.employee)+"</b><br>💼 Πωλητής <b>"+esc(S.pins.seller)+"</b>";
 }
 var pinEntry="",pinWrong=0,pinLockUntil=0,pinLockTimer=null;
+var fingerMsg="",autoFingerState="idle";
+function b64url(buf){var b=new Uint8Array(buf),x="";b.forEach(function(v){x+=String.fromCharCode(v);});return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function b64urlBuf(x){x=String(x).replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var bin=atob(x),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer;}
+function fingerSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get);}
+function fingerRoles(){return ["owner","employee","seller"].filter(function(r){return S.webauthn&&S.webauthn[r]&&S.webauthn[r].id;});}
+async function registerFingerprint(role){
+ if(!fingerSupported())throw new Error("unsupported");
+ if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error("unsupported");
+ var cred=await navigator.credentials.create({publicKey:{
+  challenge:crypto.getRandomValues(new Uint8Array(32)),
+  rp:{name:"Μάντρες Αυτοκινήτων"},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:role,displayName:ROLE_NAMES[role]},
+  pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+  authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+  timeout:60000,attestation:"none"}});
+ if(!cred)throw new Error("cancelled");
+ S.webauthn[role]={id:b64url(cred.rawId),createdAt:new Date().toISOString()};save();
+}
+function scheduleAutoFingerprint(){
+ var roles=fingerRoles();
+ if(currentUser||!roles.length||!fingerSupported()||autoFingerState!=="idle")return;
+ autoFingerState="pending";
+ setTimeout(async function(){
+  if(currentUser||document.getElementById("lockScreen").classList.contains("hide")){autoFingerState="idle";return;}
+  pinRender("👆 Δακτυλικό αποτύπωμα…",true);
+  try{
+   var cred=await navigator.credentials.get({publicKey:{
+    challenge:crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials:roles.map(function(r){return {type:"public-key",id:b64urlBuf(S.webauthn[r].id)};}),
+    userVerification:"required",timeout:60000}});
+   if(!cred)throw new Error("cancelled");
+   if(currentUser)return;
+   var id=b64url(cred.rawId),role=roles.filter(function(r){return S.webauthn[r].id===id;})[0];
+   if(!role)throw new Error("unknown credential");
+   autoFingerState="idle";pinRender("✓ "+ROLE_NAMES[role],true);
+   setTimeout(function(){if(!currentUser)unlockApp(role);},180);
+  }catch(e){
+   if(currentUser)return;
+   autoFingerState="failed";
+   pinRender("Το δακτυλικό δεν δούλεψε. Βάλε το PIN.");
+  }
+ },60);
+}
+
 function pinRender(msg,ok){
  document.querySelectorAll("#pinDots i").forEach(function(d,i){d.classList.toggle("on",i<pinEntry.length);});
  var m=document.getElementById("pinMsg");m.textContent=msg||"";m.className="pin-msg"+(ok?" ok":"");
@@ -284,12 +329,12 @@ function pinRender(msg,ok){
  document.querySelectorAll("#keypad button").forEach(function(b){b.disabled=locked;});
 }
 function lockApp(){
- currentUser=null;pinEntry="";closeSheet();
+ currentUser=null;pinEntry="";autoFingerState="idle";closeSheet();
  document.getElementById("lockScreen").classList.remove("hide");
- updateRoleLine();pinRender("");render();
+ updateRoleLine();pinRender("");render();scheduleAutoFingerprint();
 }
 function unlockApp(role){
- currentUser=role;pinEntry="";pinWrong=0;
+ currentUser=role;pinEntry="";pinWrong=0;autoFingerState="idle";
  document.getElementById("lockScreen").classList.add("hide");
  updateRoleLine();render();
  toast("✓ Καλώς ήρθες · "+roleName());
@@ -493,6 +538,7 @@ function render(){
   h+='<h2 class="sec">••• Άλλα</h2>';
   h+='<div class="alert"><b>👤 '+esc(roleName())+'</b><span>'+(currentUser==="owner"?"Πλήρης πρόσβαση: πακέτα, πώληση/διαγραφή, ρυθμίσεις, PIN όλων.":currentUser==="employee"?"Αναζήτηση, νέο αυτοκίνητο + tag, αλλαγή κατάστασης. Χωρίς πακέτα/διαγραφή.":"Μόνο ανάγνωση: θέση αυτοκινήτων, μάντρες, ειδοποιήσεις.")+'</span><button class="btn btn-dark" id="lockBtn">🔒 Κλείδωμα</button></div>';
   h+='<div class="alert"><b>🔑 Αλλαγή PIN</b><span>'+(currentUser==="owner"?"Άλλαξε PIN οποιουδήποτε ρόλου. Κάθε PIN μοναδικό, 4 ψηφία.":"Άλλαξε το δικό σου PIN, 4 ψηφία.")+'</span>'+(currentUser==="owner"?'<label class="f">Ρόλος<select id="pinRole"><option value="owner">👑 Ιδιοκτήτης</option><option value="employee">🧑‍🔧 Υπάλληλος</option><option value="seller">💼 Πωλητής</option></select></label>':'')+'<label class="f">Νέο PIN<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="4 ψηφία"></label><button class="btn btn-gold" id="changePinBtn">✓ Αποθήκευση PIN</button></div>';
+  h+='<div class="alert"><b>👆 Δακτυλικό αποτύπωμα</b><span>'+(S.webauthn[currentUser]?'Ενεργό για '+esc(roleName())+' σε αυτή τη συσκευή. Στο άνοιγμα ζητείται αυτόματα· το PIN μένει εφεδρεία.':'Για '+esc(roleName())+' σε αυτή τη συσκευή. Γράψε πρώτα το τρέχον PIN σου. Μετά, στο άνοιγμα θα ζητείται αυτόματα· το PIN μένει εφεδρεία.')+'</span><label class="f">Τρέχον PIN<input id="fingerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>'+(fingerMsg?'<span role="status">'+esc(fingerMsg)+'</span>':'')+(S.webauthn[currentUser]?'<button class="btn btn-dark" id="fingerRemoveBtn">Απενεργοποίηση δακτυλικού</button>':'<button class="btn btn-gold" id="fingerSetupBtn">Ενεργοποίηση δακτυλικού</button>')+'</div>';
   if(currentUser!=="owner")h+='<div class="alert"><b>📦 Πακέτα</b><span>Μόνο Ιδιοκτήτης βλέπει πακέτα/τιμές.</span></div>';
   if(currentUser==="owner"){h+='<h2 class="sec">📦 Πακέτα</h2><p class="note">Τιμές υπόθεση demo παρουσίασης — όχι προσφορά/υπόσχεση. Τελική τιμή μετά αυτοκίνητα, πύλες, ρεύμα/internet και pilot.</p>';
   h+='<div class="pkg"><h3>Basic</h3><div class="tagline">Ξέρεις σε ποια μάντρα είναι κάθε αυτοκίνητο.</div><div class="price">Setup από 2.900 €</div><div class="note">+ 99 €/μήνα · hardware/tags χωριστά ή μέσα pilot</div><ul><li>RFID πύλες '+lotName("Α")+' / '+lotName("Β")+'</li><li>Αναζήτηση μοντέλο, χρώμα, VIN, φάκελος</li><li>Είσοδος/έξοδος και ιστορικό κινήσεων</li><li>Ειδοποίηση εκτός μάντρας πάνω από όριο</li><li>Πουλήθηκε → tag ελευθερώνεται/ξαναχρησιμοποιείται</li></ul></div>';
@@ -523,7 +569,7 @@ function render(){
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
  var ol=document.getElementById("outsideLimit");
  if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title="Μόνο Ιδιοκτήτης αλλάζει όριο";ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast("⏱ Όριο εκτός: "+fmtDur(S.outsideLimitSec));checkOutside();});}
- var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins;S=seed();if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Αρχικά δεδομένα επαναφέρθηκαν");});
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn;S=seed();if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Αρχικά δεδομένα επαναφέρθηκαν");});
  var lk=document.getElementById("lockBtn");if(lk)lk.addEventListener("click",lockApp);
  var cp=document.getElementById("changePinBtn");
  if(cp)cp.addEventListener("click",function(){
@@ -534,6 +580,20 @@ function render(){
   if(dup){alert("Αυτό το PIN το έχει ήδη ο ρόλος "+ROLE_NAMES[dup]+". Διάλεξε άλλο.");return;}
   S.pins[role]=np;save();updateRoleLine();render();
   toast("✓ PIN "+ROLE_NAMES[role]+" άλλαξε");
+ });
+ var fs=document.getElementById("fingerSetupBtn");
+ if(fs)fs.addEventListener("click",async function(){
+  var cur=document.getElementById("fingerPin");
+  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="Γράψε πρώτα το σωστό τρέχον PIN σου.";render();return;}
+  try{await registerFingerprint(currentUser);fingerMsg="✓ Το δακτυλικό ενεργοποιήθηκε. Στο επόμενο άνοιγμα θα ζητηθεί αυτόματα.";}
+  catch(e){fingerMsg="Δεν ενεργοποιήθηκε εδώ. Ίσως το κινητό/browser δεν το υποστηρίζει ή ακυρώθηκε. Το PIN δουλεύει κανονικά.";}
+  render();
+ });
+ var fr=document.getElementById("fingerRemoveBtn");
+ if(fr)fr.addEventListener("click",function(){
+  var cur=document.getElementById("fingerPin");
+  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="Γράψε πρώτα το σωστό τρέχον PIN σου.";render();return;}
+  delete S.webauthn[currentUser];save();fingerMsg="Το δακτυλικό απενεργοποιήθηκε.";render();
  });
  var sln=document.getElementById("saveLotNames");
  if(sln)sln.addEventListener("click",function(){
@@ -657,7 +717,7 @@ function openAdd(){
 document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;render();});});
 document.querySelectorAll("#keypad button").forEach(function(b){b.addEventListener("click",function(){pinKey(b.dataset.key);});});
 updateRoleLine();pinRender("");
-render();checkOutside();setInterval(checkOutside,1000);
+render();scheduleAutoFingerprint();checkOutside();setInterval(checkOutside,1000);
 S.cars.forEach(function(c){if(c.transit){transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},4000);}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 </script>
