@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v63</div>
+    <div>AI Γραμματέας · Έκδοση demo v64</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -509,7 +509,7 @@
           <div class="call-avatar" aria-hidden="true">A</div><h3>Restaurant Alazani Valley</h3>
           <p id="callState">Έτοιμο για κλήση</p>
           <p class="call-disclosure">Ο γραμματέας δηλώνει ότι είναι AI. Η κλήση δεν καταγράφεται.</p>
-          <div class="langrow call-lang"><button type="button" data-call-lang="el-GR" class="on">Ελληνικά</button><button type="button" data-call-lang="de-DE">Deutsch</button></div><div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" hidden>Τερματισμός</button></div>
+          <div class="langrow call-lang"><button type="button" data-call-lang="el-GR" class="on">Ελληνικά</button><button type="button" data-call-lang="de-DE">Deutsch</button><button type="button" data-call-lang="ru-RU">Русский</button><button type="button" data-call-lang="en-GB">English</button></div><div class="call-actions"><button type="button" id="callStart">Κάλεσε</button><button type="button" id="callEnd" hidden>Τερματισμός</button></div>
           <div class="channel-thread call-transcript" id="callThread" aria-live="polite" hidden></div>
           <form class="composer" id="callForm" hidden><input id="callInput" autocomplete="off" placeholder="Γράψε αυτό που θα έλεγες…" aria-label="Κείμενο κλήσης"><button type="submit">Πες το</button></form>
           <p class="call-status" id="callMicStatus" hidden></p>
@@ -844,6 +844,7 @@
 <script src="app7.js"></script>
 <script src="app8.js"></script>
 <script src="app9.js"></script>
+<script src="i18n.js"></script>
 
 <script>if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;const go=()=>location.reload();const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value){a.addEventListener('blur',go,{once:true});setTimeout(go,15000);}else go();});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script><script src="feast.js"></script></body>
 </html>

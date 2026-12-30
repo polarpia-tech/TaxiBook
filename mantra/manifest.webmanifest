@@ -1,1 +1,1 @@
-{"background_color":"#07110D","display":"standalone","icons":[{"sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"Μάντρες Αυτοκινήτων — Demo","short_name":"Μάντρες","start_url":".","theme_color":"#07110D"}
+{"background_color": "#07110D", "display": "standalone", "icons": [{"sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "Mantra — Demo", "short_name": "Mantra", "start_url": ".", "theme_color": "#07110D"}

@@ -111,6 +111,10 @@ function freshPending(lang){
 }
 function isGreek(t){ return /[Ͱ-Ͽ]/.test(t); }
 function detectLang(text, p){
+  /* v64: secretary replies follow the saved customer language;
+     RU/EN replies are generated from the Greek source and localized
+     by i18n.js, DE uses the native German texts. */
+  if (window.AlazaniI18n) return window.AlazaniI18n.getLang("customer") === "de" ? "de" : "el";
   var low = text.toLowerCase();
   var deHits = (low.match(/\b(ich|wir|möchte|moechte|reservierung|reservieren|tisch|personen|für|fuer|und|bitte|danke|uhr|samstag|sonntag|montag|dienstag|mittwoch|donnerstag|freitag|ja|nein|aber|auf den namen|guten|hallo|haben sie|gibt es|beschwerde|rechnung|verloren|stornieren|ändern|aendern|heute|morgen)\b/g) || []).length;
   var elHits = (low.match(/(κράτηση|κρατηση|θέλω|θελω|άτομα|ατομα|για|στις|όνομα|ονομα|ναι|όχι|οχι|αλλά|αλλα|ευχαριστώ|ευχαριστω|καλησπέρα|καλημερα|σαββατο|σάββατο|κυριακή|δευτέρα|τρίτη|τετάρτη|πέμπτη|παρασκευή|παράπονο|παραπονο|τιμολόγιο|τιμολογιο|ακύρωση|ακυρωση|αλλαγή|αλλαγη|ξέχασα|ξεχασα)/g) || []).length;
@@ -293,7 +297,7 @@ function cleanName(raw){
   if (/\?/.test(name)) return null;
   var words = name.split(" ");
   if (words.length > 4) name = words.slice(0, 4).join(" ");
-  if (!/[a-zA-Zά-ώΆ-ΏäöüÄÖÜß]/.test(name)) return null;
+  if (!/[a-zA-Zά-ώΆ-ΏäöüÄÖÜß\u0400-\u04ff]/.test(name)) return null; /* v64: RU names */
   return name;
 }
 function parseName(t){
@@ -712,6 +716,7 @@ function combineSubject(text, opts){
 function engineReply(rawText, opts){
   opts = opts || {};
   var text = combineSubject(String(rawText || ""), opts).trim();
+  if (window.AlazaniI18n) text = window.AlazaniI18n.normalizeInput(text);
   var ctx = channelPending(opts);
   var lang0 = detectLang(text, pending);
   var oa = window.OA || null;

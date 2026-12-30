@@ -262,6 +262,7 @@
   var DAY_PHRASE="(?:σήμερα|σημερα|αύριο|αυριο|μεθαύριο|μεθαυριο|heute|übermorgen|ubermorgen|morgen|δευτέρα|δευτερα|τρίτη|τριτη|τετάρτη|τεταρτη|πέμπτη|πεμπτη|παρασκευή|παρασκευη|σάββατο|σαββατο|κυριακή|κυριακη|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)";
   var PART_PHRASE="(?:πρωί|πρωι|απόγευμα|απογευμα|βράδυ|βραδυ|μεσημέρι|μεσημερι|früh|fruh|morgens|vormittags|nachmittags?|abends?|mittags?)";
   function parseOrderDetails(text){
+    if(window.AlazaniI18n)text=window.AlazaniI18n.normalizeInput(text);
     var raw=String(text||"").replace(/\s+/g," ").trim();
     /* protect decimal comma/dot between digits: 2,5 kg / 2.5 kg stay one number */
     var protectedText=raw.replace(/(\d),(\d)/g,"$1\u0001$2");
@@ -1218,6 +1219,7 @@
   function handleCommand(raw){
     var text=String(raw||"").trim();if(!text)return;
     el("assistantTranscript").textContent="Εσύ: «"+text+"»";
+    if(window.AlazaniI18n)text=window.AlazaniI18n.normalizeInput(text);
     var cmd=parseAssistantCommand(text), t=norm(text);
     if(cmd.intent==="confirm"){
       if(!pendingAction){syncConfirmUI();assistantReply("Δεν υπάρχει κάτι που περιμένει επιβεβαίωση, οπότε το «ναι» δεν έκανε τίποτα.");return;}
@@ -1592,7 +1594,7 @@
       finish();
       if(delivered)return;delivered=true;
       if(finalText.trim())onText(finalText.trim());
-      else if(statusEl.textContent.indexOf("Ακούω")===0||statusEl.textContent.indexOf("Ich höre")===0)statusEl.textContent="Δεν άκουσα κάτι. Δοκίμασε ξανά ή γράψε την εντολή.";
+      else if(statusEl.textContent.indexOf("Ακούω")===0||statusEl.textContent.indexOf("Ich höre")===0||statusEl.textContent.indexOf("Listening")===0||statusEl.textContent.indexOf("Слушаю")===0)statusEl.textContent="Δεν άκουσα κάτι. Δοκίμασε ξανά ή γράψε την εντολή.";
     };
     try{rec.start();}catch(e){finish();statusEl.textContent="Η φωνή δεν ξεκίνησε. Γράψε την εντολή από κάτω.";return false;}
     return true;

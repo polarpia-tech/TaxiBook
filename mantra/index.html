@@ -17,7 +17,9 @@ input,select{font:inherit}
 header{padding:16px 16px 8px;display:flex;align-items:flex-start;gap:10px}
 header h1{font-size:1.35rem;margin:0;line-height:1.15}
 header .sub{color:var(--muted);font-size:.88rem;margin-top:3px}
-.demo-badge{margin-left:auto;background:rgba(217,169,78,.16);color:var(--gold);border:1px solid rgba(217,169,78,.45);padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.head-side{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.lang-sel{background:var(--raise);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 8px;font-weight:800;font-size:.82rem;outline:none}
+.demo-badge{background:rgba(217,169,78,.16);color:var(--gold);border:1px solid rgba(217,169,78,.45);padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
 main{flex:1;padding:6px 16px 16px;overflow-y:auto}
 .search{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--card);color:var(--text);font-size:1rem;outline:none}
 .search:focus{border-color:var(--gold)}
@@ -153,31 +155,35 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <body>
 <header>
   <div>
-    <h1>Μάντρες Αυτοκινήτων</h1>
-    <div class="sub">Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες</div>
+    <h1 id="appTitle">Μάντρες Αυτοκινήτων</h1>
+    <div class="sub" id="appSub">Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες</div>
     <div class="sub" id="roleLine">🔒 Κλειδωμένο · βάλε PIN</div>
   </div>
-  <span class="demo-badge" id="gateBadge">● Πύλες online</span>
+  <div class="head-side">
+    <span class="demo-badge" id="gateBadge">● Πύλες online</span>
+    <select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select>
+  </div>
 </header>
 
 <main id="main"></main>
 
-<footer>
-  Έκδοση v9 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+<footer id="appFooter">
+  Έκδοση v10 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
-  <button data-tab="cars" class="sel">🚗 Αυτοκίνητα</button>
-  <button data-tab="lots">🅿️ Μάντρες</button>
-  <button data-tab="alerts">🔔 Ειδοποιήσεις<span class="dot" id="alertDot" hidden></span></button>
-  <button data-tab="more">••• Άλλα</button>
+  <button data-tab="cars" class="sel"><span data-navlabel="cars">🚗 Αυτοκίνητα</span></button>
+  <button data-tab="lots"><span data-navlabel="lots">🅿️ Μάντρες</span></button>
+  <button data-tab="alerts"><span data-navlabel="alerts">🔔 Ειδοποιήσεις</span><span class="dot" id="alertDot" hidden></span></button>
+  <button data-tab="more"><span data-navlabel="more">••• Άλλα</span></button>
 </nav>
 
 <div class="lock" id="lockScreen" role="dialog" aria-label="Κλείδωμα PIN">
  <div class="lock-card" id="lockCard">
   <div style="font-size:2rem">🅿️</div>
-  <h2>Μάντρες Αυτοκινήτων</h2>
-  <div class="sub">Βάλε το PIN σου για είσοδο.<br>Moosach · Trudering</div>
+  <h2 id="lockTitle">Μάντρες Αυτοκινήτων</h2>
+  <div class="sub" id="lockSub">Βάλε το PIN σου για είσοδο.<br>Moosach · Trudering</div>
+  <div style="margin-top:12px"><select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select></div>
   <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
   <div class="pin-msg" id="pinMsg"></div>
   <div class="keypad" id="keypad">
@@ -197,6 +203,559 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <script>
 "use strict";
 var LS="mantra-demo-v1";
+/* ===== i18n DE / EL / RU / EN (v10) =====
+   Stored demo data stays canonical (Greek) internally; everything shown
+   to the user is rendered through t() / trStored() in the chosen language,
+   so history, feed and notifications re-translate when language changes.
+   Proper names (Moosach, Trudering, model names, user-entered names) are kept. */
+var LANG_KEY="mantra-lang";
+var LANG=(function(){try{var l=localStorage.getItem(LANG_KEY);return ["de","el","ru","en"].indexOf(l)>-1?l:"el";}catch(e){return "el";}})();
+var T={
+el:{
+appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
+gatesOnline:"● Πύλες online",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
+footer:"Έκδοση v10 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+navCars:"🚗 Αυτοκίνητα",navLots:"🅿️ Μάντρες",navAlerts:"🔔 Ειδοποιήσεις",navMore:"••• Άλλα",
+lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
+roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
+welcome:"✓ Καλώς ήρθες · {role}",wrongPinTry:"✕ Λάθος PIN · προσπάθεια {n}/3",
+wrongPinLock:"✕ Λάθος PIN · κλείδωμα 8 δευτερόλεπτα",lockedWait:"🔒 Κλειδωμένο · περίμενε {s}δ",
+tryAgain:"Δοκίμασε ξανά.",fingerPrompt:"👆 Δακτυλικό αποτύπωμα…",
+fingerFailed:"Το δακτυλικό δεν δούλεψε. Βάλε το PIN.",
+lotWord:"Μάντρα",gateWord:"Πύλη",outside:"Έξω",row:"Σειρά {n}",testDrive:"Δοκιμή",
+moveBadge:"Μετακίνηση {from}→{to}",tagSilent:"! Tag σιωπηλό",outsideBadge:"◷ Έξω · {status}",
+searchPh:"🔍 Αναζήτηση: Golf μαύρο, VIN, φάκελος…",allLots:"Όλες",allStatuses:"Όλα",
+rfidInOut:"RFID είσοδος/έξοδος · BLE ζώνες",liveMoves:"Ζωντανές κινήσεις",
+noCarsMatch:"Κανένα αυτοκίνητο δεν ταιριάζει.<br>Δοκίμασε μοντέλο, χρώμα, τελευταία 6 VIN ή φάκελο.",
+addCar:"＋ Νέο αυτοκίνητο + tag",readOnlySeller:"👁️ Μόνο ανάγνωση · Πωλητής δεν προσθέτει/αλλάζει αυτοκίνητα.",
+lotsTitle:"🅿️ Μάντρες",lotsNote:"Πάτα μάντρα για αυτοκίνητά της. Πάτα σειρά για φίλτρο σειράς.",
+carsWord:"αυτοκίνητα",outsideTitle:"⚠ Έξω από μάντρες · {n}",outsideNote:"Μετακίνηση, δοκιμή ή εκτός ορίου.",
+noCarOutside:"✓ Κανένα αυτοκίνητο έξω.",clearFilter:"✕ Καθαρισμός φίλτρου",
+alertsTitle:"🔔 Ειδοποιήσεις",outsideLimitTitle:"⏱ Όριο εκτός μάντρας",
+outsideLimitDesc:"Αν αυτοκίνητο βγει και δεν μπει σε καμία μάντρα μέσα σε αυτό τον χρόνο, ηχητική + οπτική ειδοποίηση, feed και ιστορικό.",
+notifyAfter:"Χρόνος ειδοποίησης",s10:"10 δευτερόλεπτα",s30:"30 δευτερόλεπτα",m1:"1 λεπτό",m5:"5 λεπτά",m15:"15 λεπτά",m30:"30 λεπτά",m60:"60 λεπτά",
+openCar:"Άνοιξε αυτοκίνητο",noAlerts:"✓ Καμία ειδοποίηση.<br>Όλα τα tags ακούγονται.",
+alertsNote:"Ειδοποίηση όταν αυτοκίνητο βγαίνει/μπαίνει πύλη, μένει εκτός αναμενόμενου χρόνου, tag σιωπηλό >24 ώρες, χαμηλή μπαταρία, πύλη/gateway offline.",
+moreTitle:"••• Άλλα",
+accessOwner:"Πλήρης πρόσβαση: πακέτα, πώληση/διαγραφή, ρυθμίσεις, PIN όλων.",
+accessEmployee:"Αναζήτηση, νέο αυτοκίνητο + tag, αλλαγή κατάστασης. Χωρίς πακέτα/διαγραφή.",
+accessSeller:"Μόνο ανάγνωση: θέση αυτοκινήτων, μάντρες, ειδοποιήσεις.",
+lockBtn:"🔒 Κλείδωμα",changePin:"🔑 Αλλαγή PIN",
+changePinOwnerDesc:"Άλλαξε PIN οποιουδήποτε ρόλου. Κάθε PIN μοναδικό, 4 ψηφία.",
+changePinOwnDesc:"Άλλαξε το δικό σου PIN, 4 ψηφία.",roleLabel:"Ρόλος",newPin:"Νέο PIN",fourDigits:"4 ψηφία",
+savePin:"✓ Αποθήκευση PIN",pinMust4:"Το PIN πρέπει να είναι ακριβώς 4 ψηφία.",
+pinTaken:"Αυτό το PIN το έχει ήδη ο ρόλος {role}. Διάλεξε άλλο.",pinChanged:"✓ PIN {role} άλλαξε",
+fingerTitle:"👆 Δακτυλικό αποτύπωμα",
+fingerActive:"Ενεργό για {role} σε αυτή τη συσκευή. Στο άνοιγμα ζητείται αυτόματα· το PIN μένει εφεδρεία.",
+fingerSetupDesc:"Για {role} σε αυτή τη συσκευή. Γράψε πρώτα το τρέχον PIN σου. Μετά, στο άνοιγμα θα ζητείται αυτόματα· το PIN μένει εφεδρεία.",
+currentPin:"Τρέχον PIN",fingerDisable:"Απενεργοποίηση δακτυλικού",fingerEnable:"Ενεργοποίηση δακτυλικού",
+fingerMsg_needPin:"Γράψε πρώτα το σωστό τρέχον PIN σου.",
+fingerMsg_enabled:"✓ Το δακτυλικό ενεργοποιήθηκε. Στο επόμενο άνοιγμα θα ζητηθεί αυτόματα.",
+fingerMsg_notEnabled:"Δεν ενεργοποιήθηκε εδώ. Ίσως το κινητό/browser δεν το υποστηρίζει ή ακυρώθηκε. Το PIN δουλεύει κανονικά.",
+fingerMsg_disabled:"Το δακτυλικό απενεργοποιήθηκε.",
+packages:"📦 Πακέτα",packagesOwnerOnly:"Μόνο Ιδιοκτήτης βλέπει πακέτα/τιμές.",
+packagesNote:"Τιμές υπόθεση demo παρουσίασης — όχι προσφορά/υπόσχεση. Τελική τιμή μετά αυτοκίνητα, πύλες, ρεύμα/internet και pilot.",
+basicTag:"Ξέρεις σε ποια μάντρα είναι κάθε αυτοκίνητο.",setupFrom:"Setup από {p}",
+basicNote:"+ 99 €/μήνα · hardware/tags χωριστά ή μέσα pilot",
+basic1:"RFID πύλες {a} / {b}",basic2:"Αναζήτηση μοντέλο, χρώμα, VIN, φάκελος",
+basic3:"Είσοδος/έξοδος και ιστορικό κινήσεων",basic4:"Ειδοποίηση εκτός μάντρας πάνω από όριο",
+basic5:"Πουλήθηκε → tag ελευθερώνεται/ξαναχρησιμοποιείται",
+plusTag:"Βασικό + σειρά σε μία μάντρα, για αρχή.",plusNote:"+ 129–179 €/μήνα",
+allBasic:"Όλα Basic",plus2:"Bluetooth δέκτες Σειρά 1 / 2 / 3 σε μία μάντρα",
+plus3:"Ειδοποιήσεις άφιξης/εξόδου κινητό",plus4:"Χαμηλή μπαταρία tag",
+proTag:"Μάντρα + σειρά, μία ματιά, ζωντανά.",proNote:"+ 149–249 €/μήνα",
+pro2:"Bluetooth δέκτες ζώνες και στις δύο μάντρες: Σειρά 1 / 2 / 3",
+pro3:"Ζωντανές κινήσεις και ειδοποιήσεις άφιξης/εξόδου",pro4:"Tag σιωπηλό / χαμηλή μπαταρία",
+pro5:"Ρόλοι Ιδιοκτήτης / Υπάλληλος / Πωλητής",
+entTag:"Και εκτός μαντρών, για επιλεγμένα αυτοκίνητα.",
+entNote:"+ 249–399 €/μήνα · GPS/LTE tags + SIM χωριστά",allPro:"Όλα Pro",
+ent2:"GPS/LTE tracker ή crowdsourced Bluetooth finder επιλεγμένα ακριβά αυτοκίνητα",
+ent3:"Ζωντανή θέση εκτός μάντρας σε χάρτη",ent4:"Ειδοποιήσεις κλοπής, δοκιμής, εκτός ζώνης/ώρας",
+ent5:"Αναφορές, εξαγωγή δεδομένων, προτεραιότητα υποστήριξης",gpsTest:"🚗 GPS · δοκιμή",
+mapNote:"Χάρτης demo placeholder. Crowdsourced Bluetooth βρίσκει θέση μόνο όταν περάσουν συμβατά κινητά· ζωντανή διαδρομή θέλει GPS/LTE.",
+lotNamesTitle:"🅿️ Ονόματα μαντρών",lotNamesDesc:"Όνομα περιοχής για κάθε μάντρα/πύλη. Εσωτερικά IDs μένουν ίδια.",
+lot1:"Μάντρα 1",lot2:"Μάντρα 2",saveNames:"✓ Αποθήκευση ονομάτων",changeOwnerOnly:"Αλλαγή μόνο Ιδιοκτήτης.",
+lotNameMin:"Γράψε όνομα τουλάχιστον 2 χαρακτήρων για κάθε μάντρα.",
+lotNameDiff:"Οι δύο μάντρες χρειάζονται διαφορετικά ονόματα.",lotsSaved:"✓ Μάντρες: {a} · {b}",
+tagsTitle:"🏷️ Tags",tagsSummary:"Σύνολο {total} · σε αυτοκίνητα {inCars} · ελεύθερα {free}{list}<br>Όταν πουληθεί αυτοκίνητο, tag επιστρέφει και ξαναχρησιμοποιείται.",
+rolesTitle:"👤 Ρόλοι",
+rolesDesc:"👑 Ιδιοκτήτης: όλα · 🧑‍🔧 Υπάλληλος: αναζήτηση/νέο αυτοκίνητο/κατάσταση, χωρίς πακέτα/διαγραφή · 💼 Πωλητής: μόνο ανάγνωση.<br>Συνδεδεμένος: <b>{role}</b>",
+archiveTitle:"🗄️ Αρχείο πωλημένων",tagFreed:"tag {tag} ελευθερώθηκε",noSold:"Κανένα πωλημένο ακόμα.",
+resetBtn:"↺ Επαναφορά αρχικών δεδομένων",resetDone:"↺ Αρχικά δεδομένα επαναφέρθηκαν",
+techNote:"RFID πύλες {a}/{b} καταγράφουν είσοδο/έξοδο, BLE δέκτες επιβεβαιώνουν μάντρα/ζώνη. Χωρίς πινακίδες, χωρίς QR, χωρίς GPS/SIM ανά αυτοκίνητο.",
+onlyOwnerLimit:"Μόνο Ιδιοκτήτης αλλάζει όριο",outsideLimitToast:"⏱ Όριο εκτός: {d}",
+carNoPlates:"χωρίς πινακίδες",
+transitNote:"{from} κατέγραψε έξοδο. Αναμένεται είσοδος πύλη {to} + BLE επιβεβαίωση ζώνης.",
+folderLabel:"Φάκελος",keyTag:"Tag κλειδιού",outsideLotLabel:"Εκτός μάντρας",bleConfirm:"BLE επιβεβαίωση",
+bleOutside:"— έξω",bleOver24:"⚠ >24 ώρες",bleAgo:"πριν {n} λεπτά",historyTitle:"Ιστορικό κινήσεων",
+employeeCarNote:"🧑‍🔧 Υπάλληλος: μπορείς αλλαγή κατάστασης. Μετακίνηση/πώληση μόνο Ιδιοκτήτης/πύλες.",
+sellerCarNote:"👁️ Πωλητής: μόνο ανάγνωση.",inTransitBtn:"◷ Σε μετακίνηση {from} → {to}…",
+moveBtn:"🚧 Μετακίνηση {from} → {to}",bleChangeRow:"📡 BLE: αλλαγή σειράς",exitTest:"🚗 Έξοδος για δοκιμή",
+returnTo:"🚧 Επιστροφή {lot}",statusBtn:"Κατάσταση: {status} ↻",soldBtn:"✓ Πουλήθηκε",
+soldOnlyOwner:"Πουλήθηκε · μόνο Ιδιοκτήτης",bleZoneToast:"📡 BLE ζώνη: {lot}, {zone}",
+readOnlyToast:"👁️ Μόνο ανάγνωση",
+soldConfirm:"Πουλήθηκε το {model};\nΤο tag {tag} θα ελευθερωθεί για επόμενο αυτοκίνητο.",
+soldToast:"✓ Πουλήθηκε · {tag} ελεύθερο για νέο αυτοκίνητο",
+addTitle:"＋ Νέο αυτοκίνητο",addNote:"Εγγραφή μία φορά: στοιχεία + δέσιμο ελεύθερου tag κλειδιού.",
+brandModel:"Μάρκα / μοντέλο",brandPh:"π.χ. VW Golf",colorLabel:"Χρώμα",yearLabel:"Έτος",
+lotField:"Μάντρα",vinPh:"π.χ. WVWZZZ…123456",folderNum:"Αριθμός φακέλου",folderPh:"π.χ. Φ-1061",
+freeTag:"Ελεύθερο tag",noFreeTag:"— κανένα ελεύθερο tag —",saveBind:"✓ Αποθήκευση + δέσιμο tag",
+enterModel:"Γράψε μάρκα/μοντέλο.",noFreeTagAlert:"Κανένα ελεύθερο tag. Πούλησε/ελευθέρωσε ένα πρώτα.",
+addedToast:"✓ {model} · {tag} · {lot}",
+alertTagSilent:"! Tag σιωπηλό — {model}",
+alertTagSilentBody:"{folder} · δηλώνεται {lot} {zone}, χωρίς BLE επιβεβαίωση >24 ώρες. Έλεγχος tag/θέσης.",
+alertBattery:"🔋 Χαμηλή μπαταρία tag — {model}",alertBatteryBody:"{tag} στο {pct}%. Αλλαγή μπαταρίας/tag.",
+alertTransit:"◷ Σε μετακίνηση — {model}",alertTransitBody:"{folder} · {from} → {to}, εκτός πύλης.",
+alertOutside:"⚠ Εκτός μάντρας — {model}",alertOutsideNoStatus:"! Έξω χωρίς κατάσταση — {model}",
+alertOutsideNoStatusBody:"{folder} βγήκε από πύλη χωρίς δοκιμή/παράδοση.",
+countdownIn:"⏱ Ειδοποίηση εκτός σε {d}",countdownOver:"⚠ Εκτός πάνω από όριο ({d} καθυστέρηση)",
+durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
+},
+de:{
+appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
+gatesOnline:"● Tore online",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
+footer:"Version v10 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+navCars:"🚗 Autos",navLots:"🅿️ Plätze",navAlerts:"🔔 Meldungen",navMore:"••• Mehr",
+lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
+roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
+welcome:"✓ Willkommen · {role}",wrongPinTry:"✕ Falsche PIN · Versuch {n}/3",
+wrongPinLock:"✕ Falsche PIN · Sperre 8 Sekunden",lockedWait:"🔒 Gesperrt · warte {s} Sek.",
+tryAgain:"Versuche es erneut.",fingerPrompt:"👆 Fingerabdruck…",
+fingerFailed:"Fingerabdruck hat nicht funktioniert. Gib die PIN ein.",
+lotWord:"Platz",gateWord:"Tor",outside:"Draußen",row:"Reihe {n}",testDrive:"Probefahrt",
+moveBadge:"Verlegung {from}→{to}",tagSilent:"! Tag stumm",outsideBadge:"◷ Draußen · {status}",
+searchPh:"🔍 Suche: Golf schwarz, VIN, Akte…",allLots:"Alle",allStatuses:"Alle",
+rfidInOut:"RFID Ein-/Ausfahrt · BLE-Zonen",liveMoves:"Live-Bewegungen",
+noCarsMatch:"Kein Auto passt.<br>Versuche Modell, Farbe, letzte 6 VIN-Zeichen oder Akte.",
+addCar:"＋ Neues Auto + Tag",readOnlySeller:"👁️ Nur lesen · Verkäufer fügt keine Autos hinzu/ändert sie nicht.",
+lotsTitle:"🅿️ Plätze",lotsNote:"Tippe auf einen Platz für seine Autos. Tippe auf eine Reihe für den Reihenfilter.",
+carsWord:"Autos",outsideTitle:"⚠ Außerhalb der Plätze · {n}",outsideNote:"Verlegung, Probefahrt oder über dem Limit.",
+noCarOutside:"✓ Kein Auto draußen.",clearFilter:"✕ Filter löschen",
+alertsTitle:"🔔 Meldungen",outsideLimitTitle:"⏱ Limit außerhalb des Platzes",
+outsideLimitDesc:"Wenn ein Auto hinausfährt und innerhalb dieser Zeit auf keinem Platz einfährt, gibt es Ton- + Sichtmeldung, Feed und Verlauf.",
+notifyAfter:"Meldezeit",s10:"10 Sekunden",s30:"30 Sekunden",m1:"1 Minute",m5:"5 Minuten",m15:"15 Minuten",m30:"30 Minuten",m60:"60 Minuten",
+openCar:"Auto öffnen",noAlerts:"✓ Keine Meldungen.<br>Alle Tags werden gehört.",
+alertsNote:"Meldung, wenn ein Auto ein Tor verlässt/einfährt, länger als erwartet draußen bleibt, Tag >24 Stunden stumm ist, Akku schwach ist, Tor/Gateway offline ist.",
+moreTitle:"••• Mehr",
+accessOwner:"Voller Zugriff: Pakete, Verkauf/Löschen, Einstellungen, alle PINs.",
+accessEmployee:"Suche, neues Auto + Tag, Statusänderung. Keine Pakete/Löschen.",
+accessSeller:"Nur lesen: Autostandorte, Plätze, Meldungen.",
+lockBtn:"🔒 Sperren",changePin:"🔑 PIN ändern",
+changePinOwnerDesc:"Ändere die PIN jeder Rolle. Jede PIN eindeutig, 4 Ziffern.",
+changePinOwnDesc:"Ändere deine eigene PIN, 4 Ziffern.",roleLabel:"Rolle",newPin:"Neue PIN",fourDigits:"4 Ziffern",
+savePin:"✓ PIN speichern",pinMust4:"Die PIN muss genau 4 Ziffern haben.",
+pinTaken:"Diese PIN hat bereits die Rolle {role}. Wähle eine andere.",pinChanged:"✓ PIN {role} geändert",
+fingerTitle:"👆 Fingerabdruck",
+fingerActive:"Aktiv für {role} auf diesem Gerät. Beim Öffnen wird er automatisch angefordert; die PIN bleibt Reserve.",
+fingerSetupDesc:"Für {role} auf diesem Gerät. Gib zuerst deine aktuelle PIN ein. Danach wird der Fingerabdruck beim Öffnen automatisch angefordert; die PIN bleibt Reserve.",
+currentPin:"Aktuelle PIN",fingerDisable:"Fingerabdruck deaktivieren",fingerEnable:"Fingerabdruck aktivieren",
+fingerMsg_needPin:"Gib zuerst deine richtige aktuelle PIN ein.",
+fingerMsg_enabled:"✓ Fingerabdruck aktiviert. Beim nächsten Öffnen wird er automatisch angefordert.",
+fingerMsg_notEnabled:"Hier nicht aktiviert. Vielleicht unterstützt Handy/Browser ihn nicht oder es wurde abgebrochen. Die PIN funktioniert normal.",
+fingerMsg_disabled:"Fingerabdruck deaktiviert.",
+packages:"📦 Pakete",packagesOwnerOnly:"Nur der Eigentümer sieht Pakete/Preise.",
+packagesNote:"Preise sind eine Annahme der Präsentations-Demo — kein Angebot/Versprechen. Endpreis nach Autos, Toren, Strom/Internet und Pilot.",
+basicTag:"Du weißt, auf welchem Platz jedes Auto steht.",setupFrom:"Setup ab {p}",
+basicNote:"+ 99 €/Monat · Hardware/Tags separat oder im Pilot",
+basic1:"RFID-Tore {a} / {b}",basic2:"Suche Modell, Farbe, VIN, Akte",
+basic3:"Ein-/Ausfahrt und Bewegungsverlauf",basic4:"Meldung außerhalb des Platzes über dem Limit",
+basic5:"Verkauft → Tag wird frei/wiederverwendet",
+plusTag:"Basic + Reihe auf einem Platz, für den Anfang.",plusNote:"+ 129–179 €/Monat",
+allBasic:"Alles aus Basic",plus2:"Bluetooth-Empfänger Reihe 1 / 2 / 3 auf einem Platz",
+plus3:"Ankunfts-/Ausfahrtsmeldungen aufs Handy",plus4:"Schwacher Tag-Akku",
+proTag:"Platz + Reihe, ein Blick, live.",proNote:"+ 149–249 €/Monat",
+pro2:"Bluetooth-Zonenempfänger auf beiden Plätzen: Reihe 1 / 2 / 3",
+pro3:"Live-Bewegungen und Ankunfts-/Ausfahrtsmeldungen",pro4:"Tag stumm / schwacher Akku",
+pro5:"Rollen Eigentümer / Mitarbeiter / Verkäufer",
+entTag:"Auch außerhalb der Plätze, für ausgewählte Autos.",
+entNote:"+ 249–399 €/Monat · GPS/LTE-Tags + SIM separat",allPro:"Alles aus Pro",
+ent2:"GPS/LTE-Tracker oder crowdsourced Bluetooth-Finder für ausgewählte teure Autos",
+ent3:"Live-Position außerhalb des Platzes auf der Karte",ent4:"Meldungen Diebstahl, Probefahrt, außerhalb Zone/Zeit",
+ent5:"Berichte, Datenexport, Support-Priorität",gpsTest:"🚗 GPS · Probefahrt",
+mapNote:"Demo-Kartenplatzhalter. Crowdsourced Bluetooth findet die Position nur, wenn kompatible Handys vorbeikommen; Live-Route braucht GPS/LTE.",
+lotNamesTitle:"🅿️ Platznamen",lotNamesDesc:"Gebietsname für jeden Platz/jedes Tor. Interne IDs bleiben gleich.",
+lot1:"Platz 1",lot2:"Platz 2",saveNames:"✓ Namen speichern",changeOwnerOnly:"Änderung nur durch Eigentümer.",
+lotNameMin:"Gib für jeden Platz einen Namen mit mindestens 2 Zeichen ein.",
+lotNameDiff:"Die beiden Plätze brauchen unterschiedliche Namen.",lotsSaved:"✓ Plätze: {a} · {b}",
+tagsTitle:"🏷️ Tags",tagsSummary:"Gesamt {total} · in Autos {inCars} · frei {free}{list}<br>Wenn ein Auto verkauft wird, kommt der Tag zurück und wird wiederverwendet.",
+rolesTitle:"👤 Rollen",
+rolesDesc:"👑 Eigentümer: alles · 🧑‍🔧 Mitarbeiter: Suche/neues Auto/Status, keine Pakete/Löschen · 💼 Verkäufer: nur lesen.<br>Angemeldet: <b>{role}</b>",
+archiveTitle:"🗄️ Archiv verkaufter Autos",tagFreed:"Tag {tag} freigegeben",noSold:"Noch keine verkauften Autos.",
+resetBtn:"↺ Anfangsdaten zurücksetzen",resetDone:"↺ Anfangsdaten zurückgesetzt",
+techNote:"RFID-Tore {a}/{b} erfassen Ein-/Ausfahrt, BLE-Empfänger bestätigen Platz/Zone. Keine Kennzeichen, kein QR, kein GPS/SIM pro Auto.",
+onlyOwnerLimit:"Nur der Eigentümer ändert das Limit",outsideLimitToast:"⏱ Limit draußen: {d}",
+carNoPlates:"ohne Kennzeichen",
+transitNote:"{from} hat die Ausfahrt erfasst. Erwartet: Einfahrt Tor {to} + BLE-Zonenbestätigung.",
+folderLabel:"Akte",keyTag:"Schlüssel-Tag",outsideLotLabel:"Außerhalb des Platzes",bleConfirm:"BLE-Bestätigung",
+bleOutside:"— draußen",bleOver24:"⚠ >24 Stunden",bleAgo:"vor {n} Min.",historyTitle:"Bewegungsverlauf",
+employeeCarNote:"🧑‍🔧 Mitarbeiter: Du kannst den Status ändern. Verlegung/Verkauf nur Eigentümer/Tore.",
+sellerCarNote:"👁️ Verkäufer: nur lesen.",inTransitBtn:"◷ Verlegung {from} → {to}…",
+moveBtn:"🚧 Verlegung {from} → {to}",bleChangeRow:"📡 BLE: Reihe wechseln",exitTest:"🚗 Ausfahrt zur Probefahrt",
+returnTo:"🚧 Rückkehr {lot}",statusBtn:"Status: {status} ↻",soldBtn:"✓ Verkauft",
+soldOnlyOwner:"Verkauft · nur Eigentümer",bleZoneToast:"📡 BLE-Zone: {lot}, {zone}",
+readOnlyToast:"👁️ Nur lesen",
+soldConfirm:"{model} verkauft?\nTag {tag} wird für das nächste Auto freigegeben.",
+soldToast:"✓ Verkauft · {tag} frei für neues Auto",
+addTitle:"＋ Neues Auto",addNote:"Einmal registrieren: Daten + freien Schlüssel-Tag verknüpfen.",
+brandModel:"Marke / Modell",brandPh:"z. B. VW Golf",colorLabel:"Farbe",yearLabel:"Jahr",
+lotField:"Platz",vinPh:"z. B. WVWZZZ…123456",folderNum:"Aktennummer",folderPh:"z. B. F-1061",
+freeTag:"Freier Tag",noFreeTag:"— kein freier Tag —",saveBind:"✓ Speichern + Tag verknüpfen",
+enterModel:"Gib Marke/Modell ein.",noFreeTagAlert:"Kein freier Tag. Verkaufe/gib zuerst einen frei.",
+addedToast:"✓ {model} · {tag} · {lot}",
+alertTagSilent:"! Tag stumm — {model}",
+alertTagSilentBody:"{folder} · gemeldet {lot} {zone}, ohne BLE-Bestätigung >24 Stunden. Tag/Position prüfen.",
+alertBattery:"🔋 Schwacher Tag-Akku — {model}",alertBatteryBody:"{tag} bei {pct}%. Akku/Tag wechseln.",
+alertTransit:"◷ In Verlegung — {model}",alertTransitBody:"{folder} · {from} → {to}, außerhalb des Tors.",
+alertOutside:"⚠ Außerhalb des Platzes — {model}",alertOutsideNoStatus:"! Draußen ohne Status — {model}",
+alertOutsideNoStatusBody:"{folder} hat das Tor ohne Probefahrt/Übergabe verlassen.",
+countdownIn:"⏱ Meldung draußen in {d}",countdownOver:"⚠ Draußen über dem Limit ({d} Verspätung)",
+durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
+},
+ru:{
+appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
+gatesOnline:"● Ворота онлайн",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
+footer:"Версия v10 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+navCars:"🚗 Автомобили",navLots:"🅿️ Площадки",navAlerts:"🔔 Уведомления",navMore:"••• Ещё",
+lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
+roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
+welcome:"✓ Добро пожаловать · {role}",wrongPinTry:"✕ Неверный PIN · попытка {n}/3",
+wrongPinLock:"✕ Неверный PIN · блокировка 8 секунд",lockedWait:"🔒 Заблокировано · подождите {s} с",
+tryAgain:"Попробуйте снова.",fingerPrompt:"👆 Отпечаток пальца…",
+fingerFailed:"Отпечаток не сработал. Введите PIN.",
+lotWord:"Площадка",gateWord:"Ворота",outside:"Снаружи",row:"Ряд {n}",testDrive:"Тест-драйв",
+moveBadge:"Перемещение {from}→{to}",tagSilent:"! Тег молчит",outsideBadge:"◷ Снаружи · {status}",
+searchPh:"🔍 Поиск: Golf чёрный, VIN, папка…",allLots:"Все",allStatuses:"Все",
+rfidInOut:"RFID въезд/выезд · BLE-зоны",liveMoves:"Движения в реальном времени",
+noCarsMatch:"Нет подходящего автомобиля.<br>Попробуйте модель, цвет, последние 6 знаков VIN или папку.",
+addCar:"＋ Новый автомобиль + тег",readOnlySeller:"👁️ Только чтение · Продавец не добавляет/не меняет автомобили.",
+lotsTitle:"🅿️ Площадки",lotsNote:"Нажмите площадку, чтобы увидеть её автомобили. Нажмите ряд для фильтра по ряду.",
+carsWord:"автомобилей",outsideTitle:"⚠ Вне площадок · {n}",outsideNote:"Перемещение, тест-драйв или сверх лимита.",
+noCarOutside:"✓ Ни одного автомобиля снаружи.",clearFilter:"✕ Сбросить фильтр",
+alertsTitle:"🔔 Уведомления",outsideLimitTitle:"⏱ Лимит вне площадки",
+outsideLimitDesc:"Если автомобиль выедет и за это время не въедет ни на одну площадку, будет звуковое + визуальное уведомление, лента и история.",
+notifyAfter:"Время уведомления",s10:"10 секунд",s30:"30 секунд",m1:"1 минута",m5:"5 минут",m15:"15 минут",m30:"30 минут",m60:"60 минут",
+openCar:"Открыть автомобиль",noAlerts:"✓ Нет уведомлений.<br>Все теги слышны.",
+alertsNote:"Уведомление, когда автомобиль выезжает/въезжает через ворота, остаётся снаружи дольше ожидаемого, тег молчит >24 часов, низкий заряд, ворота/шлюз офлайн.",
+moreTitle:"••• Ещё",
+accessOwner:"Полный доступ: пакеты, продажа/удаление, настройки, PIN всех.",
+accessEmployee:"Поиск, новый автомобиль + тег, смена статуса. Без пакетов/удаления.",
+accessSeller:"Только чтение: места автомобилей, площадки, уведомления.",
+lockBtn:"🔒 Заблокировать",changePin:"🔑 Смена PIN",
+changePinOwnerDesc:"Измените PIN любой роли. Каждый PIN уникальный, 4 цифры.",
+changePinOwnDesc:"Измените свой PIN, 4 цифры.",roleLabel:"Роль",newPin:"Новый PIN",fourDigits:"4 цифры",
+savePin:"✓ Сохранить PIN",pinMust4:"PIN должен состоять ровно из 4 цифр.",
+pinTaken:"Этот PIN уже у роли {role}. Выберите другой.",pinChanged:"✓ PIN {role} изменён",
+fingerTitle:"👆 Отпечаток пальца",
+fingerActive:"Активен для {role} на этом устройстве. При открытии запрашивается автоматически; PIN остаётся запасным.",
+fingerSetupDesc:"Для {role} на этом устройстве. Сначала введите текущий PIN. Затем при открытии отпечаток будет запрашиваться автоматически; PIN остаётся запасным.",
+currentPin:"Текущий PIN",fingerDisable:"Отключить отпечаток",fingerEnable:"Включить отпечаток",
+fingerMsg_needPin:"Сначала введите правильный текущий PIN.",
+fingerMsg_enabled:"✓ Отпечаток включён. При следующем открытии он будет запрошен автоматически.",
+fingerMsg_notEnabled:"Здесь не включён. Возможно, телефон/браузер не поддерживает или действие отменено. PIN работает как обычно.",
+fingerMsg_disabled:"Отпечаток отключён.",
+packages:"📦 Пакеты",packagesOwnerOnly:"Только Владелец видит пакеты/цены.",
+packagesNote:"Цены — предположение демонстрационной версии, не предложение/обещание. Итоговая цена после автомобилей, ворот, электричества/интернета и пилота.",
+basicTag:"Вы знаете, на какой площадке каждый автомобиль.",setupFrom:"Установка от {p}",
+basicNote:"+ 99 €/месяц · оборудование/теги отдельно или в пилоте",
+basic1:"RFID-ворота {a} / {b}",basic2:"Поиск по модели, цвету, VIN, папке",
+basic3:"Въезд/выезд и история движений",basic4:"Уведомление вне площадки сверх лимита",
+basic5:"Продано → тег освобождается/используется снова",
+plusTag:"Basic + ряд на одной площадке, для начала.",plusNote:"+ 129–179 €/месяц",
+allBasic:"Всё из Basic",plus2:"Bluetooth-приёмники Ряд 1 / 2 / 3 на одной площадке",
+plus3:"Уведомления о прибытии/выезде на телефон",plus4:"Низкий заряд тега",
+proTag:"Площадка + ряд, одним взглядом, в реальном времени.",proNote:"+ 149–249 €/месяц",
+pro2:"Bluetooth-приёмники зон на обеих площадках: Ряд 1 / 2 / 3",
+pro3:"Движения в реальном времени и уведомления о прибытии/выезде",pro4:"Тег молчит / низкий заряд",
+pro5:"Роли Владелец / Сотрудник / Продавец",
+entTag:"И вне площадок, для выбранных автомобилей.",
+entNote:"+ 249–399 €/месяц · GPS/LTE-теги + SIM отдельно",allPro:"Всё из Pro",
+ent2:"GPS/LTE-трекер или краудсорсинговый Bluetooth-поиск для выбранных дорогих автомобилей",
+ent3:"Позиция вне площадки на карте в реальном времени",ent4:"Уведомления о краже, тест-драйве, вне зоны/времени",
+ent5:"Отчёты, экспорт данных, приоритетная поддержка",gpsTest:"🚗 GPS · тест-драйв",
+mapNote:"Демо-заглушка карты. Краудсорсинговый Bluetooth находит позицию только когда проходят совместимые телефоны; живой маршрут требует GPS/LTE.",
+lotNamesTitle:"🅿️ Названия площадок",lotNamesDesc:"Название района для каждой площадки/ворот. Внутренние ID остаются прежними.",
+lot1:"Площадка 1",lot2:"Площадка 2",saveNames:"✓ Сохранить названия",changeOwnerOnly:"Изменение только Владелец.",
+lotNameMin:"Введите название минимум из 2 символов для каждой площадки.",
+lotNameDiff:"Двум площадкам нужны разные названия.",lotsSaved:"✓ Площадки: {a} · {b}",
+tagsTitle:"🏷️ Теги",tagsSummary:"Всего {total} · в автомобилях {inCars} · свободно {free}{list}<br>Когда автомобиль продан, тег возвращается и используется снова.",
+rolesTitle:"👤 Роли",
+rolesDesc:"👑 Владелец: всё · 🧑‍🔧 Сотрудник: поиск/новый автомобиль/статус, без пакетов/удаления · 💼 Продавец: только чтение.<br>Вход: <b>{role}</b>",
+archiveTitle:"🗄️ Архив проданных",tagFreed:"тег {tag} освобождён",noSold:"Пока нет проданных.",
+resetBtn:"↺ Сбросить начальные данные",resetDone:"↺ Начальные данные восстановлены",
+techNote:"RFID-ворота {a}/{b} фиксируют въезд/выезд, BLE-приёмники подтверждают площадку/зону. Без номеров, без QR, без GPS/SIM на каждый автомобиль.",
+onlyOwnerLimit:"Только Владелец меняет лимит",outsideLimitToast:"⏱ Лимит снаружи: {d}",
+carNoPlates:"без номеров",
+transitNote:"{from} зафиксировали выезд. Ожидается въезд через ворота {to} + BLE-подтверждение зоны.",
+folderLabel:"Папка",keyTag:"Тег ключа",outsideLotLabel:"Вне площадки",bleConfirm:"BLE-подтверждение",
+bleOutside:"— снаружи",bleOver24:"⚠ >24 часов",bleAgo:"{n} мин назад",historyTitle:"История движений",
+employeeCarNote:"🧑‍🔧 Сотрудник: можно менять статус. Перемещение/продажа только Владелец/ворота.",
+sellerCarNote:"👁️ Продавец: только чтение.",inTransitBtn:"◷ Перемещение {from} → {to}…",
+moveBtn:"🚧 Перемещение {from} → {to}",bleChangeRow:"📡 BLE: сменить ряд",exitTest:"🚗 Выезд на тест-драйв",
+returnTo:"🚧 Возврат {lot}",statusBtn:"Статус: {status} ↻",soldBtn:"✓ Продано",
+soldOnlyOwner:"Продано · только Владелец",bleZoneToast:"📡 BLE-зона: {lot}, {zone}",
+readOnlyToast:"👁️ Только чтение",
+soldConfirm:"{model} продан?\nТег {tag} будет освобождён для следующего автомобиля.",
+soldToast:"✓ Продано · {tag} свободен для нового автомобиля",
+addTitle:"＋ Новый автомобиль",addNote:"Регистрация один раз: данные + привязка свободного тега ключа.",
+brandModel:"Марка / модель",brandPh:"напр. VW Golf",colorLabel:"Цвет",yearLabel:"Год",
+lotField:"Площадка",vinPh:"напр. WVWZZZ…123456",folderNum:"Номер папки",folderPh:"напр. П-1061",
+freeTag:"Свободный тег",noFreeTag:"— нет свободного тега —",saveBind:"✓ Сохранить + привязать тег",
+enterModel:"Введите марку/модель.",noFreeTagAlert:"Нет свободного тега. Сначала продайте/освободите один.",
+addedToast:"✓ {model} · {tag} · {lot}",
+alertTagSilent:"! Тег молчит — {model}",
+alertTagSilentBody:"{folder} · заявлен {lot} {zone}, без BLE-подтверждения >24 часов. Проверьте тег/место.",
+alertBattery:"🔋 Низкий заряд тега — {model}",alertBatteryBody:"{tag} на {pct}%. Замените батарею/тег.",
+alertTransit:"◷ В перемещении — {model}",alertTransitBody:"{folder} · {from} → {to}, вне ворот.",
+alertOutside:"⚠ Вне площадки — {model}",alertOutsideNoStatus:"! Снаружи без статуса — {model}",
+alertOutsideNoStatusBody:"{folder} выехал через ворота без тест-драйва/передачи.",
+countdownIn:"⏱ Уведомление снаружи через {d}",countdownOver:"⚠ Снаружи сверх лимита (задержка {d})",
+durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
+},
+en:{
+appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
+gatesOnline:"● Gates online",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
+footer:"Version v10 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+navCars:"🚗 Cars",navLots:"🅿️ Lots",navAlerts:"🔔 Alerts",navMore:"••• More",
+lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
+roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
+welcome:"✓ Welcome · {role}",wrongPinTry:"✕ Wrong PIN · attempt {n}/3",
+wrongPinLock:"✕ Wrong PIN · locked for 8 seconds",lockedWait:"🔒 Locked · wait {s}s",
+tryAgain:"Try again.",fingerPrompt:"👆 Fingerprint…",
+fingerFailed:"Fingerprint did not work. Enter the PIN.",
+lotWord:"Lot",gateWord:"Gate",outside:"Outside",row:"Row {n}",testDrive:"Test drive",
+moveBadge:"Moving {from}→{to}",tagSilent:"! Tag silent",outsideBadge:"◷ Outside · {status}",
+searchPh:"🔍 Search: black Golf, VIN, folder…",allLots:"All",allStatuses:"All",
+rfidInOut:"RFID entry/exit · BLE zones",liveMoves:"Live movements",
+noCarsMatch:"No car matches.<br>Try model, colour, last 6 VIN characters or folder.",
+addCar:"＋ New car + tag",readOnlySeller:"👁️ Read-only · Seller does not add/change cars.",
+lotsTitle:"🅿️ Lots",lotsNote:"Tap a lot for its cars. Tap a row for the row filter.",
+carsWord:"cars",outsideTitle:"⚠ Outside the lots · {n}",outsideNote:"Moving, test drive or over the limit.",
+noCarOutside:"✓ No car outside.",clearFilter:"✕ Clear filter",
+alertsTitle:"🔔 Alerts",outsideLimitTitle:"⏱ Outside-lot limit",
+outsideLimitDesc:"If a car leaves and does not enter any lot within this time, there is a sound + visual alert, feed and history.",
+notifyAfter:"Alert after",s10:"10 seconds",s30:"30 seconds",m1:"1 minute",m5:"5 minutes",m15:"15 minutes",m30:"30 minutes",m60:"60 minutes",
+openCar:"Open car",noAlerts:"✓ No alerts.<br>All tags are heard.",
+alertsNote:"Alert when a car leaves/enters a gate, stays out longer than expected, tag silent >24 hours, low battery, gate/gateway offline.",
+moreTitle:"••• More",
+accessOwner:"Full access: packages, sale/deletion, settings, everyone's PIN.",
+accessEmployee:"Search, new car + tag, status change. No packages/deletion.",
+accessSeller:"Read-only: car locations, lots, alerts.",
+lockBtn:"🔒 Lock",changePin:"🔑 Change PIN",
+changePinOwnerDesc:"Change any role's PIN. Each PIN unique, 4 digits.",
+changePinOwnDesc:"Change your own PIN, 4 digits.",roleLabel:"Role",newPin:"New PIN",fourDigits:"4 digits",
+savePin:"✓ Save PIN",pinMust4:"The PIN must be exactly 4 digits.",
+pinTaken:"Role {role} already has this PIN. Choose another.",pinChanged:"✓ {role} PIN changed",
+fingerTitle:"👆 Fingerprint",
+fingerActive:"Active for {role} on this device. It is requested automatically on opening; the PIN remains as backup.",
+fingerSetupDesc:"For {role} on this device. First enter your current PIN. Then the fingerprint will be requested automatically on opening; the PIN remains as backup.",
+currentPin:"Current PIN",fingerDisable:"Disable fingerprint",fingerEnable:"Enable fingerprint",
+fingerMsg_needPin:"First enter your correct current PIN.",
+fingerMsg_enabled:"✓ Fingerprint enabled. It will be requested automatically next time you open the app.",
+fingerMsg_notEnabled:"Not enabled here. The phone/browser may not support it or it was cancelled. The PIN works as usual.",
+fingerMsg_disabled:"Fingerprint disabled.",
+packages:"📦 Packages",packagesOwnerOnly:"Only the Owner sees packages/prices.",
+packagesNote:"Prices are a presentation-demo assumption — not an offer/promise. Final price after cars, gates, power/internet and pilot.",
+basicTag:"You know which lot every car is in.",setupFrom:"Setup from {p}",
+basicNote:"+ €99/month · hardware/tags separate or inside the pilot",
+basic1:"RFID gates {a} / {b}",basic2:"Search model, colour, VIN, folder",
+basic3:"Entry/exit and movement history",basic4:"Outside-lot alert over the limit",
+basic5:"Sold → tag is freed/reused",
+plusTag:"Basic + row in one lot, to start.",plusNote:"+ €129–179/month",
+allBasic:"Everything in Basic",plus2:"Bluetooth receivers Row 1 / 2 / 3 in one lot",
+plus3:"Arrival/exit alerts to mobile",plus4:"Low tag battery",
+proTag:"Lot + row, one glance, live.",proNote:"+ €149–249/month",
+pro2:"Bluetooth zone receivers in both lots: Row 1 / 2 / 3",
+pro3:"Live movements and arrival/exit alerts",pro4:"Tag silent / low battery",
+pro5:"Roles Owner / Employee / Seller",
+entTag:"Outside the lots too, for selected cars.",
+entNote:"+ €249–399/month · GPS/LTE tags + SIM separate",allPro:"Everything in Pro",
+ent2:"GPS/LTE tracker or crowdsourced Bluetooth finder for selected expensive cars",
+ent3:"Live position outside the lot on a map",ent4:"Theft, test-drive, out-of-zone/time alerts",
+ent5:"Reports, data export, priority support",gpsTest:"🚗 GPS · test drive",
+mapNote:"Demo map placeholder. Crowdsourced Bluetooth finds a position only when compatible phones pass by; a live route needs GPS/LTE.",
+lotNamesTitle:"🅿️ Lot names",lotNamesDesc:"Area name for each lot/gate. Internal IDs stay the same.",
+lot1:"Lot 1",lot2:"Lot 2",saveNames:"✓ Save names",changeOwnerOnly:"Change by Owner only.",
+lotNameMin:"Enter a name of at least 2 characters for each lot.",
+lotNameDiff:"The two lots need different names.",lotsSaved:"✓ Lots: {a} · {b}",
+tagsTitle:"🏷️ Tags",tagsSummary:"Total {total} · in cars {inCars} · free {free}{list}<br>When a car is sold, the tag returns and is reused.",
+rolesTitle:"👤 Roles",
+rolesDesc:"👑 Owner: everything · 🧑‍🔧 Employee: search/new car/status, no packages/deletion · 💼 Seller: read-only.<br>Signed in: <b>{role}</b>",
+archiveTitle:"🗄️ Sold archive",tagFreed:"tag {tag} freed",noSold:"No sold cars yet.",
+resetBtn:"↺ Reset initial data",resetDone:"↺ Initial data restored",
+techNote:"RFID gates {a}/{b} record entry/exit, BLE receivers confirm lot/zone. No plates, no QR, no GPS/SIM per car.",
+onlyOwnerLimit:"Only the Owner changes the limit",outsideLimitToast:"⏱ Outside limit: {d}",
+carNoPlates:"no plates",
+transitNote:"{from} recorded the exit. Expected: entry at Gate {to} + BLE zone confirmation.",
+folderLabel:"Folder",keyTag:"Key tag",outsideLotLabel:"Outside the lot",bleConfirm:"BLE confirmation",
+bleOutside:"— outside",bleOver24:"⚠ >24 hours",bleAgo:"{n} min ago",historyTitle:"Movement history",
+employeeCarNote:"🧑‍🔧 Employee: you can change status. Moving/sale by Owner/gates only.",
+sellerCarNote:"👁️ Seller: read-only.",inTransitBtn:"◷ Moving {from} → {to}…",
+moveBtn:"🚧 Move {from} → {to}",bleChangeRow:"📡 BLE: change row",exitTest:"🚗 Exit for test drive",
+returnTo:"🚧 Return to {lot}",statusBtn:"Status: {status} ↻",soldBtn:"✓ Sold",
+soldOnlyOwner:"Sold · Owner only",bleZoneToast:"📡 BLE zone: {lot}, {zone}",
+readOnlyToast:"👁️ Read-only",
+soldConfirm:"Sold the {model}?\nTag {tag} will be freed for the next car.",
+soldToast:"✓ Sold · {tag} free for a new car",
+addTitle:"＋ New car",addNote:"Register once: details + bind a free key tag.",
+brandModel:"Make / model",brandPh:"e.g. VW Golf",colorLabel:"Colour",yearLabel:"Year",
+lotField:"Lot",vinPh:"e.g. WVWZZZ…123456",folderNum:"Folder number",folderPh:"e.g. F-1061",
+freeTag:"Free tag",noFreeTag:"— no free tag —",saveBind:"✓ Save + bind tag",
+enterModel:"Enter make/model.",noFreeTagAlert:"No free tag. Sell/free one first.",
+addedToast:"✓ {model} · {tag} · {lot}",
+alertTagSilent:"! Tag silent — {model}",
+alertTagSilentBody:"{folder} · reported {lot} {zone}, without BLE confirmation >24 hours. Check tag/position.",
+alertBattery:"🔋 Low tag battery — {model}",alertBatteryBody:"{tag} at {pct}%. Change battery/tag.",
+alertTransit:"◷ Moving — {model}",alertTransitBody:"{folder} · {from} → {to}, outside the gate.",
+alertOutside:"⚠ Outside the lot — {model}",alertOutsideNoStatus:"! Outside without status — {model}",
+alertOutsideNoStatusBody:"{folder} left through the gate without test drive/handover.",
+countdownIn:"⏱ Outside alert in {d}",countdownOver:"⚠ Outside over the limit ({d} late)",
+durMin:"min",durSec:"s",folderPrefix:"F-",newWord:"new"
+}};
+function t(k,v){var s=(T[LANG]&&T[LANG][k])||T.el[k]||k;if(v)Object.keys(v).forEach(function(x){s=s.split("{"+x+"}").join(v[x]);});return s;}
+var COLOR_T={
+"Μαύρο":{de:"Schwarz",el:"Μαύρο",ru:"Чёрный",en:"Black"},
+"Λευκό":{de:"Weiß",el:"Λευκό",ru:"Белый",en:"White"},
+"Γκρι":{de:"Grau",el:"Γκρι",ru:"Серый",en:"Grey"},
+"Ασημί":{de:"Silber",el:"Ασημί",ru:"Серебристый",en:"Silver"},
+"Μπλε":{de:"Blau",el:"Μπλε",ru:"Синий",en:"Blue"},
+"Κόκκινο":{de:"Rot",el:"Κόκκινο",ru:"Красный",en:"Red"},
+"Πράσινο":{de:"Grün",el:"Πράσινο",ru:"Зелёный",en:"Green"}};
+var STATUS_T={
+"Διαθέσιμο":{de:"Verfügbar",el:"Διαθέσιμο",ru:"Доступен",en:"Available"},
+"Κρατημένο":{de:"Reserviert",el:"Κρατημένο",ru:"Забронирован",en:"Reserved"},
+"Συνεργείο":{de:"Werkstatt",el:"Συνεργείο",ru:"Сервис",en:"Workshop"},
+"Δοκιμή":{de:"Probefahrt",el:"Δοκιμή",ru:"Тест-драйв",en:"Test drive"}};
+function colorName(c){return (COLOR_T[c]&&COLOR_T[c][LANG])||c;}
+function statusName(s){return (STATUS_T[s]&&STATUS_T[s][LANG])||s;}
+function zoneName(z){
+ if(typeof z!=="string")return z;
+ var m=z.match(/^Σειρά (\d+)$/);if(m)return t("row",{n:m[1]});
+ if(z==="Δοκιμή")return t("testDrive");
+ m=z.match(/^Μετακίνηση (.+)→(.+)$/);if(m)return t("moveBadge",{from:m[1],to:m[2]});
+ return z;
+}
+function folderName(f){
+ if(typeof f!=="string")return f;
+ if(f==="Φ-νέο")return t("folderPrefix")+t("newWord");
+ return f.replace(/^Φ-/,t("folderPrefix"));
+}
+/* Translate a stored canonical (Greek) history/feed/notification string. */
+function trStored(s){
+ if(typeof s!=="string"||LANG==="el")return s;
+ var L=LANG,x=s;
+ function rep(a,b){x=x.split(a).join(b);}
+ /* durations stored canonically as e.g. 15λ 00δ / 30δ */
+ x=x.replace(/(\d+)λ (\d+)δ/g,function(_,m,sec){return m+" "+t("durMin")+" "+sec+" "+t("durSec");});
+ x=x.replace(/(\d+)δ(?![\p{L}])/gu,function(_,sec){return sec+" "+t("durSec");});
+ x=x.replace(/πριν (\d+) λεπτ[άό]/g,function(_,n){
+   return L==="de"?("vor "+n+" Min."):L==="ru"?(n+" мин назад"):(""+n+" min ago");});
+ var P={
+ de:[["δεν μπήκε σε καμία μάντρα μέσα σε","ist auf keinen Platz eingefahren innerhalb von"],
+ ["δεν επέστρεψε στον αναμενόμενο χρόνο","nicht zur erwarteten Zeit zurückgekehrt"],
+ ["εκτός μάντρας περισσότερο από αναμενόμενο","außerhalb des Platzes länger als erwartet"],["περισσότερο από αναμενόμενο","länger als erwartet"],
+ ["Εκτός μάντρας πάνω από όριο","Außerhalb des Platzes über dem Limit"],
+ ["εκτός μάντρας πάνω από όριο","außerhalb des Platzes über dem Limit"],
+ ["Αυτοκίνητο εκτός μάντρας","Auto außerhalb des Platzes"],
+ ["Εκτός μάντρας","Außerhalb des Platzes"],["εκτός μάντρας","außerhalb des Platzes"],
+ ["Έξοδος πύλης","Torausfahrt"],["Άφιξη Μάντρα","Ankunft Platz"],
+ ["Μπαταρία tag χαμηλή","Tag-Akku niedrig"],["Tag σιωπηλό","Tag stumm"],
+ ["Τελευταία BLE επιβεβαίωση","Letzte BLE-Bestätigung"],["BLE επιβεβαίωση","BLE-Bestätigung"],
+ ["BLE επιβεβαιωμένο","BLE bestätigt"],["ειδοποίηση χρήστη","Benutzerbenachrichtigung"],
+ ["βγήκε για δοκιμή","zur Probefahrt ausgefahren"],["για δοκιμή","zur Probefahrt"],
+ ["(δοκιμή)","(Probefahrt)"],["και πάει Μάντρα","und fährt zu Platz"],
+ ["μπαίνει Μάντρα","Einfahrt Platz"],["Μπήκε Μάντρα","Einfahrt Platz"],
+ ["βγήκε από Μάντρα","Ausfahrt von Platz"],["Βγήκε από Μάντρα","Ausfahrt von Platz"],
+ ["μπαίνει","Einfahrt"],["μπήκε Μάντρα","Einfahrt Platz"],["μπήκε","Einfahrt"],["κατάσταση","Status"],["Μπήκε","Einfahrt"],["βγήκε από","Ausfahrt von"],["Βγήκε από","Ausfahrt von"],
+ ["Κατάσταση:","Status:"],["Εγγραφή","Registrierung"],["δέθηκε","verknüpft"],
+ ["Πουλήθηκε","Verkauft"],["μόλις τώρα","gerade eben"],
+ ["Έλεγχος τώρα","Jetzt prüfen"],["Έλεγχος","Prüfen"],
+ ["από χθες","seit gestern"],["από Μάντρα","von Platz"],["Σήμερα","Heute"],["σήμερα","heute"],["Χθες","Gestern"],["χθες","gestern"],
+ 
+ ["είσοδος","Einfahrt"],["έξοδος","Ausfahrt"],["Μάντρα","Platz"],["μάντρα","Platz"],
+ ["Πύλη","Tor"],["πύλη","Tor"],["πύλης","Tors"],["Σειρά","Reihe"]],
+ ru:[["δεν μπήκε σε καμία μάντρα μέσα σε","не въехал ни на одну площадку за"],
+ ["δεν επέστρεψε στον αναμενόμενο χρόνο","не вернулся в ожидаемое время"],
+ ["εκτός μάντρας περισσότερο από αναμενόμενο","вне площадки дольше ожидаемого"],["περισσότερο από αναμενόμενο","дольше ожидаемого"],
+ ["Εκτός μάντρας πάνω από όριο","Вне площадки сверх лимита"],
+ ["εκτός μάντρας πάνω από όριο","вне площадки сверх лимита"],
+ ["Αυτοκίνητο εκτός μάντρας","Автомобиль вне площадки"],
+ ["Εκτός μάντρας","Вне площадки"],["εκτός μάντρας","вне площадки"],
+ ["Έξοδος πύλης","Выезд через ворота"],["Άφιξη Μάντρα","Прибытие на площадку"],
+ ["Μπαταρία tag χαμηλή","Низкий заряд тега"],["Tag σιωπηλό","Тег молчит"],
+ ["Τελευταία BLE επιβεβαίωση","Последнее BLE-подтверждение"],["BLE επιβεβαίωση","BLE-подтверждение"],
+ ["BLE επιβεβαιωμένο","BLE подтверждено"],["ειδοποίηση χρήστη","уведомление пользователя"],
+ ["βγήκε για δοκιμή","выехал на тест-драйв"],["για δοκιμή","на тест-драйв"],
+ ["(δοκιμή)","(тест-драйв)"],["και πάει Μάντρα","и направляется на площадку"],
+ ["μπαίνει Μάντρα","Въезд на площадку"],["Μπήκε Μάντρα","Въезд на площадку"],
+ ["βγήκε από Μάντρα","Выезд с площадки"],["Βγήκε από Μάντρα","Выезд с площадки"],
+ ["μπαίνει","Въезд"],["μπήκε Μάντρα","Въезд на площадку"],["μπήκε","Въезд"],["κατάσταση","статус"],["Μπήκε","Въезд"],["βγήκε από","Выезд с"],["Βγήκε από","Выезд с"],
+ ["Κατάσταση:","Статус:"],["Εγγραφή","Регистрация"],["δέθηκε","привязан"],
+ ["Πουλήθηκε","Продано"],["μόλις τώρα","только что"],
+ ["Έλεγχος τώρα","Проверьте сейчас"],["Έλεγχος","Проверка"],
+ ["από χθες","со вчера"],["από Μάντρα","с площадки"],["Σήμερα","Сегодня"],["σήμερα","сегодня"],["Χθες","Вчера"],["χθες","вчера"],
+ 
+ ["είσοδος","въезд"],["έξοδος","выезд"],["Μάντρα","Площадка"],["μάντρα","площадка"],
+ ["Πύλη","Ворота"],["πύλη","ворота"],["πύλης","ворот"],["Σειρά","Ряд"]],
+ en:[["δεν μπήκε σε καμία μάντρα μέσα σε","did not enter any lot within"],
+ ["δεν επέστρεψε στον αναμενόμενο χρόνο","did not return in the expected time"],
+ ["εκτός μάντρας περισσότερο από αναμενόμενο","outside the lot longer than expected"],["περισσότερο από αναμενόμενο","longer than expected"],
+ ["Εκτός μάντρας πάνω από όριο","Outside the lot over the limit"],
+ ["εκτός μάντρας πάνω από όριο","outside the lot over the limit"],
+ ["Αυτοκίνητο εκτός μάντρας","Car outside the lot"],
+ ["Εκτός μάντρας","Outside the lot"],["εκτός μάντρας","outside the lot"],
+ ["Έξοδος πύλης","Gate exit"],["Άφιξη Μάντρα","Arrival Lot"],
+ ["Μπαταρία tag χαμηλή","Tag battery low"],["Tag σιωπηλό","Tag silent"],
+ ["Τελευταία BLE επιβεβαίωση","Last BLE confirmation"],["BLE επιβεβαίωση","BLE confirmation"],
+ ["BLE επιβεβαιωμένο","BLE confirmed"],["ειδοποίηση χρήστη","user alert"],
+ ["βγήκε για δοκιμή","left for a test drive"],["για δοκιμή","for a test drive"],
+ ["(δοκιμή)","(test drive)"],["και πάει Μάντρα","and is heading to Lot"],
+ ["μπαίνει Μάντρα","Entered Lot"],["Μπήκε Μάντρα","Entered Lot"],
+ ["βγήκε από Μάντρα","Left Lot"],["Βγήκε από Μάντρα","Left Lot"],
+ ["μπαίνει","Entered"],["μπήκε Μάντρα","Entered Lot"],["μπήκε","Entered"],["κατάσταση","status"],["Μπήκε","Entered"],["βγήκε από","Left"],["Βγήκε από","Left"],
+ ["Κατάσταση:","Status:"],["Εγγραφή","Registration"],["δέθηκε","linked"],
+ ["Πουλήθηκε","Sold"],["μόλις τώρα","just now"],
+ ["Έλεγχος τώρα","Check now"],["Έλεγχος","Check"],
+ ["από χθες","since yesterday"],["από Μάντρα","from Lot"],["Σήμερα","Today"],["σήμερα","today"],["Χθες","Yesterday"],["χθες","yesterday"],
+ 
+ ["είσοδος","entry"],["έξοδος","exit"],["Μάντρα","Lot"],["μάντρα","lot"],
+ ["Πύλη","Gate"],["πύλη","gate"],["πύλης","gate"],["Σειρά","Row"]]
+ }[L]||[];
+ P.forEach(function(p){rep(p[0],p[1]);});
+ /* actor suffix + status/colour words anywhere */
+ rep(" · από ",L==="de"?" · von ":L==="ru"?" · ":" · by ");
+ Object.keys(STATUS_T).forEach(function(k){rep(k,STATUS_T[k][L]);});
+ Object.keys(COLOR_T).forEach(function(k){rep(k,COLOR_T[k][L]);});
+ rep("Ιδιοκτήτης",t("roleOwner"));rep("Υπάλληλος",t("roleEmployee"));rep("Πωλητής",t("roleSeller"));
+ x=x.replace(/Φ-/g,t("folderPrefix"));
+ return x;
+}
+function applyStatic(){
+ document.documentElement.lang=LANG;
+ document.title=t("appTitle");
+ var e;
+ e=document.getElementById("appTitle");if(e)e.textContent=t("appTitle");
+ e=document.getElementById("appSub");if(e)e.textContent=t("appSub");
+ e=document.getElementById("gateBadge");if(e)e.textContent=t("gatesOnline");
+ e=document.getElementById("appFooter");if(e)e.textContent=t("footer");
+ e=document.getElementById("lockTitle");if(e)e.textContent=t("appTitle");
+ e=document.getElementById("lockSub");if(e)e.innerHTML=esc(t("lockSub"))+"<br>"+esc(lotName("Α"))+" · "+esc(lotName("Β"));
+ e=document.getElementById("lockScreen");if(e)e.setAttribute("aria-label",t("lockedPin"));
+ document.querySelectorAll("#nav [data-navlabel]").forEach(function(sp){
+   sp.textContent=t({cars:"navCars",lots:"navLots",alerts:"navAlerts",more:"navMore"}[sp.dataset.navlabel]);});
+ document.querySelectorAll(".lang-sel").forEach(function(sel){
+   sel.value=LANG;sel.setAttribute("aria-label",t("langAria"));});
+ var ck=document.querySelector('#keypad [data-key="clear"]');if(ck)ck.setAttribute("aria-label",t("clearAria"));
+ var bk=document.querySelector('#keypad [data-key="back"]');if(bk)bk.setAttribute("aria-label",t("backAria"));
+ updateRoleLine();
+}
+function setLang(l){
+ if(["de","el","ru","en"].indexOf(l)<0)return;
+ LANG=l;try{localStorage.setItem(LANG_KEY,l);}catch(e){}
+ fingerMsg="";applyStatic();render();
+ var sh=document.getElementById("sheet");
+ if(sh&&sh.classList.contains("open")&&window._sheetCarId)openCar(window._sheetCarId);
+}
+
 function nowT(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
 function seed(){return {
  lotNames:{"Α":"Moosach","Β":"Trudering"},
@@ -240,12 +799,14 @@ if(!S.webauthn||typeof S.webauthn!=="object")S.webauthn={};
 if(!S.lotNames["Α"])S.lotNames["Α"]="Moosach";
 if(!S.lotNames["Β"])S.lotNames["Β"]="Trudering";
 function lotName(id){return (S.lotNames&&S.lotNames[id])||id;}
-function lotLabel(id){return "Μάντρα "+lotName(id);}
-function gateLabel(id){return "Πύλη "+lotName(id);}
+function lotLabelCanon(id){return "Μάντρα "+lotName(id);}
+function gateLabelCanon(id){return "Πύλη "+lotName(id);}
+function lotLabel(id){return t("lotWord")+" "+lotName(id);}
+function gateLabel(id){return t("gateWord")+" "+lotName(id);}
 function migrateLotText(t){
  if(typeof t!=="string")return t;
- return t.split("Μάντρα Α").join(lotLabel("Α")).split("Μάντρα Β").join(lotLabel("Β"))
-  .split("Πύλη Α").join(gateLabel("Α")).split("Πύλη Β").join(gateLabel("Β"))
+ return t.split("Μάντρα Α").join(lotLabelCanon("Α")).split("Μάντρα Β").join(lotLabelCanon("Β"))
+  .split("Πύλη Α").join(gateLabelCanon("Α")).split("Πύλη Β").join(gateLabelCanon("Β"))
   .split("πύλη Α").join("πύλη "+lotName("Α")).split("πύλη Β").join("πύλη "+lotName("Β"))
   .split("πύλης Α").join("πύλης "+lotName("Α")).split("πύλης Β").join("πύλης "+lotName("Β"))
   .split("Μετακίνηση Α→Β").join("Μετακίνηση "+lotName("Α")+"→"+lotName("Β"))
@@ -263,8 +824,8 @@ S.cars.forEach(function(c){if(c.lot==='Έξω'&&!c.outsideSince)c.outsideSince=D
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 var ROLE_NAMES={owner:"Ιδιοκτήτης",employee:"Υπάλληλος",seller:"Πωλητής"};
 var currentUser=null;
-function roleName(){return currentUser?ROLE_NAMES[currentUser]:"—";}
-function actorSuffix(){return currentUser?(" · από "+roleName()):"";}
+function roleName(){return currentUser?t("role"+currentUser.charAt(0).toUpperCase()+currentUser.slice(1)):"—";}
+function actorSuffix(){return currentUser?(" · από "+ROLE_NAMES[currentUser]):"";}
 function can(action){
  if(!currentUser)return false;
  if(currentUser==="owner")return true;
@@ -273,9 +834,9 @@ function can(action){
 }
 function updateRoleLine(){
  var el=document.getElementById("roleLine");
- if(el)el.textContent=currentUser?("👤 "+roleName()+" · συνδεδεμένος"):("🔒 Κλειδωμένο · βάλε PIN");
+ if(el)el.textContent=currentUser?t("signedIn",{role:roleName()}):t("lockedPin");
  var lp=document.getElementById("lockPins");
- if(lp)lp.innerHTML="PIN demo<br>👑 Ιδιοκτήτης <b>"+esc(S.pins.owner)+"</b> · 🧑‍🔧 Υπάλληλος <b>"+esc(S.pins.employee)+"</b><br>💼 Πωλητής <b>"+esc(S.pins.seller)+"</b>";
+ if(lp)lp.innerHTML=esc(t("pinDemo"))+"<br>👑 "+esc(t("roleOwner"))+" <b>"+esc(S.pins.owner)+"</b> · 🧑‍🔧 "+esc(t("roleEmployee"))+" <b>"+esc(S.pins.employee)+"</b><br>💼 "+esc(t("roleSeller"))+" <b>"+esc(S.pins.seller)+"</b>";
 }
 var pinEntry="",pinWrong=0,pinLockUntil=0,pinLockTimer=null;
 var fingerMsg="",autoFingerState="idle";
@@ -288,8 +849,8 @@ async function registerFingerprint(role){
  if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error("unsupported");
  var cred=await navigator.credentials.create({publicKey:{
   challenge:crypto.getRandomValues(new Uint8Array(32)),
-  rp:{name:"Μάντρες Αυτοκινήτων"},
-  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:role,displayName:ROLE_NAMES[role]},
+  rp:{name:t("appTitle")},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:role,displayName:t("role"+role.charAt(0).toUpperCase()+role.slice(1))},
   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
   timeout:60000,attestation:"none"}});
@@ -302,7 +863,7 @@ function scheduleAutoFingerprint(){
  autoFingerState="pending";
  setTimeout(async function(){
   if(currentUser||document.getElementById("lockScreen").classList.contains("hide")){autoFingerState="idle";return;}
-  pinRender("👆 Δακτυλικό αποτύπωμα…",true);
+  pinRender(t("fingerPrompt"),true);
   try{
    var cred=await navigator.credentials.get({publicKey:{
     challenge:crypto.getRandomValues(new Uint8Array(32)),
@@ -312,12 +873,12 @@ function scheduleAutoFingerprint(){
    if(currentUser)return;
    var id=b64url(cred.rawId),role=roles.filter(function(r){return S.webauthn[r].id===id;})[0];
    if(!role)throw new Error("unknown credential");
-   autoFingerState="idle";pinRender("✓ "+ROLE_NAMES[role],true);
+   autoFingerState="idle";pinRender("✓ "+t("role"+role.charAt(0).toUpperCase()+role.slice(1)),true);
    setTimeout(function(){if(!currentUser)unlockApp(role);},180);
   }catch(e){
    if(currentUser)return;
    autoFingerState="failed";
-   pinRender("Το δακτυλικό δεν δούλεψε. Βάλε το PIN.");
+   pinRender(t("fingerFailed"));
   }
  },60);
 }
@@ -337,7 +898,7 @@ function unlockApp(role){
  currentUser=role;pinEntry="";pinWrong=0;autoFingerState="idle";
  document.getElementById("lockScreen").classList.add("hide");
  updateRoleLine();render();
- toast("✓ Καλώς ήρθες · "+roleName());
+ toast(t("welcome",{role:roleName()}));
 }
 function pinKey(k){
  if(Date.now()<pinLockUntil)return;
@@ -348,58 +909,58 @@ function pinKey(k){
  if(pinEntry.length<4)return;
  var role=null;
  ["owner","employee","seller"].forEach(function(r){if(S.pins[r]===pinEntry)role=r;});
- if(role){pinRender("✓ "+ROLE_NAMES[role],true);setTimeout(function(){unlockApp(role);},250);return;}
+ if(role){pinRender("✓ "+t("role"+role.charAt(0).toUpperCase()+role.slice(1)),true);setTimeout(function(){unlockApp(role);},250);return;}
  pinWrong++;pinEntry="";
  var card=document.getElementById("lockCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
  if(pinWrong>=3){
   pinWrong=0;pinLockUntil=Date.now()+8000;
-  pinRender("✕ Λάθος PIN · κλείδωμα 8 δευτερόλεπτα");
+  pinRender(t("wrongPinLock"));
   clearInterval(pinLockTimer);
   pinLockTimer=setInterval(function(){
    var left=Math.ceil((pinLockUntil-Date.now())/1000);
-   if(left<=0){clearInterval(pinLockTimer);pinRender("Δοκίμασε ξανά.");}
-   else pinRender("🔒 Κλειδωμένο · περίμενε "+left+"δ");
+   if(left<=0){clearInterval(pinLockTimer);pinRender(t("tryAgain"));}
+   else pinRender(t("lockedWait",{s:left}));
   },250);
- }else pinRender("✕ Λάθος PIN · προσπάθεια "+pinWrong+"/3");
+ }else pinRender(t("wrongPinTry",{n:pinWrong}));
 }
 var tab="cars",lotFilter="Όλες",query="",statusFilter="Όλα",zoneFilter="Όλες";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function carSvg(hex){return '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 42 L18 28 Q20 24 28 23 L42 12 Q45 9 52 9 L74 9 Q82 9 88 15 L98 23 L108 26 Q114 28 114 36 L114 42 Q114 46 108 46 L100 46 A11 11 0 0 0 78 46 L44 46 A11 11 0 0 0 22 46 L12 46 Q8 46 8 42 Z" fill="'+hex+'" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="33" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><circle cx="89" cy="46" r="8" fill="#10161A" stroke="#9FB3A6" stroke-width="2"/><path d="M46 22 L54 13 L72 13 L84 22 Z" fill="rgba(180,220,255,.45)"/></svg>';}
 function statusBadge(c){
- if(c.bleMin!=null&&c.bleMin>720)return '<span class="badge b-bad">! Tag σιωπηλό</span>';
- if(c.lot==="Έξω")return '<span class="badge b-wait">◷ Έξω · '+esc(c.status)+'</span>';
- if(c.status==="Κρατημένο")return '<span class="badge b-wait">◷ Κρατημένο</span>';
- if(c.status==="Συνεργείο")return '<span class="badge b-blue">🔧 Συνεργείο</span>';
- return '<span class="badge b-ok">✓ Διαθέσιμο</span>';
+ if(c.bleMin!=null&&c.bleMin>720)return '<span class="badge b-bad">'+esc(t("tagSilent"))+'</span>';
+ if(c.lot==="Έξω")return '<span class="badge b-wait">'+esc(t("outsideBadge",{status:statusName(c.status)}))+'</span>';
+ if(c.status==="Κρατημένο")return '<span class="badge b-wait">◷ '+esc(statusName(c.status))+'</span>';
+ if(c.status==="Συνεργείο")return '<span class="badge b-blue">🔧 '+esc(statusName(c.status))+'</span>';
+ return '<span class="badge b-ok">✓ '+esc(statusName("Διαθέσιμο"))+'</span>';
 }
 function alerts(){
  var a=[];
  S.cars.forEach(function(c){
-  if(c.bleMin!=null&&c.bleMin>720)a.push({t:"! Tag σιωπηλό — "+c.model,s:c.folder+" · δηλώνεται "+lotLabel(c.lot)+" "+c.zone+", χωρίς BLE επιβεβαίωση >24 ώρες. Έλεγχος tag/θέσης.",car:c.id});
-  var t=S.tags.filter(function(x){return x.id===c.tag;})[0];
-  if(t&&t.battery<20)a.push({t:"🔋 Χαμηλή μπαταρία tag — "+c.model,s:c.tag+" στο "+t.battery+"%. Αλλαγή μπαταρίας/tag.",car:c.id});
-  if(c.transit)a.push({t:"◷ Σε μετακίνηση — "+c.model,s:c.folder+" · "+lotLabel(c.transit.from)+" → "+lotLabel(c.transit.to)+", εκτός πύλης.",car:c.id});
-  if(c.lot==="Έξω"&&!c.transit)a.push({t:"⚠ Εκτός μάντρας — "+c.model,s:c.folder+" · "+c.last+" · "+countdownText(c),car:c.id});
-  if(c.lot==="Έξω"&&c.status==="Διαθέσιμο"&&!c.transit)a.push({t:"! Έξω χωρίς κατάσταση — "+c.model,s:c.folder+" βγήκε από πύλη χωρίς δοκιμή/παράδοση.",car:c.id});
+  if(c.bleMin!=null&&c.bleMin>720)a.push({t:t("alertTagSilent",{model:c.model}),s:t("alertTagSilentBody",{folder:folderName(c.folder),lot:lotLabel(c.lot),zone:zoneName(c.zone)}),car:c.id});
+  var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];
+  if(tg&&tg.battery<20)a.push({t:t("alertBattery",{model:c.model}),s:t("alertBatteryBody",{tag:c.tag,pct:tg.battery}),car:c.id});
+  if(c.transit)a.push({t:t("alertTransit",{model:c.model}),s:t("alertTransitBody",{folder:folderName(c.folder),from:lotLabel(c.transit.from),to:lotLabel(c.transit.to)}),car:c.id});
+  if(c.lot==="Έξω"&&!c.transit)a.push({t:t("alertOutside",{model:c.model}),s:folderName(c.folder)+" · "+trStored(c.last)+" · "+countdownText(c),car:c.id});
+  if(c.lot==="Έξω"&&c.status==="Διαθέσιμο"&&!c.transit)a.push({t:t("alertOutsideNoStatus",{model:c.model}),s:t("alertOutsideNoStatusBody",{folder:folderName(c.folder)}),car:c.id});
  });
  return a;
 }
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2600);}
 function counts(lot){return S.cars.filter(function(c){return c.lot===lot;}).length;}
-function zoneCounts(lot){var z={};S.cars.forEach(function(c){if(c.lot===lot)z[c.zone]=(z[c.zone]||0)+1;});return Object.keys(z).sort().map(function(k){return k+": "+z[k];}).join(" · ")||"—";}
+function zoneCounts(lot){var z={};S.cars.forEach(function(c){if(c.lot===lot)z[c.zone]=(z[c.zone]||0)+1;});return Object.keys(z).sort().map(function(k){return zoneName(k)+": "+z[k];}).join(" · ")||"—";}
 function matches(c){
  if(lotFilter!=="Όλες"&&c.lot!==lotFilter)return false;
  if(statusFilter!=="Όλα"&&c.status!==statusFilter)return false;
  if(zoneFilter!=="Όλες"&&c.zone!==zoneFilter)return false;
  if(!query)return true;
  var q=query.toLowerCase();
- return (c.model+" "+c.color+" "+c.vin+" "+c.vin.slice(-6)+" "+c.folder+" "+c.tag+" "+lotLabel(c.lot)+" "+lotName(c.lot)+" "+c.zone).toLowerCase().indexOf(q)>-1;
+ return (c.model+" "+c.color+" "+colorName(c.color)+" "+statusName(c.status)+" "+c.vin+" "+c.vin.slice(-6)+" "+c.folder+" "+folderName(c.folder)+" "+c.tag+" "+lotLabel(c.lot)+" "+lotLabelCanon(c.lot)+" "+lotName(c.lot)+" "+c.zone+" "+zoneName(c.zone)).toLowerCase().indexOf(q)>-1;
 }
 function carCard(c){
  return '<button class="car" data-car="'+c.id+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
- '<h3>'+esc(c.model)+' · '+esc(c.color)+'</h3>'+
- '<span class="meta">'+c.year+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(c.folder)+' · '+esc(c.tag)+'<br>'+esc(c.last)+(c.lot==='Έξω'?'<br><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b>':'')+'</span><br>'+
- '<span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?('Μετακίνηση '+lotName(c.transit.from)+'→'+lotName(c.transit.to)):c.lot==="Έξω"?"Έξω":(lotLabel(c.lot)+" · "+esc(c.zone)))+'</span> '+statusBadge(c)+
+ '<h3>'+esc(c.model)+' · '+esc(colorName(c.color))+'</h3>'+
+ '<span class="meta">'+c.year+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+' · '+esc(c.tag)+'<br>'+esc(trStored(c.last))+(c.lot==='Έξω'?'<br><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b>':'')+'</span><br>'+
+ '<span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+
  '</span></button>';
 }
 
@@ -422,7 +983,7 @@ var notifyTimer=null;
 function notify(title,body,warn){
  var n=document.getElementById("notifyBanner");
  n.className="notify show"+(warn?" warn":"");
- n.innerHTML="<b>"+esc(title)+"</b><span>"+esc(body)+"</span>";
+ n.innerHTML="<b>"+esc(trStored(title))+"</b><span>"+esc(trStored(body))+"</span>";
  beep(warn);
  clearTimeout(notifyTimer);
  notifyTimer=setTimeout(function(){n.classList.remove("show");},5200);
@@ -435,11 +996,11 @@ function startTransit(c,to){
  var from=c.lot;
  c.transit={from:from,to:to,since:Date.now()};c.outsideSince=Date.now();c.outsideAlerted=false;
  c.lot="Έξω";c.zone="Μετακίνηση "+lotName(from)+"→"+lotName(to);c.bleMin=null;
- c.last="Βγήκε από "+lotLabel(from)+" · σήμερα "+nowT()+" → "+lotLabel(to);
- c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabel(from)+": έξοδος → "+lotLabel(to)+actorSuffix());
- addFeed("🚧 "+c.model+" — βγήκε από "+lotLabel(from)+" → "+lotLabel(to));
+ c.last="Βγήκε από "+lotLabelCanon(from)+" · σήμερα "+nowT()+" → "+lotLabelCanon(to);
+ c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(from)+": έξοδος → "+lotLabelCanon(to)+actorSuffix());
+ addFeed("🚧 "+c.model+" — βγήκε από "+lotLabelCanon(from)+" → "+lotLabelCanon(to));
  save();render();openCar(c.id);
- notify("🚧 Έξοδος πύλης "+lotName(from),c.model+" · "+c.folder+" βγήκε από "+lotLabel(from)+" και πάει "+lotLabel(to)+".",false);
+ notify("🚧 Έξοδος πύλης "+lotName(from),c.model+" · "+c.folder+" βγήκε από "+lotLabelCanon(from)+" και πάει "+lotLabelCanon(to)+".",false);
  clearTimeout(transitTimers[c.id]);
  transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},12000);
 }
@@ -448,14 +1009,14 @@ function finishTransit(id){
  if(!c||!c.transit)return;
  var from=c.transit.from,to=c.transit.to;
  c.transit=null;c.outsideSince=null;c.outsideAlerted=false;c.lot=to;c.zone="Σειρά "+(1+Math.floor(Math.random()*3));c.bleMin=0;
- c.last="Μπήκε "+lotLabel(to)+" · σήμερα "+nowT()+" · BLE "+c.zone;
- c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabel(to)+", "+c.zone);
- c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabel(to)+": είσοδος (από "+lotLabel(from)+")");
- addFeed("🚧 "+c.model+" — μπήκε "+lotLabel(to)+", "+c.zone);
- addFeed("📡 BLE επιβεβαίωση "+c.model+" · "+lotLabel(to));
+ c.last="Μπήκε "+lotLabelCanon(to)+" · σήμερα "+nowT()+" · BLE "+c.zone;
+ c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabelCanon(to)+", "+c.zone);
+ c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(to)+": είσοδος (από "+lotLabelCanon(from)+")");
+ addFeed("🚧 "+c.model+" — μπήκε "+lotLabelCanon(to)+", "+c.zone);
+ addFeed("📡 BLE επιβεβαίωση "+c.model+" · "+lotLabelCanon(to));
  save();render();
  if(document.getElementById("sheet").classList.contains("open"))openCar(c.id);
- notify("✓ Άφιξη "+lotLabel(to),c.model+" · "+c.folder+" μπήκε "+lotLabel(to)+", "+c.zone+". BLE επιβεβαιωμένο.",false);
+ notify("✓ Άφιξη "+lotLabelCanon(to),c.model+" · "+c.folder+" μπήκε "+lotLabelCanon(to)+", "+c.zone+". BLE επιβεβαιωμένο.",false);
 }
 function outsideTimeout(c){
  setTimeout(function(){
@@ -469,27 +1030,34 @@ function outsideTimeout(c){
  },20000);
 }
 
-function fmtDur(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?(m+"λ "+("0"+r).slice(-2)+"δ"):(r+"δ");}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?(m+" "+t("durMin")+" "+("0"+r).slice(-2)+" "+t("durSec")):(r+" "+t("durSec"));}
+function fmtDurCanon(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),r=sec%60;return m>0?(m+"λ "+("0"+r).slice(-2)+"δ"):(r+"δ");}
 function outsideRemaining(c){if(!c.outsideSince)return null;return S.outsideLimitSec-(Date.now()-c.outsideSince)/1000;}
 function countdownText(c){
  var rem=outsideRemaining(c);if(rem==null)return "";
- return rem>0?("⏱ Ειδοποίηση εκτός σε "+fmtDur(rem)):("⚠ Εκτός πάνω από όριο ("+fmtDur(-rem)+" καθυστέρηση)");
+ return rem>0?t("countdownIn",{d:fmtDur(rem)}):t("countdownOver",{d:fmtDur(-rem)});
 }
 function checkOutside(){
  S.cars.forEach(function(c){
   if(c.lot==="Έξω"&&c.outsideSince&&!c.outsideAlerted&&outsideRemaining(c)<=0){
    c.outsideAlerted=true;
-   addFeed("⚠ "+c.model+" — εκτός μάντρας πάνω από όριο "+fmtDur(S.outsideLimitSec));
-   c.hist.unshift("Σήμερα "+nowT()+" — ⚠ Εκτός μάντρας πάνω από όριο "+fmtDur(S.outsideLimitSec)+" — ειδοποίηση χρήστη");
+   addFeed("⚠ "+c.model+" — εκτός μάντρας πάνω από όριο "+fmtDurCanon(S.outsideLimitSec));
+   c.hist.unshift("Σήμερα "+nowT()+" — ⚠ Εκτός μάντρας πάνω από όριο "+fmtDurCanon(S.outsideLimitSec)+" — ειδοποίηση χρήστη");
    save();render();
    if(document.getElementById("sheet").classList.contains("open"))openCar(c.id);
-   notify("⚠ Αυτοκίνητο εκτός μάντρας",c.model+" · "+c.folder+" δεν μπήκε σε καμία μάντρα μέσα σε "+fmtDur(S.outsideLimitSec)+". Έλεγχος τώρα.",true);
+   notify("⚠ Αυτοκίνητο εκτός μάντρας",c.model+" · "+c.folder+" δεν μπήκε σε καμία μάντρα μέσα σε "+fmtDurCanon(S.outsideLimitSec)+". Έλεγχος τώρα.",true);
   }
  });
  document.querySelectorAll("[data-countdown]").forEach(function(el){
   var c=S.cars.filter(function(x){return x.id===el.dataset.countdown;})[0];
   if(c)el.textContent=countdownText(c);
  });
+}
+function outsideOptions(){
+ return '<option value="10">'+t("s10")+'</option><option value="30">'+t("s30")+'</option><option value="60">'+t("m1")+'</option><option value="300">'+t("m5")+'</option><option value="900">'+t("m15")+'</option><option value="1800">'+t("m30")+'</option><option value="3600">'+t("m60")+'</option>';
+}
+function outsideLimitCard(){
+ return '<div class="alert"><b>'+t("outsideLimitTitle")+'</b><span>'+t("outsideLimitDesc")+'</span><label class="f">'+t("notifyAfter")+'<select id="outsideLimit">'+outsideOptions()+'</select></label></div>';
 }
 function render(){
  updateRoleLine();
@@ -498,63 +1066,63 @@ function render(){
  dot.hidden=!al.length;dot.textContent=al.length;
  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("sel",b.dataset.tab===tab);});
  if(tab==="lots"){
-  h+='<h2 class="sec">🅿️ Μάντρες</h2><p class="note">Πάτα μάντρα για αυτοκίνητά της. Πάτα σειρά για φίλτρο σειράς.</p>';
+  h+='<h2 class="sec">'+t("lotsTitle")+'</h2><p class="note">'+t("lotsNote")+'</p>';
   ["Α","Β"].forEach(function(lot){
-   h+='<div class="lot-screen-card"><button class="lot-screen-head" data-open-lot="'+lot+'" style="width:100%;background:transparent;color:var(--text);text-align:left;padding:0"><span><h3>🅿️ '+lotLabel(lot)+'</h3><span class="lot-screen-sub">🚧 '+gateLabel(lot)+' <span class="gate-online">● online</span> · RFID + BLE</span></span><span class="lot-screen-count">'+counts(lot)+'</span></button>';
+   h+='<div class="lot-screen-card"><button class="lot-screen-head" data-open-lot="'+lot+'" style="width:100%;background:transparent;color:var(--text);text-align:left;padding:0"><span><h3>🅿️ '+esc(lotLabel(lot))+'</h3><span class="lot-screen-sub">🚧 '+esc(gateLabel(lot))+' <span class="gate-online">● online</span> · RFID + BLE</span></span><span class="lot-screen-count">'+counts(lot)+'</span></button>';
    h+='<div class="row-grid">'+["Σειρά 1","Σειρά 2","Σειρά 3"].map(function(z){
      var n=S.cars.filter(function(c){return c.lot===lot&&c.zone===z;}).length;
-     return '<button class="row-btn" data-open-row="'+lot+'|'+z+'"><b>'+n+'</b>'+z+'<br><span>αυτοκίνητα</span></button>';
+     return '<button class="row-btn" data-open-row="'+lot+'|'+z+'"><b>'+n+'</b>'+esc(zoneName(z))+'<br><span>'+t("carsWord")+'</span></button>';
    }).join("")+'</div></div>';
   });
   var outside=S.cars.filter(function(c){return c.lot==="Έξω";});
-  h+='<div class="outside-card"><h3>⚠ Έξω από μάντρες · '+outside.length+'</h3><p class="note">Μετακίνηση, δοκιμή ή εκτός ορίου.</p></div>';
-  h+=outside.length?outside.map(carCard).join(""):'<div class="empty">✓ Κανένα αυτοκίνητο έξω.</div>';
+  h+='<div class="outside-card"><h3>'+t("outsideTitle",{n:outside.length})+'</h3><p class="note">'+t("outsideNote")+'</p></div>';
+  h+=outside.length?outside.map(carCard).join(""):'<div class="empty">'+t("noCarOutside")+'</div>';
  }else if(tab==="cars"){
-  h+='<input class="search" id="q" type="search" placeholder="🔍 Αναζήτηση: Golf μαύρο, VIN, φάκελος…" value="'+esc(query)+'">';
+  h+='<input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(query)+'">';
   h+='<div class="lots">'+
-   '<button class="lot'+(lotFilter==="Α"?" sel":"")+'" data-lot="Α"><b>🅿️ '+lotLabel("Α")+'</b><div class="count">'+counts("Α")+'</div><div class="zones">'+zoneCounts("Α")+'</div></button>'+
-   '<button class="lot'+(lotFilter==="Β"?" sel":"")+'" data-lot="Β"><b>🅿️ '+lotLabel("Β")+'</b><div class="count">'+counts("Β")+'</div><div class="zones">'+zoneCounts("Β")+'</div></button></div>';
-  h+='<div class="chips">'+["Όλες","Α","Β","Έξω"].map(function(l){return '<button class="chip'+(lotFilter===l?" sel":"")+'" data-lotf="'+l+'">'+(l==="Όλες"?"Όλες":l==="Έξω"?"Έξω ("+counts("Έξω")+")":lotLabel(l))+'</button>';}).join("")+
-     ["Όλα","Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].map(function(s){return '<button class="chip'+(statusFilter===s?" sel":"")+'" data-statusf="'+s+'">'+s+'</button>';}).join("")+'</div>';
-  if(zoneFilter!=="Όλες")h+='<div class="feed"><h3>📍 '+lotLabel(lotFilter)+' · '+zoneFilter+'</h3><button class="chip sel" data-clear-zone="1">✕ Καθαρισμός φίλτρου</button></div>';
+   '<button class="lot'+(lotFilter==="Α"?" sel":"")+'" data-lot="Α"><b>🅿️ '+esc(lotLabel("Α"))+'</b><div class="count">'+counts("Α")+'</div><div class="zones">'+esc(zoneCounts("Α"))+'</div></button>'+
+   '<button class="lot'+(lotFilter==="Β"?" sel":"")+'" data-lot="Β"><b>🅿️ '+esc(lotLabel("Β"))+'</b><div class="count">'+counts("Β")+'</div><div class="zones">'+esc(zoneCounts("Β"))+'</div></button></div>';
+  h+='<div class="chips">'+["Όλες","Α","Β","Έξω"].map(function(l){return '<button class="chip'+(lotFilter===l?" sel":"")+'" data-lotf="'+l+'">'+esc(l==="Όλες"?t("allLots"):l==="Έξω"?t("outside")+" ("+counts("Έξω")+")":lotLabel(l))+'</button>';}).join("")+
+     ["Όλα","Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].map(function(s){return '<button class="chip'+(statusFilter===s?" sel":"")+'" data-statusf="'+s+'">'+esc(s==="Όλα"?t("allStatuses"):statusName(s))+'</button>';}).join("")+'</div>';
+  if(zoneFilter!=="Όλες")h+='<div class="feed"><h3>📍 '+esc(lotLabel(lotFilter))+' · '+esc(zoneName(zoneFilter))+'</h3><button class="chip sel" data-clear-zone="1">'+t("clearFilter")+'</button></div>';
   h+='<div class="gatebar">'+
-   '<div class="gate"><b>🚧 '+gateLabel("Α")+'</b> <span class="on">● online</span><br>RFID είσοδος/έξοδος · BLE ζώνες <span class="on">●</span></div>'+
-   '<div class="gate"><b>🚧 '+gateLabel("Β")+'</b> <span class="on">● online</span><br>RFID είσοδος/έξοδος · BLE ζώνες <span class="on">●</span></div></div>';
-  h+='<div class="feed"><h3><span class="live">●</span> Ζωντανές κινήσεις</h3><ul>'+
-     S.feed.slice(0,5).map(function(f){return '<li><b>'+esc(f.t)+'</b> '+esc(f.x)+'</li>';}).join("")+'</ul></div>';
+   '<div class="gate"><b>🚧 '+esc(gateLabel("Α"))+'</b> <span class="on">● online</span><br>'+t("rfidInOut")+' <span class="on">●</span></div>'+
+   '<div class="gate"><b>🚧 '+esc(gateLabel("Β"))+'</b> <span class="on">● online</span><br>'+t("rfidInOut")+' <span class="on">●</span></div></div>';
+  h+='<div class="feed"><h3><span class="live">●</span> '+t("liveMoves")+'</h3><ul>'+
+     S.feed.slice(0,5).map(function(f){return '<li><b>'+esc(f.t)+'</b> '+esc(trStored(f.x))+'</li>';}).join("")+'</ul></div>';
   var list=S.cars.filter(matches);
-  h+=list.length?list.map(carCard).join(""):'<div class="empty">Κανένα αυτοκίνητο δεν ταιριάζει.<br>Δοκίμασε μοντέλο, χρώμα, τελευταία 6 VIN ή φάκελο.</div>';
-  if(can("add"))h+='<button class="btn btn-gold" id="addCarBtn">＋ Νέο αυτοκίνητο + tag</button>';
-  else h+='<p class="note">👁️ Μόνο ανάγνωση · Πωλητής δεν προσθέτει/αλλάζει αυτοκίνητα.</p>';
+  h+=list.length?list.map(carCard).join(""):'<div class="empty">'+t("noCarsMatch")+'</div>';
+  if(can("add"))h+='<button class="btn btn-gold" id="addCarBtn">'+t("addCar")+'</button>';
+  else h+='<p class="note">'+t("readOnlySeller")+'</p>';
  }else if(tab==="alerts"){
-  h+='<h2 class="sec">🔔 Ειδοποιήσεις</h2>';
-  h+='<div class="alert"><b>⏱ Όριο εκτός μάντρας</b><span>Αν αυτοκίνητο βγει και δεν μπει σε καμία μάντρα μέσα σε αυτό τον χρόνο, ηχητική + οπτική ειδοποίηση, feed και ιστορικό.</span><label class="f">Χρόνος ειδοποίησης<select id="outsideLimit"><option value="10">10 δευτερόλεπτα</option><option value="30">30 δευτερόλεπτα</option><option value="60">1 λεπτό</option><option value="300">5 λεπτά</option><option value="900">15 λεπτά</option><option value="1800">30 λεπτά</option><option value="3600">60 λεπτά</option></select></label></div>';
-  h+=S.notifs.length?S.notifs.slice(0,8).map(function(n){return '<div class="alert"><b>'+esc(n.title)+' · '+esc(n.t)+'</b><span>'+esc(n.body)+'</span></div>';}).join(""):"";
-  h+=al.length?al.map(function(a){return '<div class="alert"><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span><button class="btn btn-dark" data-car="'+a.car+'">Άνοιξε αυτοκίνητο</button></div>';}).join("")
-   :'<div class="empty">✓ Καμία ειδοποίηση.<br>Όλα τα tags ακούγονται.</div>';
-  h+='<p class="note">Ειδοποίηση όταν αυτοκίνητο βγαίνει/μπαίνει πύλη, μένει εκτός αναμενόμενου χρόνου, tag σιωπηλό &gt;24 ώρες, χαμηλή μπαταρία, πύλη/gateway offline.</p>';
+  h+='<h2 class="sec">'+t("alertsTitle")+'</h2>';
+  h+=outsideLimitCard();
+  h+=S.notifs.length?S.notifs.slice(0,8).map(function(n){return '<div class="alert"><b>'+esc(trStored(n.title))+' · '+esc(n.t)+'</b><span>'+esc(trStored(n.body))+'</span></div>';}).join(""):"";
+  h+=al.length?al.map(function(a){return '<div class="alert"><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span><button class="btn btn-dark" data-car="'+a.car+'">'+t("openCar")+'</button></div>';}).join("")
+   :'<div class="empty">'+t("noAlerts")+'</div>';
+  h+='<p class="note">'+t("alertsNote")+'</p>';
  }else{
-  var free=S.tags.filter(function(t){return !t.carId;});
-  h+='<h2 class="sec">••• Άλλα</h2>';
-  h+='<div class="alert"><b>👤 '+esc(roleName())+'</b><span>'+(currentUser==="owner"?"Πλήρης πρόσβαση: πακέτα, πώληση/διαγραφή, ρυθμίσεις, PIN όλων.":currentUser==="employee"?"Αναζήτηση, νέο αυτοκίνητο + tag, αλλαγή κατάστασης. Χωρίς πακέτα/διαγραφή.":"Μόνο ανάγνωση: θέση αυτοκινήτων, μάντρες, ειδοποιήσεις.")+'</span><button class="btn btn-dark" id="lockBtn">🔒 Κλείδωμα</button></div>';
-  h+='<div class="alert"><b>🔑 Αλλαγή PIN</b><span>'+(currentUser==="owner"?"Άλλαξε PIN οποιουδήποτε ρόλου. Κάθε PIN μοναδικό, 4 ψηφία.":"Άλλαξε το δικό σου PIN, 4 ψηφία.")+'</span>'+(currentUser==="owner"?'<label class="f">Ρόλος<select id="pinRole"><option value="owner">👑 Ιδιοκτήτης</option><option value="employee">🧑‍🔧 Υπάλληλος</option><option value="seller">💼 Πωλητής</option></select></label>':'')+'<label class="f">Νέο PIN<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="4 ψηφία"></label><button class="btn btn-gold" id="changePinBtn">✓ Αποθήκευση PIN</button></div>';
-  h+='<div class="alert"><b>👆 Δακτυλικό αποτύπωμα</b><span>'+(S.webauthn[currentUser]?'Ενεργό για '+esc(roleName())+' σε αυτή τη συσκευή. Στο άνοιγμα ζητείται αυτόματα· το PIN μένει εφεδρεία.':'Για '+esc(roleName())+' σε αυτή τη συσκευή. Γράψε πρώτα το τρέχον PIN σου. Μετά, στο άνοιγμα θα ζητείται αυτόματα· το PIN μένει εφεδρεία.')+'</span><label class="f">Τρέχον PIN<input id="fingerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>'+(fingerMsg?'<span role="status">'+esc(fingerMsg)+'</span>':'')+(S.webauthn[currentUser]?'<button class="btn btn-dark" id="fingerRemoveBtn">Απενεργοποίηση δακτυλικού</button>':'<button class="btn btn-gold" id="fingerSetupBtn">Ενεργοποίηση δακτυλικού</button>')+'</div>';
-  if(currentUser!=="owner")h+='<div class="alert"><b>📦 Πακέτα</b><span>Μόνο Ιδιοκτήτης βλέπει πακέτα/τιμές.</span></div>';
-  if(currentUser==="owner"){h+='<h2 class="sec">📦 Πακέτα</h2><p class="note">Τιμές υπόθεση demo παρουσίασης — όχι προσφορά/υπόσχεση. Τελική τιμή μετά αυτοκίνητα, πύλες, ρεύμα/internet και pilot.</p>';
-  h+='<div class="pkg"><h3>Basic</h3><div class="tagline">Ξέρεις σε ποια μάντρα είναι κάθε αυτοκίνητο.</div><div class="price">Setup από 2.900 €</div><div class="note">+ 99 €/μήνα · hardware/tags χωριστά ή μέσα pilot</div><ul><li>RFID πύλες '+lotName("Α")+' / '+lotName("Β")+'</li><li>Αναζήτηση μοντέλο, χρώμα, VIN, φάκελος</li><li>Είσοδος/έξοδος και ιστορικό κινήσεων</li><li>Ειδοποίηση εκτός μάντρας πάνω από όριο</li><li>Πουλήθηκε → tag ελευθερώνεται/ξαναχρησιμοποιείται</li></ul></div>';
-  h+='<div class="pkg"><h3>Plus</h3><div class="tagline">Βασικό + σειρά σε μία μάντρα, για αρχή.</div><div class="price">Setup 3.900–5.900 €</div><div class="note">+ 129–179 €/μήνα</div><ul><li>Όλα Basic</li><li>Bluetooth δέκτες Σειρά 1 / 2 / 3 σε μία μάντρα</li><li>Ειδοποιήσεις άφιξης/εξόδου κινητό</li><li>Χαμηλή μπαταρία tag</li></ul></div>';
-  h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">Μάντρα + σειρά, μία ματιά, ζωντανά.</div><div class="price">Setup 4.900–7.900 €</div><div class="note">+ 149–249 €/μήνα</div><ul><li>Όλα Basic</li><li>Bluetooth δέκτες ζώνες και στις δύο μάντρες: Σειρά 1 / 2 / 3</li><li>Ζωντανές κινήσεις και ειδοποιήσεις άφιξης/εξόδου</li><li>Tag σιωπηλό / χαμηλή μπαταρία</li><li>Ρόλοι Ιδιοκτήτης / Υπάλληλος / Πωλητής</li></ul></div>';
-  h+='<div class="pkg ent"><h3>🏢 Enterprise</h3><div class="tagline">Και εκτός μαντρών, για επιλεγμένα αυτοκίνητα.</div><div class="price">Setup από 7.900 €</div><div class="note">+ 249–399 €/μήνα · GPS/LTE tags + SIM χωριστά</div><ul><li>Όλα Pro</li><li>GPS/LTE tracker ή crowdsourced Bluetooth finder επιλεγμένα ακριβά αυτοκίνητα</li><li>Ζωντανή θέση εκτός μάντρας σε χάρτη</li><li>Ειδοποιήσεις κλοπής, δοκιμής, εκτός ζώνης/ώρας</li><li>Αναφορές, εξαγωγή δεδομένων, προτεραιότητα υποστήριξης</li></ul><div class="map-ph"><span class="map-label" style="left:12px;top:10px">🅿️ '+lotName("Α")+'</span><span class="map-label" style="right:12px;bottom:10px">🅿️ '+lotName("Β")+'</span><span class="map-pin" style="left:44%;top:38%">🚗 GPS · δοκιμή</span></div><p class="note">Χάρτης demo placeholder. Crowdsourced Bluetooth βρίσκει θέση μόνο όταν περάσουν συμβατά κινητά· ζωντανή διαδρομή θέλει GPS/LTE.</p></div>';}
-  h+='<div class="alert"><b>⏱ Όριο εκτός μάντρας</b><span>Αν αυτοκίνητο βγει και δεν μπει σε καμία μάντρα μέσα σε αυτό τον χρόνο, ηχητική + οπτική ειδοποίηση, feed και ιστορικό.</span><label class="f">Χρόνος ειδοποίησης<select id="outsideLimit"><option value="10">10 δευτερόλεπτα</option><option value="30">30 δευτερόλεπτα</option><option value="60">1 λεπτό</option><option value="300">5 λεπτά</option><option value="900">15 λεπτά</option><option value="1800">30 λεπτά</option><option value="3600">60 λεπτά</option></select></label></div>';
-  if(currentUser==="owner")h+='<div class="alert"><b>🅿️ Ονόματα μαντρών</b><span>Όνομα περιοχής για κάθε μάντρα/πύλη. Εσωτερικά IDs μένουν ίδια.</span><label class="f">Μάντρα 1<input id="lotNameA" maxlength="30" value="'+esc(lotName("Α"))+'"></label><label class="f">Μάντρα 2<input id="lotNameB" maxlength="30" value="'+esc(lotName("Β"))+'"></label><button class="btn btn-gold" id="saveLotNames">✓ Αποθήκευση ονομάτων</button></div>';
-  else h+='<div class="alert"><b>🅿️ Ονόματα μαντρών</b><span>'+lotLabel("Α")+' · '+lotLabel("Β")+'<br>Αλλαγή μόνο Ιδιοκτήτης.</span></div>';
-  h+='<div class="alert"><b>🏷️ Tags</b><span>Σύνολο '+S.tags.length+' · σε αυτοκίνητα '+(S.tags.length-free.length)+' · ελεύθερα '+free.length+(free.length?" ("+free.map(function(t){return t.id;}).join(", ")+")":"")+'<br>Όταν πουληθεί αυτοκίνητο, tag επιστρέφει και ξαναχρησιμοποιείται.</span></div>';
-  h+='<div class="alert"><b>👤 Ρόλοι</b><span>👑 Ιδιοκτήτης: όλα · 🧑‍🔧 Υπάλληλος: αναζήτηση/νέο αυτοκίνητο/κατάσταση, χωρίς πακέτα/διαγραφή · 💼 Πωλητής: μόνο ανάγνωση.<br>Συνδεδεμένος: <b>'+esc(roleName())+'</b></span></div>';
-  h+='<h2 class="sec">🗄️ Αρχείο πωλημένων</h2>';
-  h+=S.archive.length?S.archive.map(function(c){return '<div class="alert"><b>'+esc(c.model)+' · '+esc(c.color)+' '+c.year+'</b><span>VIN …'+esc(c.vin.slice(-6))+' · '+esc(c.folder)+'<br>'+esc(c.sold)+' · tag '+esc(c.tagFreed)+' ελευθερώθηκε</span></div>';}).join("")
-   :'<div class="empty">Κανένα πωλημένο ακόμα.</div>';
-  if(currentUser==="owner")h+='<button class="btn btn-dark" id="resetBtn">↺ Επαναφορά αρχικών δεδομένων</button>';
-  h+='<p class="note">RFID πύλες '+lotName("Α")+'/'+lotName("Β")+' καταγράφουν είσοδο/έξοδο, BLE δέκτες επιβεβαιώνουν μάντρα/ζώνη. Χωρίς πινακίδες, χωρίς QR, χωρίς GPS/SIM ανά αυτοκίνητο.</p>';
+  var free=S.tags.filter(function(tg){return !tg.carId;});
+  h+='<h2 class="sec">'+t("moreTitle")+'</h2>';
+  h+='<div class="alert"><b>👤 '+esc(roleName())+'</b><span>'+t(currentUser==="owner"?"accessOwner":currentUser==="employee"?"accessEmployee":"accessSeller")+'</span><button class="btn btn-dark" id="lockBtn">'+t("lockBtn")+'</button></div>';
+  h+='<div class="alert"><b>'+t("changePin")+'</b><span>'+t(currentUser==="owner"?"changePinOwnerDesc":"changePinOwnDesc")+'</span>'+(currentUser==="owner"?'<label class="f">'+t("roleLabel")+'<select id="pinRole"><option value="owner">👑 '+t("roleOwner")+'</option><option value="employee">🧑‍🔧 '+t("roleEmployee")+'</option><option value="seller">💼 '+t("roleSeller")+'</option></select></label>':'')+'<label class="f">'+t("newPin")+'<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="'+esc(t("fourDigits"))+'"></label><button class="btn btn-gold" id="changePinBtn">'+t("savePin")+'</button></div>';
+  h+='<div class="alert"><b>'+t("fingerTitle")+'</b><span>'+esc(t(S.webauthn[currentUser]?"fingerActive":"fingerSetupDesc",{role:roleName()}))+'</span><label class="f">'+t("currentPin")+'<input id="fingerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>'+(fingerMsg?'<span role="status">'+esc(t("fingerMsg_"+fingerMsg))+'</span>':'')+(S.webauthn[currentUser]?'<button class="btn btn-dark" id="fingerRemoveBtn">'+t("fingerDisable")+'</button>':'<button class="btn btn-gold" id="fingerSetupBtn">'+t("fingerEnable")+'</button>')+'</div>';
+  if(currentUser!=="owner")h+='<div class="alert"><b>'+t("packages")+'</b><span>'+t("packagesOwnerOnly")+'</span></div>';
+  if(currentUser==="owner"){h+='<h2 class="sec">'+t("packages")+'</h2><p class="note">'+t("packagesNote")+'</p>';
+  h+='<div class="pkg"><h3>Basic</h3><div class="tagline">'+t("basicTag")+'</div><div class="price">'+t("setupFrom",{p:"2.900 €"})+'</div><div class="note">'+t("basicNote")+'</div><ul><li>'+esc(t("basic1",{a:lotName("Α"),b:lotName("Β")}))+'</li><li>'+t("basic2")+'</li><li>'+t("basic3")+'</li><li>'+t("basic4")+'</li><li>'+t("basic5")+'</li></ul></div>';
+  h+='<div class="pkg"><h3>Plus</h3><div class="tagline">'+t("plusTag")+'</div><div class="price">Setup 3.900–5.900 €</div><div class="note">'+t("plusNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("plus2")+'</li><li>'+t("plus3")+'</li><li>'+t("plus4")+'</li></ul></div>';
+  h+='<div class="pkg pro"><h3>⭐ Pro</h3><div class="tagline">'+t("proTag")+'</div><div class="price">Setup 4.900–7.900 €</div><div class="note">'+t("proNote")+'</div><ul><li>'+t("allBasic")+'</li><li>'+t("pro2")+'</li><li>'+t("pro3")+'</li><li>'+t("pro4")+'</li><li>'+t("pro5")+'</li></ul></div>';
+  h+='<div class="pkg ent"><h3>🏢 Enterprise</h3><div class="tagline">'+t("entTag")+'</div><div class="price">'+t("setupFrom",{p:"7.900 €"})+'</div><div class="note">'+t("entNote")+'</div><ul><li>'+t("allPro")+'</li><li>'+t("ent2")+'</li><li>'+t("ent3")+'</li><li>'+t("ent4")+'</li><li>'+t("ent5")+'</li></ul><div class="map-ph"><span class="map-label" style="left:12px;top:10px">🅿️ '+esc(lotName("Α"))+'</span><span class="map-label" style="right:12px;bottom:10px">🅿️ '+esc(lotName("Β"))+'</span><span class="map-pin" style="left:44%;top:38%">'+t("gpsTest")+'</span></div><p class="note">'+t("mapNote")+'</p></div>';}
+  h+=outsideLimitCard();
+  if(currentUser==="owner")h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+t("lotNamesDesc")+'</span><label class="f">'+t("lot1")+'<input id="lotNameA" maxlength="30" value="'+esc(lotName("Α"))+'"></label><label class="f">'+t("lot2")+'<input id="lotNameB" maxlength="30" value="'+esc(lotName("Β"))+'"></label><button class="btn btn-gold" id="saveLotNames">'+t("saveNames")+'</button></div>';
+  else h+='<div class="alert"><b>'+t("lotNamesTitle")+'</b><span>'+esc(lotLabel("Α"))+' · '+esc(lotLabel("Β"))+'<br>'+t("changeOwnerOnly")+'</span></div>';
+  h+='<div class="alert"><b>'+t("tagsTitle")+'</b><span>'+t("tagsSummary",{total:S.tags.length,inCars:S.tags.length-free.length,free:free.length,list:free.length?" ("+free.map(function(tg){return tg.id;}).join(", ")+")":""})+'</span></div>';
+  h+='<div class="alert"><b>'+t("rolesTitle")+'</b><span>'+t("rolesDesc",{role:esc(roleName())})+'</span></div>';
+  h+='<h2 class="sec">'+t("archiveTitle")+'</h2>';
+  h+=S.archive.length?S.archive.map(function(c){return '<div class="alert"><b>'+esc(c.model)+' · '+esc(colorName(c.color))+' '+c.year+'</b><span>VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+'<br>'+esc(trStored(c.sold))+' · '+esc(t("tagFreed",{tag:c.tagFreed}))+'</span></div>';}).join("")
+   :'<div class="empty">'+t("noSold")+'</div>';
+  if(currentUser==="owner")h+='<button class="btn btn-dark" id="resetBtn">'+t("resetBtn")+'</button>';
+  h+='<p class="note">'+esc(t("techNote",{a:lotName("Α"),b:lotName("Β")}))+'</p>';
  }
  m.innerHTML=h;
  var q=document.getElementById("q");
@@ -568,44 +1136,44 @@ function render(){
  m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;render();});});
  var add=document.getElementById("addCarBtn");if(add)add.addEventListener("click",openAdd);
  var ol=document.getElementById("outsideLimit");
- if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title="Μόνο Ιδιοκτήτης αλλάζει όριο";ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast("⏱ Όριο εκτός: "+fmtDur(S.outsideLimitSec));checkOutside();});}
- var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn;S=seed();if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast("↺ Αρχικά δεδομένα επαναφέρθηκαν");});
+ if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title=t("onlyOwnerLimit");ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω")c.outsideAlerted=false;});save();render();toast(t("outsideLimitToast",{d:fmtDur(S.outsideLimitSec)}));checkOutside();});}
+ var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn;S=seed();if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";render();toast(t("resetDone"));});
  var lk=document.getElementById("lockBtn");if(lk)lk.addEventListener("click",lockApp);
  var cp=document.getElementById("changePinBtn");
  if(cp)cp.addEventListener("click",function(){
   var role=currentUser==="owner"?document.getElementById("pinRole").value:currentUser;
   var np=document.getElementById("newPin").value.trim();
-  if(!/^\d{4}$/.test(np)){alert("Το PIN πρέπει να είναι ακριβώς 4 ψηφία.");return;}
+  if(!/^\d{4}$/.test(np)){alert(t("pinMust4"));return;}
   var dup=["owner","employee","seller"].filter(function(r){return r!==role&&S.pins[r]===np;})[0];
-  if(dup){alert("Αυτό το PIN το έχει ήδη ο ρόλος "+ROLE_NAMES[dup]+". Διάλεξε άλλο.");return;}
+  if(dup){alert(t("pinTaken",{role:t("role"+dup.charAt(0).toUpperCase()+dup.slice(1))}));return;}
   S.pins[role]=np;save();updateRoleLine();render();
-  toast("✓ PIN "+ROLE_NAMES[role]+" άλλαξε");
+  toast(t("pinChanged",{role:t("role"+role.charAt(0).toUpperCase()+role.slice(1))}));
  });
  var fs=document.getElementById("fingerSetupBtn");
  if(fs)fs.addEventListener("click",async function(){
   var cur=document.getElementById("fingerPin");
-  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="Γράψε πρώτα το σωστό τρέχον PIN σου.";render();return;}
-  try{await registerFingerprint(currentUser);fingerMsg="✓ Το δακτυλικό ενεργοποιήθηκε. Στο επόμενο άνοιγμα θα ζητηθεί αυτόματα.";}
-  catch(e){fingerMsg="Δεν ενεργοποιήθηκε εδώ. Ίσως το κινητό/browser δεν το υποστηρίζει ή ακυρώθηκε. Το PIN δουλεύει κανονικά.";}
+  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="needPin";render();return;}
+  try{await registerFingerprint(currentUser);fingerMsg="enabled";}
+  catch(e){fingerMsg="notEnabled";}
   render();
  });
  var fr=document.getElementById("fingerRemoveBtn");
  if(fr)fr.addEventListener("click",function(){
   var cur=document.getElementById("fingerPin");
-  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="Γράψε πρώτα το σωστό τρέχον PIN σου.";render();return;}
-  delete S.webauthn[currentUser];save();fingerMsg="Το δακτυλικό απενεργοποιήθηκε.";render();
+  if(!cur||cur.value!==S.pins[currentUser]){fingerMsg="needPin";render();return;}
+  delete S.webauthn[currentUser];save();fingerMsg="disabled";render();
  });
  var sln=document.getElementById("saveLotNames");
  if(sln)sln.addEventListener("click",function(){
   var a=document.getElementById("lotNameA").value.trim(),b=document.getElementById("lotNameB").value.trim();
-  if(a.length<2||b.length<2){alert("Γράψε όνομα τουλάχιστον 2 χαρακτήρων για κάθε μάντρα.");return;}
-  if(a.toLowerCase()===b.toLowerCase()){alert("Οι δύο μάντρες χρειάζονται διαφορετικά ονόματα.");return;}
+  if(a.length<2||b.length<2){alert(t("lotNameMin"));return;}
+  if(a.toLowerCase()===b.toLowerCase()){alert(t("lotNameDiff"));return;}
   var oldA=lotName("Α"),oldB=lotName("Β");
-  function swap(t){if(typeof t!=="string")return t;return t.split(oldA).join("\u0001").split(oldB).join("\u0002").split("\u0001").join(a).split("\u0002").join(b);}
+  function swap(txt){if(typeof txt!=="string")return txt;return txt.split(oldA).join("\u0001").split(oldB).join("\u0002").split("\u0001").join(a).split("\u0002").join(b);}
   S.cars.forEach(function(c){c.last=swap(c.last);c.zone=swap(c.zone);if(c.hist)c.hist=c.hist.map(swap);});
   S.feed.forEach(function(f){f.x=swap(f.x);});
   S.notifs.forEach(function(n){n.title=swap(n.title);n.body=swap(n.body);});
-  S.lotNames={"Α":a,"Β":b};save();render();toast("✓ Μάντρες: "+a+" · "+b);
+  S.lotNames={"Α":a,"Β":b};save();applyStatic();render();toast(t("lotsSaved",{a:a,b:b}));
  });
 }
 function openSheet(html){document.getElementById("sheetCard").innerHTML=html;document.getElementById("sheet").classList.add("open");}
@@ -613,60 +1181,61 @@ function closeSheet(){document.getElementById("sheet").classList.remove("open");
 document.getElementById("sheet").addEventListener("click",function(e){if(e.target.id==="sheet")closeSheet();});
 function openCar(id){
  var c=S.cars.filter(function(x){return x.id===id;})[0];if(!c)return;
+ window._sheetCarId=id;
  var other=c.lot==="Α"?"Β":"Α";
- var tag=S.tags.filter(function(t){return t.id===c.tag;})[0];
+ var tag=S.tags.filter(function(tg){return tg.id===c.tag;})[0];
  openSheet(
   '<button class="close-x" onclick="closeSheet()">✕</button>'+
   '<div class="big-photo">'+carSvg(c.hex)+'</div>'+
-  '<h2>'+esc(c.model)+'</h2><div class="note">'+esc(c.color)+' · '+c.year+' · χωρίς πινακίδες</div>'+
-  '<div><span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?('Εκτός · Μετακίνηση '+lotName(c.transit.from)+'→'+lotName(c.transit.to)):c.lot==="Έξω"?"Έξω":(lotLabel(c.lot)+" · "+esc(c.zone)))+'</span> '+statusBadge(c)+'</div>'+(c.transit?'<div class="transit-bar"><i></i></div><div class="note">'+gateLabel(c.transit.from)+' κατέγραψε έξοδο. Αναμένεται είσοδος πύλη '+lotName(c.transit.to)+' + BLE επιβεβαίωση ζώνης.</div>':'')+
+  '<h2>'+esc(c.model)+'</h2><div class="note">'+esc(colorName(c.color))+' · '+c.year+' · '+t("carNoPlates")+'</div>'+
+  '<div><span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("outside"))+' · '+esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+'</div>'+(c.transit?'<div class="transit-bar"><i></i></div><div class="note">'+esc(t("transitNote",{from:gateLabel(c.transit.from),to:lotName(c.transit.to)}))+'</div>':'')+
   '<div class="kv">'+
    '<div><small>VIN</small><b>…'+esc(c.vin.slice(-6))+'</b></div>'+
-   '<div><small>Φάκελος</small><b>'+esc(c.folder)+'</b></div>'+
-   '<div><small>Tag κλειδιού</small><b>'+esc(c.tag)+(tag?" · 🔋 "+tag.battery+"%":"")+'</b></div>'+
-   (c.lot==='Έξω'?'<div><small>Εκτός μάντρας</small><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b></div>':'')+
-   '<div><small>BLE επιβεβαίωση</small><b>'+(c.bleMin==null?"— έξω":c.bleMin>720?"⚠ >24 ώρες":"πριν "+c.bleMin+" λεπτά")+'</b></div>'+
+   '<div><small>'+t("folderLabel")+'</small><b>'+esc(folderName(c.folder))+'</b></div>'+
+   '<div><small>'+t("keyTag")+'</small><b>'+esc(c.tag)+(tag?" · 🔋 "+tag.battery+"%":"")+'</b></div>'+
+   (c.lot==='Έξω'?'<div><small>'+t("outsideLotLabel")+'</small><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b></div>':'')+
+   '<div><small>'+t("bleConfirm")+'</small><b>'+(c.bleMin==null?t("bleOutside"):c.bleMin>720?t("bleOver24"):t("bleAgo",{n:c.bleMin}))+'</b></div>'+
   '</div>'+
-  '<div class="note">'+esc(c.last)+'</div>'+
+  '<div class="note">'+esc(trStored(c.last))+'</div>'+
   '<div class="gate-anim" id="gateAnim"></div>'+
   (currentUser!=="owner"
-    ? '<p class="note">'+(currentUser==="employee"?"🧑‍🔧 Υπάλληλος: μπορείς αλλαγή κατάστασης. Μετακίνηση/πώληση μόνο Ιδιοκτήτης/πύλες.":"👁️ Πωλητής: μόνο ανάγνωση.")+'</p>'
+    ? '<p class="note">'+t(currentUser==="employee"?"employeeCarNote":"sellerCarNote")+'</p>'
     : c.transit
-    ? '<button class="btn btn-dark" disabled>◷ Σε μετακίνηση '+lotName(c.transit.from)+' → '+lotName(c.transit.to)+'…</button>'
+    ? '<button class="btn btn-dark" disabled>'+esc(t("inTransitBtn",{from:lotName(c.transit.from),to:lotName(c.transit.to)}))+'</button>'
     : c.lot!=="Έξω"
-    ? '<button class="btn btn-gold" id="moveBtn">🚧 Μετακίνηση '+lotLabel(c.lot)+' → '+lotName(other)+'</button>'+
-      '<div class="row2"><button class="btn btn-dark" id="zoneBtn">📡 BLE: αλλαγή σειράς</button><button class="btn btn-dark" id="outBtn">🚗 Έξοδος για δοκιμή</button></div>'
-    : '<button class="btn btn-gold" id="backBtn">🚧 Επιστροφή '+lotLabel("Α")+'</button>')+
-  (can("status")?'<div class="row2"><button class="btn btn-dark" id="statusBtn">Κατάσταση: '+esc(c.status)+' ↻</button>'+(currentUser==="owner"?'<button class="btn btn-red" id="soldBtn">✓ Πουλήθηκε</button>':'<button class="btn btn-dark" disabled>Πουλήθηκε · μόνο Ιδιοκτήτης</button>')+'</div>':'')+
-  '<div class="hist"><h4>Ιστορικό κινήσεων</h4><ul>'+c.hist.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>'
+    ? '<button class="btn btn-gold" id="moveBtn">'+esc(t("moveBtn",{from:lotLabel(c.lot),to:lotName(other)}))+'</button>'+
+      '<div class="row2"><button class="btn btn-dark" id="zoneBtn">'+t("bleChangeRow")+'</button><button class="btn btn-dark" id="outBtn">'+t("exitTest")+'</button></div>'
+    : '<button class="btn btn-gold" id="backBtn">'+esc(t("returnTo",{lot:lotLabel("Α")}))+'</button>')+
+  (can("status")?'<div class="row2"><button class="btn btn-dark" id="statusBtn">'+esc(t("statusBtn",{status:statusName(c.status)}))+'</button>'+(currentUser==="owner"?'<button class="btn btn-red" id="soldBtn">'+t("soldBtn")+'</button>':'<button class="btn btn-dark" disabled>'+t("soldOnlyOwner")+'</button>')+'</div>':'')+
+  '<div class="hist"><h4>'+t("historyTitle")+'</h4><ul>'+c.hist.map(function(x){return '<li>'+esc(trStored(x))+'</li>';}).join("")+'</ul></div>'
  );
  var mv=document.getElementById("moveBtn");
  if(mv)mv.addEventListener("click",function(){startTransit(c,other);});
  var zb=document.getElementById("zoneBtn");
  if(zb)zb.addEventListener("click",function(){
    var n=parseInt(c.zone.replace(/\D/g,""),10)||1;n=n%3+1;c.zone="Σειρά "+n;c.bleMin=0;
-   c.last="BLE επιβεβαίωση "+lotLabel(c.lot)+" · μόλις τώρα";
-   c.hist.unshift("Σήμερα "+nowT()+" — BLE "+lotLabel(c.lot)+", "+c.zone+actorSuffix());
-   save();render();openCar(c.id);toast("📡 BLE ζώνη: "+lotLabel(c.lot)+", "+c.zone);
+   c.last="BLE επιβεβαίωση "+lotLabelCanon(c.lot)+" · μόλις τώρα";
+   c.hist.unshift("Σήμερα "+nowT()+" — BLE "+lotLabelCanon(c.lot)+", "+c.zone+actorSuffix());
+   save();render();openCar(c.id);toast(t("bleZoneToast",{lot:lotLabel(c.lot),zone:zoneName(c.zone)}));
  });
  var ob=document.getElementById("outBtn");
  if(ob)ob.addEventListener("click",function(){
-   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabel(c.lot)+": έξοδος, κατάσταση Δοκιμή"+actorSuffix());
+   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon(c.lot)+": έξοδος, κατάσταση Δοκιμή"+actorSuffix());
    var fromLot=c.lot;
-   c.lot="Έξω";c.outsideSince=Date.now();c.outsideAlerted=false;c.zone="Δοκιμή";c.status="Δοκιμή";c.bleMin=null;c.last=gateLabel(fromLot)+": έξοδος · σήμερα "+nowT()+" (δοκιμή)";
-   addFeed("🚧 "+c.model+" — βγήκε από "+lotLabel(fromLot)+" για δοκιμή");
+   c.lot="Έξω";c.outsideSince=Date.now();c.outsideAlerted=false;c.zone="Δοκιμή";c.status="Δοκιμή";c.bleMin=null;c.last=gateLabelCanon(fromLot)+": έξοδος · σήμερα "+nowT()+" (δοκιμή)";
+   addFeed("🚧 "+c.model+" — βγήκε από "+lotLabelCanon(fromLot)+" για δοκιμή");
    save();render();openCar(c.id);
    notify("🚧 Έξοδος πύλης "+lotName(fromLot),c.model+" · "+c.folder+" βγήκε για δοκιμή.",false);
    checkOutside();
  });
  var bb=document.getElementById("backBtn");
  if(bb)bb.addEventListener("click",function(){
-   c.lot="Α";c.outsideSince=null;c.outsideAlerted=false;c.zone="Σειρά 1";c.status="Διαθέσιμο";c.bleMin=0;c.last="Μπήκε "+lotLabel("Α")+" · σήμερα "+nowT();
-   c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabel("Α")+", Σειρά 1");
-   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabel("Α")+": είσοδος"+actorSuffix());
-   addFeed("🚧 "+c.model+" — μπήκε "+lotLabel("Α")+", Σειρά 1");
+   c.lot="Α";c.outsideSince=null;c.outsideAlerted=false;c.zone="Σειρά 1";c.status="Διαθέσιμο";c.bleMin=0;c.last="Μπήκε "+lotLabelCanon("Α")+" · σήμερα "+nowT();
+   c.hist.unshift("Σήμερα "+nowT()+" — 📡 BLE επιβεβαίωση "+lotLabelCanon("Α")+", Σειρά 1");
+   c.hist.unshift("Σήμερα "+nowT()+" — "+gateLabelCanon("Α")+": είσοδος"+actorSuffix());
+   addFeed("🚧 "+c.model+" — μπήκε "+lotLabelCanon("Α")+", Σειρά 1");
    save();render();openCar(c.id);
-   notify("✓ Άφιξη "+lotLabel("Α"),c.model+" · "+c.folder+" μπήκε "+lotLabel("Α")+", Σειρά 1. BLE επιβεβαιωμένο.",false);
+   notify("✓ Άφιξη "+lotLabelCanon("Α"),c.model+" · "+c.folder+" μπήκε "+lotLabelCanon("Α")+", Σειρά 1. BLE επιβεβαιωμένο.",false);
  });
  var stb=document.getElementById("statusBtn");if(stb)stb.addEventListener("click",function(){if(!can("status"))return;
    var order=["Διαθέσιμο","Κρατημένο","Συνεργείο"];
@@ -675,33 +1244,34 @@ function openCar(id){
    save();render();openCar(c.id);
  });
  var sob=document.getElementById("soldBtn");if(sob)sob.addEventListener("click",function(){if(currentUser!=="owner")return;
-   if(!confirm("Πουλήθηκε το "+c.model+";\nΤο tag "+c.tag+" θα ελευθερωθεί για επόμενο αυτοκίνητο."))return;
-   var t=S.tags.filter(function(x){return x.id===c.tag;})[0];if(t){t.carId=null;t.battery=100;}
+   if(!confirm(t("soldConfirm",{model:c.model,tag:c.tag})))return;
+   var tg=S.tags.filter(function(x){return x.id===c.tag;})[0];if(tg){tg.carId=null;tg.battery=100;}
    S.archive.unshift({id:c.id,model:c.model,color:c.color,year:c.year,vin:c.vin,folder:c.folder,sold:"Πουλήθηκε σήμερα "+nowT()+actorSuffix(),tagFreed:c.tag});
    S.cars=S.cars.filter(function(x){return x.id!==c.id;});
-   save();closeSheet();render();toast("✓ Πουλήθηκε · "+c.tag+" ελεύθερο για νέο αυτοκίνητο");
+   save();closeSheet();render();toast(t("soldToast",{tag:c.tag}));
  });
 }
 function openAdd(){
- if(!can("add")){toast("👁️ Μόνο ανάγνωση");return;}
- var free=S.tags.filter(function(t){return !t.carId;});
+ if(!can("add")){toast(t("readOnlyToast"));return;}
+ window._sheetCarId=null;
+ var free=S.tags.filter(function(tg){return !tg.carId;});
  openSheet(
   '<button class="close-x" onclick="closeSheet()">✕</button>'+
-  '<h2>＋ Νέο αυτοκίνητο</h2><div class="note">Εγγραφή μία φορά: στοιχεία + δέσιμο ελεύθερου tag κλειδιού.</div>'+
-  '<label class="f">Μάρκα / μοντέλο<input id="fModel" placeholder="π.χ. VW Golf"></label>'+
-  '<label class="f">Χρώμα<select id="fColor"><option>Μαύρο</option><option>Λευκό</option><option>Γκρι</option><option>Ασημί</option><option>Μπλε</option><option>Κόκκινο</option><option>Πράσινο</option></select></label>'+
-  '<div class="row2"><label class="f">Έτος<input id="fYear" type="number" value="2021"></label>'+
-  '<label class="f">Μάντρα<select id="fLot"><option value="Α">'+lotLabel("Α")+'</option><option value="Β">'+lotLabel("Β")+'</option></select></label></div>'+
-  '<label class="f">VIN<input id="fVin" placeholder="π.χ. WVWZZZ…123456"></label>'+
-  '<label class="f">Αριθμός φακέλου<input id="fFolder" placeholder="π.χ. Φ-1061"></label>'+
-  '<label class="f">Ελεύθερο tag<select id="fTag">'+(free.length?free.map(function(t){return '<option>'+t.id+'</option>';}).join(""):'<option value="">— κανένα ελεύθερο tag —</option>')+'</select></label>'+
-  '<button class="btn btn-green" id="saveCar">✓ Αποθήκευση + δέσιμο tag</button>'
+  '<h2>'+t("addTitle")+'</h2><div class="note">'+t("addNote")+'</div>'+
+  '<label class="f">'+t("brandModel")+'<input id="fModel" placeholder="'+esc(t("brandPh"))+'"></label>'+
+  '<label class="f">'+t("colorLabel")+'<select id="fColor">'+["Μαύρο","Λευκό","Γκρι","Ασημί","Μπλε","Κόκκινο","Πράσινο"].map(function(col){return '<option value="'+col+'">'+esc(colorName(col))+'</option>';}).join("")+'</select></label>'+
+  '<div class="row2"><label class="f">'+t("yearLabel")+'<input id="fYear" type="number" value="2021"></label>'+
+  '<label class="f">'+t("lotField")+'<select id="fLot"><option value="Α">'+esc(lotLabel("Α"))+'</option><option value="Β">'+esc(lotLabel("Β"))+'</option></select></label></div>'+
+  '<label class="f">VIN<input id="fVin" placeholder="'+esc(t("vinPh"))+'"></label>'+
+  '<label class="f">'+t("folderNum")+'<input id="fFolder" placeholder="'+esc(t("folderPh"))+'"></label>'+
+  '<label class="f">'+t("freeTag")+'<select id="fTag">'+(free.length?free.map(function(tg){return '<option>'+tg.id+'</option>';}).join(""):'<option value="">'+t("noFreeTag")+'</option>')+'</select></label>'+
+  '<button class="btn btn-green" id="saveCar">'+t("saveBind")+'</button>'
  );
  document.getElementById("saveCar").addEventListener("click",function(){
   var model=document.getElementById("fModel").value.trim();
   var tagId=document.getElementById("fTag").value;
-  if(!model){alert("Γράψε μάρκα/μοντέλο.");return;}
-  if(!tagId){alert("Κανένα ελεύθερο tag. Πούλησε/ελευθέρωσε ένα πρώτα.");return;}
+  if(!model){alert(t("enterModel"));return;}
+  if(!tagId){alert(t("noFreeTagAlert"));return;}
   var hexMap={"Μαύρο":"#2B2F33","Λευκό":"#E8ECEA","Γκρι":"#7C858C","Ασημί":"#C9CFD2","Μπλε":"#2E5FA3","Κόκκινο":"#A63A32","Πράσινο":"#3E6B4F"};
   var color=document.getElementById("fColor").value;
   var id="c"+Date.now();
@@ -709,14 +1279,15 @@ function openAdd(){
   var lot=document.getElementById("fLot").value;
   S.cars.unshift({id:id,model:model,color:color,hex:hexMap[color]||"#7C858C",year:parseInt(document.getElementById("fYear").value,10)||2021,
    vin:vin,folder:document.getElementById("fFolder").value.trim()||"Φ-νέο",lot:lot,zone:"Σειρά 1",status:"Διαθέσιμο",tag:tagId,bleMin:0,
-   last:"Εγγραφή + tag "+tagId+" · σήμερα "+nowT(),hist:["Σήμερα "+nowT()+" — Εγγραφή, tag "+tagId+" δέθηκε, "+lotLabel(lot)+" Σειρά 1"+actorSuffix()]});
-  var t=S.tags.filter(function(x){return x.id===tagId;})[0];if(t)t.carId=id;
-  save();closeSheet();tab="cars";lotFilter="Όλες";query="";render();toast("✓ "+model+" · "+tagId+" · "+lotLabel(lot));
+   last:"Εγγραφή + tag "+tagId+" · σήμερα "+nowT(),hist:["Σήμερα "+nowT()+" — Εγγραφή, tag "+tagId+" δέθηκε, "+lotLabelCanon(lot)+" Σειρά 1"+actorSuffix()]});
+  var tg=S.tags.filter(function(x){return x.id===tagId;})[0];if(tg)tg.carId=id;
+  save();closeSheet();tab="cars";lotFilter="Όλες";query="";render();toast(t("addedToast",{model:model,tag:tagId,lot:lotLabel(lot)}));
  });
 }
 document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;render();});});
 document.querySelectorAll("#keypad button").forEach(function(b){b.addEventListener("click",function(){pinKey(b.dataset.key);});});
-updateRoleLine();pinRender("");
+document.querySelectorAll(".lang-sel").forEach(function(sel){sel.addEventListener("change",function(){setLang(sel.value);});});
+applyStatic();pinRender("");
 render();scheduleAutoFingerprint();checkOutside();setInterval(checkOutside,1000);
 S.cars.forEach(function(c){if(c.transit){transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},4000);}});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
