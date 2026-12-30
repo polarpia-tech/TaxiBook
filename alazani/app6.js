@@ -1051,7 +1051,7 @@
       else if(/παραγγελ/.test(t))nav="orders";
       else if(/εγκρισ/.test(t))nav="approvals";
       else if(/(?:^|\s)αλλα(?![α-ω])|περισσοτερα/.test(t))nav="more";
-      else if(/σημερα|αρχικη/.test(t))nav="today";
+      else if(/σημερα|αρχικη/.test(t))nav="bookings";
     }
     if(nav)return {intent:"navigate",screen:nav};
     if(/(επαναλαβε|ξαναστειλε|ιδια παραγγελια|τελευταια παραγγελια)/.test(t)&&!/^παραγγελ/.test(t))
@@ -1263,13 +1263,13 @@
       if(stale.type==="supplierOrder"&&cmd.intent!=="supplierOrder")invalidateDraft();
     }
     if(cmd.intent==="navigate"){
-      var labels={today:"Σήμερα",bookings:"Κρατήσεις",orders:"Παραγγελίες",approvals:"Εγκρίσεις",more:"Άλλα"};
+      var labels={bookings:"Κρατήσεις",orders:"Παραγγελίες",approvals:"Εγκρίσεις",more:"Άλλα"};
       assistantReply("Ανοίγω "+labels[cmd.screen]+".");
       if(window.openOwnerTab)window.openOwnerTab(cmd.screen);
       return;
     }
     if(assistantContext==="orders"&&["approvals","occupancy","addReservation","closeDay","hours","reservations","shopInfo"].indexOf(cmd.intent)>-1){
-      assistantReply("Εδώ είμαι γραμματέας παραγγελιών: παραγγελίες και προμηθευτές μόνο. Για κρατήσεις, πληρότητα και εγκρίσεις πήγαινε «Σήμερα» και πάτα «Μίλα στον γραμματέα» εκεί.");
+      assistantReply("Εδώ είμαι γραμματέας παραγγελιών: παραγγελίες και προμηθευτές μόνο. Για κρατήσεις, πληρότητα και εγκρίσεις πήγαινε «Κρατήσεις» και πάτα «Γραμματέας» εκεί.");
       return;
     }
     if(cmd.intent==="orderProblem"){

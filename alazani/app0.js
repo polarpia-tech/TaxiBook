@@ -886,13 +886,12 @@ window.AlazaniTotals = getReservationTotals;
 function renderTotals(t, opts){
   opts = opts || {};
   t = t || getReservationTotals();
+  window._alazaniLastTotals = t;
   var summary = $("todaySummary");
   if (summary) summary.textContent =
-    "Σήμερα: " + t.todayConfirmed + (t.todayConfirmed === 1 ? " επιβεβαιωμένη" : " επιβεβαιωμένες") +
-    " · " + personsLabel(t.todayConfirmedPersons) + " επιβεβαιωμένα" +
-    (t.todayPending
-      ? " · " + t.todayPending + " για έγκριση (" + personsLabel(t.todayPendingPersons) + ")"
-      : " · καμία για έγκριση");
+    "Σήμερα " + t.todayTotal + (t.todayTotal === 1 ? " κράτηση" : " κρατήσεις") +
+    " · " + personsLabel(t.todayTotalPersons) +
+    " · Πληρότητα " + (window._alazaniOccPct == null ? "–" : window._alazaniOccPct) + "%";
   if ($("totRes")) $("totRes").textContent = t.todayConfirmed;
   if ($("totPersons")) $("totPersons").textContent = t.todayConfirmedPersons;
   if ($("totPending")) $("totPending").textContent = t.pendingAll;
@@ -979,7 +978,7 @@ window._lastRejected = null; /* legacy shape {r, idx} for app9 */
 function ensureApprovalChrome(){
   document.querySelectorAll("[data-approval-banner], .approval-banner").forEach(function(b){ b.remove(); });
   document.querySelectorAll(".app-panel").forEach(function(panel){
-    if (panel.getAttribute("data-panel") !== "today") {
+    if (panel.getAttribute("data-panel") !== "bookings") {
       panel.querySelectorAll("[data-undo-bar], .undo-bar").forEach(function(u){ u.remove(); });
       return;
     }
@@ -1442,7 +1441,7 @@ function resRow(r, i, showApprove, showActions){
 /* ---------- live occupancy (main room; lounge shown separately) ---------- */
 var OCC_CAP = 62, occLastPct = null;
 function renderOccupancy(){
-  var card = $("occCard"); if (!card) return;
+  var card = $("occCard");
   var now = new Date(), dow = now.getDay();
   var dur = STAY_MINUTES;
   var nowMin = now.getHours() * 60 + now.getMinutes(), demo = false;
@@ -1489,7 +1488,9 @@ function renderOccupancy(){
     chart.innerHTML = html;
     chart.setAttribute("aria-label", "Αναμενόμενη πληρότητα ανά μισάωρο: " + aria.join(", "));
   }
-  if (occLastPct !== null && occLastPct !== pct) {
+  window._alazaniOccPct = pct;
+  if (window._alazaniLastTotals) renderTotals(window._alazaniLastTotals, {emit: false});
+  if (card && occLastPct !== null && occLastPct !== pct) {
     card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
   }
   occLastPct = pct;
@@ -1579,6 +1580,11 @@ function renderRes(highlightIdx){
       bookingDayFilter = hd >= TODAY_ISO ? hd : "all";
   }
   renderBookingDayChips();
+  var bookingsHead = $("bookingsHeadTitle");
+  if (bookingsHead) bookingsHead.textContent = bookingDayFilter === "all" ? "Όλες οι κρατήσεις"
+    : bookingDayFilter === TODAY_ISO ? "Κρατήσεις σήμερα"
+    : bookingDayFilter === addDaysIso(TODAY_ISO, 1) ? "Κρατήσεις αύριο"
+    : "Κρατήσεις " + dateLabel(bookingDayFilter);
   var list = $("resList");
   if (list) {
     list.innerHTML = "";

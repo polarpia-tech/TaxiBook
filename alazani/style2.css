@@ -1823,3 +1823,22 @@ input[type="range"]{accent-color:var(--gold)}
 .chart,.kpi,.fact,.rule,.plan,.feat{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--radius-card)!important;box-shadow:var(--card-shadow)!important;color:var(--ink)}
 .chart small,.kpi small,.fact small,.rule small,.plan small,.feat small{color:var(--muted)!important}
 @media(max-height:760px){.oa-bigbtn{min-height:48px}.more-list{gap:7px}.orders-wrap{gap:8px}}
+
+/* v67 reservations first: same Premium Dark cards/fonts, only order/layout */
+.app-panel.bookings-first{gap:12px;padding:16px;overflow-y:auto!important;scrollbar-width:none}
+.app-panel.bookings-first::-webkit-scrollbar{display:none}
+.bookings-first .today-summary{margin:0;padding:12px 14px;font-size:13.92px;text-align:center}
+.bookings-first .booking-days{margin:0}
+.bookings-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 2px 0}
+.bookings-head h2{margin:0;font-size:1.0875rem}
+.bookings-head span{color:var(--muted);font-size:0.7656rem;font-weight:750}
+.bookings-first .reslist{padding-bottom:0}
+.bookings-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 8px}
+.bookings-actions .add-row{position:static;margin:0}
+.bookings-actions .add-row button{min-height:48px;padding:12px 18px}
+.voice-hero.secretary-small{width:auto;margin:0;padding:9px 16px 9px 10px;border-radius:999px;gap:9px}
+.voice-hero.secretary-small .voice-hero-mic{flex-basis:38px;width:38px;height:38px}
+.voice-hero.secretary-small .voice-hero-mic .lic{width:20px;height:20px}
+.voice-hero.secretary-small b{font-size:0.9135rem;white-space:nowrap}
+@media(max-height:760px){.app-panel.bookings-first{gap:10px;padding:13px 14px}}
+@media(max-width:380px){.bookings-actions{gap:8px}.bookings-actions .add-row button{padding:11px 13px}.voice-hero.secretary-small{padding-right:12px}}

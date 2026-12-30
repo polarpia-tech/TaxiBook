@@ -28,7 +28,7 @@
 
 <header class="topbar">
   <h1>Restaurant Alazani Valley <span class="demo-badge">demo</span></h1>
-  <span class="top-screen" id="appScreenTitle">Σήμερα</span>
+  <span class="top-screen" id="appScreenTitle">Κρατήσεις</span>
   <span class="clock" id="clock"></span>
   <div class="mode-switch" role="tablist" aria-label="Λειτουργία">
     <button type="button" role="tab" id="modeOwner" class="on" aria-selected="true">Ιδιοκτήτρια</button>
@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v66</div>
+    <div>AI Γραμματέας · Έκδοση demo v67</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -80,35 +80,26 @@
   <section class="appsec" id="ownerApp" hidden>
     <div class="app" id="app">
       <div class="app-body">
-        <section class="app-panel today" data-panel="today" aria-label="Σήμερα">
+        <section class="app-panel bookings-first" data-panel="bookings" aria-label="Κρατήσεις">
           <div class="shop-name owner-shop-name">Restaurant Alazani Valley</div>
           <div class="today-date" id="todayDate">Σήμερα</div>
-          <div class="occ" id="occCard">
-            <div class="occ-label"><span class="occ-dot" aria-hidden="true"></span> Ζωντανή πληρότητα
-              <small id="occNow">Τώρα —</small></div>
-            <div class="occ-big"><span id="occPct">–%</span></div>
-            <div class="occ-bar" id="occBar" role="img" aria-label="Μπάρα αναμενόμενης πληρότητας">
-              <i class="occ-conf" id="occConf"></i><i class="occ-pend" id="occPend"></i></div>
-            <div class="occ-free" id="occFree">ελεύθερες ~– θέσεις κύριας αίθουσας</div>
-            <div class="occ-meta"><span id="occBreak"></span><span id="occNext"></span></div>
-            <p class="occ-note">Πληρότητα κύριας αίθουσας (62) · Lounge 26 ξεχωριστά · πελάτες χωρίς κράτηση δεν μετριούνται</p>
-          </div>
-          <div class="today-summary" id="todaySummary">Σήμερα: — κρατήσεις</div>
+          <div class="today-summary reservations-summary" id="todaySummary">Σήμερα — κρατήσεις</div>
           <div class="next-block">
             <div class="next-label">Προς έγκριση</div>
             <div id="todayList"></div>
           </div>
-          <button type="button" class="voice-hero" data-screen="assistant" data-assistant-context="app"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Μίλα στον γραμματέα</b><small>Κρατήσεις, πληρότητα, εγκρίσεις, παραγγελίες</small></span><span aria-hidden="true">›</span></button>
-          <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoRejectBtn">Αναίρεση</button></div>
-        </section>
-        <section class="app-panel" data-panel="bookings" aria-label="Κρατήσεις" hidden>
           <div class="booking-days">
             <div class="booking-day-chips" id="bookingDayChips" role="tablist" aria-label="Ημέρα κρατήσεων"></div>
             <div class="booking-day-note">Ο αριθμός μετράει επιβεβαιωμένες + για έγκριση</div>
           </div>
+          <div class="bookings-head"><h2 id="bookingsHeadTitle">Κρατήσεις σήμερα</h2><span>κατά ώρα</span></div>
           <div class="reslist" id="resList"></div>
-                    <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
-                  </section>
+          <div class="bookings-actions">
+            <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
+            <button type="button" class="voice-hero secretary-small" data-screen="assistant" data-assistant-context="app" aria-label="Μίλα στον γραμματέα"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Γραμματέας</b></span></button>
+          </div>
+          <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoRejectBtn">Αναίρεση</button></div>
+        </section>
         <section class="app-panel" data-panel="manual" aria-label="Νέα κράτηση" hidden>
           <button type="button" class="screen-back" data-back>‹ Πίσω</button>
           <label class="oa-label" for="manualName">Όνομα πελάτη</label>
@@ -310,8 +301,7 @@
   </button>
 </div>
       <nav class="tabbar" role="tablist" aria-label="Καρτέλες εφαρμογής ιδιοκτήτριας">
-        <button type="button" class="tab on" role="tab" data-tab="today" aria-selected="true"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-home"></use></svg></span>Σήμερα</button>
-        <button type="button" class="tab" role="tab" data-tab="bookings" aria-selected="false"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-calendar"></use></svg></span>Κρατήσεις</button>
+        <button type="button" class="tab on" role="tab" data-tab="bookings" aria-selected="true"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-calendar"></use></svg></span>Κρατήσεις</button>
         <button type="button" class="tab" role="tab" data-tab="approvals" aria-selected="false"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-users"></use></svg></span>Εγκρίσεις<span class="tab-badge" id="approvalsBadge" hidden>0</span></button>
         <button type="button" class="tab" role="tab" data-tab="more" aria-selected="false" aria-label="Περισσότερα"><span class="tic"><svg class="lic" aria-hidden="true"><use href="#i-dots"></use></svg></span>Άλλα<span class="tab-badge" id="moreBadge" hidden>0</span></button>
       </nav>

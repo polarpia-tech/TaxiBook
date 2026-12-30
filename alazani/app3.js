@@ -1,17 +1,17 @@
 "use strict";
 /* ---------- separate screens: owner app + presentation mode ---------- */
 (function(){
-  var TITLES = {today:"Σήμερα", bookings:"Κρατήσεις", manual:"Νέα κράτηση", approvals:"Εγκρίσεις",
+  var TITLES = {bookings:"Κρατήσεις", manual:"Νέα κράτηση", approvals:"Εγκρίσεις",
     more:"Άλλα", orders:"Παραγγελίες", assistant:"Γραμματέας", charts:"Γραφήματα παραδείγματος",
     report:"Αναφορά", notifs:"Ειδοποιήσεις", closeDay:"Κλείσιμο ημερομηνίας", hours:"Ωράριο ημέρας",
     takeover:"Συνομιλία", pause:"Παύση"};
-  var PARENT = {today:"today", bookings:"bookings", manual:"bookings", approvals:"approvals",
-    more:"more", orders:"more", assistant:"today", charts:"more", report:"more", notifs:"more",
+  var PARENT = {bookings:"bookings", manual:"bookings", approvals:"approvals",
+    more:"more", orders:"more", assistant:"bookings", charts:"more", report:"more", notifs:"more",
     closeDay:"more", hours:"more", takeover:"more", pause:"more"};
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
-  var stack = ["today"];
+  var stack = ["bookings"];
   var chartsDone = false;
-  var currentScreen = "today";
+  var currentScreen = "bookings";
   var idleTimer = null;
   var IDLE_RETURN_MS = 20000;
 
@@ -29,7 +29,7 @@
   }
   function idleBlocked(){
     if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked) return true;
-    if (currentScreen === "today" || currentScreen === "assistant" ||
+    if (currentScreen === "bookings" || currentScreen === "assistant" ||
         currentScreen === "manual" || currentScreen === "orders") return true;
     var pin = document.getElementById("pinLock");
     var install = document.getElementById("installSheet");
@@ -55,11 +55,11 @@
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = null;
     if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked ||
-        currentScreen === "today") return;
+        currentScreen === "bookings") return;
     idleTimer = setTimeout(function(){
       idleTimer = null;
       if (idleBlocked()) { scheduleIdleReturn(); return; }
-      goTab("today");
+      goTab("bookings");
     }, IDLE_RETURN_MS);
   }
   ["pointerdown","touchstart","wheel","keydown","input","focusin"].forEach(function(type){
@@ -118,7 +118,7 @@
     var title = document.getElementById("appScreenTitle");
     if (title) title.textContent = TITLES[id] || "";
     if (id === "charts") renderCharts();
-    if (["today","bookings","approvals","notifs","orders"].indexOf(id) > -1 && window.stopApprovalAlert) window.stopApprovalAlert();
+    if (["bookings","approvals","notifs","orders"].indexOf(id) > -1 && window.stopApprovalAlert) window.stopApprovalAlert();
     if (id === "notifs" && window.markNotifsSeen) window.markNotifsSeen();
     if (OA_SCREENS[id] && typeof OA !== "undefined") { OA.tab = id; oaRender(); }
     scheduleIdleReturn();
@@ -130,11 +130,11 @@
   function goTab(id){ stack = [id]; show(id); }
   function goBack(){
     if (stack.length > 1) stack.pop();
-    else if (currentScreen !== "today") stack = ["today"];
+    else if (currentScreen !== "bookings") stack = ["bookings"];
     show(stack[stack.length - 1]);
   }
   window.ownerGoBack = goBack;
-  window.ownerCanGoBack = function(){ return stack.length > 1 || currentScreen !== "today"; };
+  window.ownerCanGoBack = function(){ return stack.length > 1 || currentScreen !== "bookings"; };
   window.ownerCurrentScreen = function(){ return currentScreen; };
 
   function openPres(id){
@@ -162,16 +162,17 @@
     bo.setAttribute("aria-selected", mode === "owner" ? "true" : "false");
     bp.setAttribute("aria-selected", mode === "customer" ? "true" : "false");
     if (mode === "customer") openPres("home");
-    if (mode === "owner" && window.ownerUnlocked) goTab("today");
+    if (mode === "owner" && window.ownerUnlocked) goTab("bookings");
     window.scrollTo(0, 0);
     scheduleIdleReturn();
   }
   window.setAppMode = setMode;
   window.openOwnerScreen = function(id){
-    if (["today","bookings","approvals","more"].indexOf(id) > -1) { setMode("owner"); goTab(id); return; }
+    if (id === "today") id = "bookings";
+    if (["bookings","approvals","more"].indexOf(id) > -1) { setMode("owner"); goTab(id); return; }
     setMode("owner"); openScreen(id);
   };
-  window.openOwnerTab = function(id){ setMode("owner"); goTab(id); };
+  window.openOwnerTab = function(id){ if (id === "today") id = "bookings"; setMode("owner"); goTab(id); };
   /* Called by app8 on PIN unlock / lock so navigation resets cleanly. */
   window.onOwnerUnlocked = function(){
     document.body.setAttribute("data-mode", "owner");
@@ -180,10 +181,10 @@
     var bo = document.getElementById("modeOwner"), bp = document.getElementById("modePres");
     bo.classList.add("on"); bp.classList.remove("on");
     bo.setAttribute("aria-selected","true"); bp.setAttribute("aria-selected","false");
-    goTab("today");
+    goTab("bookings");
   };
   window.onOwnerLocked = function(){
-    stack = ["today"]; currentScreen = "today";
+    stack = ["bookings"]; currentScreen = "bookings";
     if (idleTimer) clearTimeout(idleTimer);
     var form = document.getElementById("pinChangeForm");
     if (form) form.hidden = true;
@@ -352,5 +353,5 @@
     setTimeout(function(){ addBtn.disabled = false; }, 600);
   });
 
-  show("today");
+  show("bookings");
 })();
