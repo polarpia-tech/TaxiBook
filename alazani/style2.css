@@ -1853,11 +1853,11 @@ body:has(#ownerApp:not([hidden]) .app-panel.bookings-first:not([hidden])) .tabba
 body:has(#ownerApp:not([hidden]) .app-panel.bookings-first:not([hidden])) .tabbar .tab .tic .lic{width:20px;height:20px}
 .app-panel.bookings-first{position:relative;gap:7px;padding:10px 12px 8px}
 .bookings-first .owner-shop-name{font-size:20px;line-height:1.08;padding-right:118px}
-.bookings-first .today-date{position:absolute;top:11px;right:12px;max-width:110px;font-size:11.5px;line-height:1.25;text-align:right}
+.bookings-first .today-date{position:absolute;top:13px;right:12px;max-width:110px;font-size:11.5px;line-height:1.25;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bookings-first .today-summary{padding:7px 10px;border-radius:14px;font-size:12.5px;line-height:1.25;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bookings-first .next-block{padding:9px 10px;border-radius:18px}
 .bookings-first .next-label{display:inline-flex;margin:0 0 6px;padding:3px 8px;border-radius:999px;background:rgba(244,184,74,.18);font-size:11px;line-height:1.25;letter-spacing:.03em}
-.bookings-first .next-block .res{display:flex;align-items:flex-start;gap:8px;padding:0!important}
+.bookings-first .next-block .res{display:flex;align-items:flex-start;gap:8px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .bookings-first .next-block .res .time{order:2;min-width:48px;font-size:18px;line-height:1.2;text-align:right;color:var(--gold)!important}
 .bookings-first .next-block .res .who{order:1}
 .bookings-first .next-block .res .who b{font-size:15px;line-height:1.2}
