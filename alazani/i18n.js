@@ -252,7 +252,7 @@
     var style = document.createElement("style");
     style.textContent =
       ".lang-select{background:#14231b;color:#f7f3ea;border:1.5px solid var(--line,#46584d);" +
-      "border-radius:999px;padding:6px 8px;font:inherit;font-size:.85rem;min-height:36px;cursor:pointer}" +
+      "border-radius:999px;padding:6px 8px;font:inherit;font-size:0.7395rem;min-height:36px;cursor:pointer}" +
       ".lang-field{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0}" +
       ".topbar .lang-select{margin-left:2px}" +
       ".customer-tools .lang-select{margin-left:auto}" +
