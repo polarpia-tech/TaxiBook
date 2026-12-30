@@ -1,0 +1,17 @@
+{
+  "name": "Μπουρμπουάρ Test",
+  "short_name": "Μπουρμπουάρ",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#07130e",
+  "theme_color": "#07130e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
