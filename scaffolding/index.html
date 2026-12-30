@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
-<meta name="theme-color" content="#07110d">
+<meta name="theme-color" content="#111114">
 <title>ScaffoldPro Demo</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#07110d;--card:#102019;--card2:#16281e;--line:#294536;--txt:#f4f7f4;--mut:#a9bcae;--gold:#d9a94e;--green:#35d07f;--red:#ff6b5e;--blue:#62b6ff}
-html,body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#173626 0,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overscroll-behavior-y:none}
+:root{--bg:#111114;--card:#202027;--card2:#26262e;--line:#3d3d46;--txt:#f7f7f8;--mut:#b9b9c2;--gold:#ffd21f;--green:#35d07f;--red:#ff6b5e;--blue:#62b6ff}
+html,body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#332d08 0,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overscroll-behavior-y:none}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea,select{user-select:text;-webkit-user-select:text}
 button{font:inherit;cursor:pointer}
@@ -25,31 +25,31 @@ select.lang{background:var(--card2);color:var(--txt);border:1px solid var(--line
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--txt);padding:16px 12px;text-align:left;min-height:96px}
 .tile .ic{font-size:27px;display:block;margin-bottom:7px}.tile b{display:block}.tile span{color:var(--mut);font-size:12px}
-.btn{border:0;border-radius:14px;padding:13px 15px;background:var(--gold);color:#171106;font-weight:800;width:100%}
-.btn.green{background:var(--green);color:#04150b}.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn{border:0;border-radius:14px;padding:13px 15px;background:var(--gold);color:#171400;font-weight:800;width:100%}
+.btn.green{background:var(--green);color:#171400}.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
 .btn.red{background:#3a1714;color:#ffb3ab;border:1px solid #6e2b25}.btn:disabled{opacity:.45}
 .row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.row .shrink{flex:0 0 auto}
 label{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px}
-input,textarea,select.inp{width:100%;background:#0a1711;color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px}
+input,textarea,select.inp{width:100%;background:#17171c;color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px}
 textarea{min-height:74px;resize:vertical}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:9px 13px}
-.chip.on{background:var(--gold);color:#171106;border-color:var(--gold);font-weight:800}
-.badge{display:inline-block;border-radius:999px;padding:4px 9px;background:#1d3527;color:#b9f4d2;font-size:12px;font-weight:700}
+.chip.on{background:var(--gold);color:#171400;border-color:var(--gold);font-weight:800}
+.badge{display:inline-block;border-radius:999px;padding:4px 9px;background:#383008;color:#ffe680;font-size:12px;font-weight:700}
 .badge.warn{background:#3a2c10;color:#ffd98a}.badge.bad{background:#3a1714;color:#ffb3ab}.badge.blue{background:#12314a;color:#bfe3ff}
 .listitem{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:18px;padding:15px;margin:0 0 10px}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.kv:last-child{border-bottom:0}
 .total{font-size:21px;font-weight:900;color:var(--gold)}
-nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,20,14,.96);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(12px)}
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(17,17,20,.96);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(12px)}
 nav.bottom button{background:transparent;border:0;color:var(--mut);border-radius:14px;padding:7px 2px;font-size:11px}
 nav.bottom button .ic{display:block;font-size:21px;line-height:1.1}
-nav.bottom button.on{background:#1d3527;color:var(--txt);font-weight:800}
+nav.bottom button.on{background:#383008;color:var(--txt);font-weight:800}
 .lockwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px}
 .lock{width:min(430px,100%);text-align:center}
 .pinDots{font-size:34px;letter-spacing:12px;min-height:48px;color:var(--gold)}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .keys button{aspect-ratio:1.35;border-radius:17px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:25px;font-weight:800}
-.keys button:active{background:#244331}
+.keys button:active{background:#3a3a42}
 .fpbtn{display:flex;align-items:center;justify-content:center;gap:9px}
 .fpbtn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
@@ -60,11 +60,11 @@ nav.bottom button.on{background:#1d3527;color:var(--txt);font-weight:800}
 input[type=checkbox]{width:23px;height:23px;accent-color:var(--green)}
 .alert{border:1px solid #6e5518;background:#2b2110;color:#ffe2a1;border-radius:15px;padding:12px;margin:0 0 12px}
 .danger{border-color:#6e2b25;background:#2b1210;color:#ffc4bd}
-.quotePaper{background:#fff;color:#152018;border-radius:8px;padding:22px;margin:0 0 12px}
-.quotePaper .mut{color:#5b6a60}.quotePaper .kv{border-color:#e2e8e3}.quotePaper .total{color:#152018}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#e9f7ee;color:#102019;border-radius:999px;padding:11px 16px;font-weight:800;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+.quotePaper{background:#fff;color:#1b1b20;border-radius:8px;padding:22px;margin:0 0 12px}
+.quotePaper .mut{color:#666670}.quotePaper .kv{border-color:#e5e5e8}.quotePaper .total{color:#1b1b20}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#fff3a6;color:#202027;border-radius:999px;padding:11px 16px;font-weight:800;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center}
 .hidden{display:none!important}.mt{margin-top:12px}.mb{margin-bottom:12px}.center{text-align:center}
-.progress{height:9px;background:#0a1711;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green)}
+.progress{height:9px;background:#17171c;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green)}
 @media print{body{background:#fff}nav.bottom,header.top,.noprint{display:none!important}#app{max-width:none;padding:0}.card{box-shadow:none;border:0;background:#fff;color:#000}.quotePaper{padding:0}}
 </style>
 </head>
@@ -82,7 +82,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LANGS=["de","el","ru","en"];
 const L={
 appSub:["Gerüstbau · Messen · Angebot · Baustelle","Σκαλωσιές · Μέτρηση · Προσφορά · Εργοτάξιο","Леса · Замер · Смета · Объект","Scaffolding · Measure · Quote · Site"],
-demo:["Demo v2 · Daten nur auf diesem Gerät","Demo v2 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v2 · данные только на этом устройстве","Demo v2 · data only on this device"],
+demo:["Demo v3 · Daten nur auf diesem Gerät","Demo v3 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v3 · данные только на этом устройстве","Demo v3 · data only on this device"],
 enterPin:["PIN eingeben","Βάλε PIN","Введите PIN","Enter PIN"],demoPin:["Demo-PIN: 1234","Demo PIN: 1234","Демо PIN: 1234","Demo PIN: 1234"],
 wrongPin:["Falscher PIN","Λάθος PIN","Неверный PIN","Wrong PIN"],unlockFp:["Mit Fingerabdruck entsperren","Ξεκλείδωμα με αποτύπωμα","Разблокировать отпечатком","Unlock with fingerprint"],
 rights:["Alle Rechte vorbehalten","Με επιφύλαξη παντός δικαιώματος","Все права защищены","All rights reserved"],
@@ -180,7 +180,7 @@ priceRiseAlert:["Preisanstieg Rechnung","Αύξηση τιμής τιμολογ�
 currentPin:["Aktueller PIN","Τρέχων PIN","Текущий PIN","Current PIN"],newPin:["Neuer PIN (4–8 Ziffern)","Νέος PIN (4–8 ψηφία)","Новый PIN (4–8 цифр)","New PIN (4–8 digits)"],
 changePin:["PIN ändern","Αλλαγή PIN","Изменить PIN","Change PIN"],setupFp:["Fingerabdruck einrichten","Ρύθμιση αποτυπώματος","Настроить отпечаток","Set up fingerprint"],
 fpReady:["Fingerabdruck aktiv","Αποτύπωμα ενεργό","Отпечаток активен","Fingerprint active"],fpFail:["Fingerabdruck nicht möglich — PIN nutzen","Αποτύπωμα δεν έγινε — χρησιμοποίησε PIN","Отпечаток недоступен — используйте PIN","Fingerprint unavailable — use PIN"],
-install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v2 Demo","Έκδοση v2 demo","Версия v2 демо","Version v2 demo"],
+install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v3 Demo","Έκδοση v3 demo","Версия v3 демо","Version v3 demo"],
 search:["Suchen…","Αναζήτηση…","Поиск…","Search…"],required:["Kunde und mindestens eine Seite mit Länge/Höhe nötig.","Χρειάζεται πελάτης και τουλάχιστον μία πλευρά με μήκος/ύψος.","Нужен клиент и хотя бы одна сторона с длиной/высотой.","Customer and at least one side with length/height required."]
 };
 let lang=localStorage.getItem("scaff_lang")||"el";
@@ -314,7 +314,7 @@ ${c.discount?`<div class="kv"><span>${t("discount")}</span><span>−${money(c.di
 <div class="kv"><span class="total">${t("total")}</span><span class="total">${money(c.total)}</span></div>
 <div class="mut small mt">⚠️ ${t("examplePrices")}</div>`}
 function vMeasure(){if(!editing)editing=blankProject();const p=editing;
-const sides=p.sides.map((s,i)=>`<div class="card" style="background:#0d1d14"><div class="row"><b>${t("side")} ${"ABCD"[i]}</b><span class="shrink"><input type="checkbox" ${s.on?"checked":""} onchange="setEditBool('sides.${i}.on',this.checked)"></span></div>
+const sides=p.sides.map((s,i)=>`<div class="card" style="background:#1b1b20"><div class="row"><b>${t("side")} ${"ABCD"[i]}</b><span class="shrink"><input type="checkbox" ${s.on?"checked":""} onchange="setEditBool('sides.${i}.on',this.checked)"></span></div>
 ${s.on?`<div class="grid2"><div>${field(t("length"),inp(`sides.${i}.length`,s.length,"number",'inputmode="decimal" step="0.1" min="0"'))}</div>
 <div>${field(t("height"),inp(`sides.${i}.height`,s.height,"number",'inputmode="decimal" step="0.1" min="0"'))}</div></div>
 <div class="mut small mt">${fmt(num(s.length)*num(s.height),1)} m² · ${Math.ceil(num(s.height)/2)||0} ${t("levels")} · ${Math.ceil(num(s.length)/2.57)||0} ${t("bays")}</div>`:""}</div>`).join("");
@@ -405,7 +405,7 @@ ${invDraft?invDraftHtml():""}</div>
 <div class="chips">${filters.map(f=>`<button class="chip ${invFilter===f[0]?"on":""}" onclick="invFilter='${f[0]}';render()">${f[1]}</button>`).join("")}</div>
 ${list.map(invCard).join("")||`<div class="card mut">${t("noItems")}</div>`}
 <div class="alert">${t("realSending")}</div>`}
-function invDraftHtml(){const d=invDraft,tot=invoiceTotals(d);return `<div class="card mt" style="background:#0d1d14"><h3>✨ ${t("simulatedExtraction")}</h3>
+function invDraftHtml(){const d=invDraft,tot=invoiceTotals(d);return `<div class="card mt" style="background:#1b1b20"><h3>✨ ${t("simulatedExtraction")}</h3>
 ${d.photo?`<img src="${d.photo}" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px">`:""}
 <div class="grid2"><div>${field(t("supplier"),`<input value="${esc(d.supplier)}" oninput="invDraft.supplier=this.value">`)}</div>
 <div>${field(t("invoiceNo"),`<input value="${esc(d.number)}" oninput="invDraft.number=this.value">`)}</div>
