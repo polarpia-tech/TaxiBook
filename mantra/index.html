@@ -33,6 +33,7 @@ main{flex:1;padding:6px 16px 16px;overflow-y:auto}
 .lot .zones{color:var(--muted);font-size:.82rem;line-height:1.45}
 .sticky-tools{position:sticky;top:-6px;z-index:6;background:var(--bg);padding:8px 0 0;margin:-6px -2px 0}
 .list-count{color:var(--muted);font-size:.86rem;font-weight:700;margin:2px 0 10px}
+#carListStart{scroll-margin-top:138px}
 .more-btn{width:100%;padding:14px;border-radius:16px;background:var(--raise);color:var(--text);font-weight:900;margin:2px 0 12px;border:1px solid rgba(255,255,255,.1)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -201,7 +202,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v20 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v21 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -247,7 +248,7 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",gatesOfflineShort:"{n} πύλες offline",liveNow:"Ζωντανά",lastMoveSec:"τελευταία κίνηση πριν {n} δευτ.",lastMoveMin:"τελευταία κίνηση πριν {n} λεπ.",lastMoveAt:"τελευταία κίνηση {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} δεν απαντάει. Τελευταία σύνδεση {when}. Έλεγχος ρεύμα / ίντερνετ / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ξανασυνδέθηκε. Η ειδοποίηση offline έσβησε αυτόματα.",lastConnNow:"τελευταία σύνδεση μόλις τώρα",lastConnSec:"τελευταία σύνδεση πριν {n} δευτ.",lastConnMin:"τελευταία σύνδεση πριν {n} λεπ.",lastConnAt:"τελευταία σύνδεση {t}",gateSimTitle:"🚧 Προσομοίωση πύλης (demo)",gateSimDesc:"Δοκίμασε τι γίνεται αν μια πύλη πέσει offline: κόκκινο pulse, ειδοποίηση και τελευταία σύνδεση. Μόλις ξαναγίνει online, η ειδοποίηση σβήνει μόνη της.",simMakeOffline:"Κάνε {gate} offline",simMakeOnline:"Κάνε {gate} online",openMore:"Άνοιξε Άλλα",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v20 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+footer:"Έκδοση v21 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
 lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
@@ -349,7 +350,7 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",gatesOfflineShort:"{n} Tore offline",liveNow:"Live",lastMoveSec:"letzte Bewegung vor {n} Sek.",lastMoveMin:"letzte Bewegung vor {n} Min.",lastMoveAt:"letzte Bewegung {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} antwortet nicht. Letzte Verbindung {when}. Strom / Internet / Gateway prüfen.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ist wieder verbunden. Die Offline-Meldung wurde automatisch gelöscht.",lastConnNow:"letzte Verbindung gerade eben",lastConnSec:"letzte Verbindung vor {n} Sek.",lastConnMin:"letzte Verbindung vor {n} Min.",lastConnAt:"letzte Verbindung {t}",gateSimTitle:"🚧 Tor-Simulation (Demo)",gateSimDesc:"Teste, was passiert, wenn ein Tor offline geht: roter Puls, Meldung und letzte Verbindung. Sobald es wieder online ist, löscht sich die Meldung von selbst.",simMakeOffline:"{gate} offline schalten",simMakeOnline:"{gate} online schalten",openMore:"Mehr öffnen",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v20 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+footer:"Version v21 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
 lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
@@ -451,7 +452,7 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",gatesOfflineShort:"{n} ворот офлайн",liveNow:"В реальном времени",lastMoveSec:"последнее движение {n} сек. назад",lastMoveMin:"последнее движение {n} мин. назад",lastMoveAt:"последнее движение в {t}",gateOfflineAlert:"⚠ {gate} офлайн",gateOfflineBody:"{gate} не отвечает. Последнее подключение {when}. Проверьте питание / интернет / шлюз.",gateOnlineAlert:"✓ {gate} онлайн",gateOnlineBody:"{gate} снова подключены. Уведомление об офлайне снято автоматически.",lastConnNow:"последнее подключение только что",lastConnSec:"последнее подключение {n} сек. назад",lastConnMin:"последнее подключение {n} мин. назад",lastConnAt:"последнее подключение в {t}",gateSimTitle:"🚧 Симуляция ворот (демо)",gateSimDesc:"Проверьте, что происходит, когда ворота уходят офлайн: красный пульс, уведомление и последнее подключение. Как только они снова онлайн, уведомление снимается само.",simMakeOffline:"Сделать {gate} офлайн",simMakeOnline:"Сделать {gate} онлайн",openMore:"Открыть «Ещё»",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v20 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+footer:"Версия v21 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
 lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
@@ -553,7 +554,7 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",gatesOfflineShort:"{n} gates offline",liveNow:"Live",lastMoveSec:"last movement {n} sec ago",lastMoveMin:"last movement {n} min ago",lastMoveAt:"last movement {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} is not responding. Last connection {when}. Check power / internet / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} reconnected. The offline alert cleared automatically.",lastConnNow:"last connection just now",lastConnSec:"last connection {n} sec ago",lastConnMin:"last connection {n} min ago",lastConnAt:"last connection {t}",gateSimTitle:"🚧 Gate simulation (demo)",gateSimDesc:"Try what happens if a gate goes offline: red pulse, alert and last connection. As soon as it is back online, the alert clears by itself.",simMakeOffline:"Make {gate} offline",simMakeOnline:"Make {gate} online",openMore:"Open More",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v20 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+footer:"Version v21 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
 lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
@@ -1212,6 +1213,7 @@ function setGateOnline(id,online){
 function outsideLimitCard(){
  return '<div class="alert"><b>'+t("outsideLimitTitle")+'</b><span>'+t("outsideLimitDesc")+'</span><label class="f">'+t("notifyAfter")+'<select id="outsideLimit">'+outsideOptions()+'</select></label></div>';
 }
+function scrollToCarList(){requestAnimationFrame(function(){var el=document.getElementById("carListStart");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});}
 function render(){
  updateRoleLine();
  var m=document.getElementById("main"),h="";
@@ -1243,6 +1245,7 @@ function render(){
      S.feed.slice(0,5).map(function(f){return '<li><b>'+esc(f.t)+'</b> '+esc(trStored(f.x))+'</li>';}).join("")+'</ul></div>';
   var list=S.cars.filter(matches).map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return carPriority(a.c)-carPriority(b.c)||a.i-b.i;}).map(function(x){return x.c;});
   var shown=list.slice(0,visibleCars);
+  h+='<div id="carListStart"></div>';
   if(list.length)h+='<div class="list-count">'+esc(t("showingCars",{shown:shown.length,total:list.length}))+'</div>';
   h+=list.length?shown.map(carCard).join(""):'<div class="empty">'+t("noCarsMatch")+'</div>';
   if(list.length>shown.length)h+='<button class="more-btn" id="moreCarsBtn">'+esc(t("moreCars",{n:list.length-shown.length}))+'</button>';
@@ -1288,10 +1291,10 @@ function render(){
  m.querySelectorAll("[data-car]").forEach(function(b){b.addEventListener("click",function(){openCar(b.dataset.car);});});
  m.querySelectorAll("[data-gate-toggle]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.gateToggle;setGateOnline(id,!gateState(id).online);});});
  m.querySelectorAll("[data-open-more]").forEach(function(b){b.addEventListener("click",function(){navigateTab("more");});});
- m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);visibleCars=15;render();});});
- m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";visibleCars=15;render();});});
- m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");window.scrollTo(0,0);});});
- m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");window.scrollTo(0,0);});});
+ m.querySelectorAll("[data-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=(lotFilter===b.dataset.lot?"Όλες":b.dataset.lot);zoneFilter="Όλες";visibleCars=15;render();scrollToCarList();});});
+ m.querySelectorAll("[data-lotf]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.lotf;zoneFilter="Όλες";visibleCars=15;render();if(lotFilter==="Α"||lotFilter==="Β")scrollToCarList();});});
+ m.querySelectorAll("[data-open-lot]").forEach(function(b){b.addEventListener("click",function(){lotFilter=b.dataset.openLot;zoneFilter="Όλες";statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");scrollToCarList();});});
+ m.querySelectorAll("[data-open-row]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.openRow.split("|");lotFilter=p[0];zoneFilter=p[1];statusFilter="Όλα";query="";visibleCars=15;navigateTab("cars");scrollToCarList();});});
  m.querySelectorAll("[data-clear-zone]").forEach(function(b){b.addEventListener("click",function(){zoneFilter="Όλες";visibleCars=15;render();});});
  m.querySelectorAll("[data-statusf]").forEach(function(b){b.addEventListener("click",function(){statusFilter=b.dataset.statusf;visibleCars=15;render();});});
  var mc=document.getElementById("moreCarsBtn");if(mc)mc.addEventListener("click",function(){visibleCars+=15;render();});
