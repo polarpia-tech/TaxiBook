@@ -44,11 +44,13 @@ nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min
 nav.bottom button{background:transparent;border:0;color:var(--mut);border-radius:14px;padding:7px 2px;font-size:11px}
 nav.bottom button .ic{display:block;font-size:21px;line-height:1.1}
 nav.bottom button.on{background:#383008;color:var(--txt);font-weight:800}
-.lockwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px}
-.lock{width:min(430px,100%);text-align:center}
-.pinDots{font-size:34px;letter-spacing:12px;min-height:48px;color:var(--gold)}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.keys button{aspect-ratio:1.35;border-radius:17px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:25px;font-weight:800}
+.lockwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+.lock{width:min(390px,100%);text-align:center;margin:auto}
+.lock .card{margin:10px 0;padding:14px 16px 16px}.lock h1{font-size:30px}.lock .logoIcon{width:64px;height:64px;border-radius:18px}.lockLang{display:flex;justify-content:flex-end;margin-bottom:2px}.lockFoot{line-height:1.45}
+.pinDots{font-size:30px;letter-spacing:10px;min-height:40px;color:var(--gold);line-height:1.25}.pinMsg{min-height:20px;color:#ffb3ab;font-size:13px;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:9px;margin:10px auto 12px}
+.keys button{width:64px;height:64px;aspect-ratio:1;border-radius:17px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:25px;font-weight:800}
+.keys button:disabled{opacity:.38}.lock.shake{animation:lockShake .32s}@keyframes lockShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@media(max-height:700px){.lock .logoIcon{width:50px;height:50px}.lock h1{font-size:26px}.keys{grid-template-columns:repeat(3,56px);gap:7px}.keys button{width:56px;height:56px;font-size:22px}.pinDots{min-height:34px;font-size:26px}}
 .keys button:active{background:#3a3a42}
 .fpbtn{display:flex;align-items:center;justify-content:center;gap:9px}
 .fpbtn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
@@ -82,9 +84,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LANGS=["de","el","ru","en"];
 const L={
 appSub:["Gerüstbau · Messen · Angebot · Baustelle","Σκαλωσιές · Μέτρηση · Προσφορά · Εργοτάξιο","Леса · Замер · Смета · Объект","Scaffolding · Measure · Quote · Site"],
-demo:["Demo v3 · Daten nur auf diesem Gerät","Demo v3 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v3 · данные только на этом устройстве","Demo v3 · data only on this device"],
-enterPin:["PIN eingeben","Βάλε PIN","Введите PIN","Enter PIN"],demoPin:["Demo-PIN: 1234","Demo PIN: 1234","Демо PIN: 1234","Demo PIN: 1234"],
-wrongPin:["Falscher PIN","Λάθος PIN","Неверный PIN","Wrong PIN"],unlockFp:["Mit Fingerabdruck entsperren","Ξεκλείδωμα με αποτύπωμα","Разблокировать отпечатком","Unlock with fingerprint"],
+demo:["Demo v4 · Daten nur auf diesem Gerät","Demo v4 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v4 · данные только на этом устройстве","Demo v4 · data only on this device"],
+enterPin:["PIN eingeben","Βάλε PIN","Введите PIN","Enter PIN"],
+wrongPin:["Falscher PIN","Λάθος PIN","Неверный PIN","Wrong PIN"],pinWait:["Zu viele Versuche — {s} s warten","Πολλές προσπάθειες — περίμενε {s} δευτ.","Слишком много попыток — подождите {s} с","Too many attempts — wait {s}s"],fpSetupHint:["Fingerabdruck zuerst in Mehr → PIN / Fingerabdruck einrichten","Ρύθμισε πρώτα το αποτύπωμα στο Άλλα → PIN / Αποτύπωμα","Сначала настройте отпечаток: Ещё → PIN / Отпечаток","Set up fingerprint first in More → PIN / Fingerprint"],unlockFp:["Mit Fingerabdruck entsperren","Ξεκλείδωμα με αποτύπωμα","Разблокировать отпечатком","Unlock with fingerprint"],
 rights:["Alle Rechte vorbehalten","Με επιφύλαξη παντός δικαιώματος","Все права защищены","All rights reserved"],
 today:["Heute","Σήμερα","Сегодня","Today"],sites:["Baustellen","Εργοτάξια","Объекты","Sites"],newMeasure:["Neue Messung","Νέα μέτρηση","Новый замер","New measurement"],
 offers:["Angebote","Προσφορές","Сметы","Quotes"],materials:["Material","Υλικά","Материалы","Materials"],reminders:["Erinnerungen","Υπενθυμίσεις","Напоминания","Reminders"],
@@ -180,7 +182,7 @@ priceRiseAlert:["Preisanstieg Rechnung","Αύξηση τιμής τιμολογ�
 currentPin:["Aktueller PIN","Τρέχων PIN","Текущий PIN","Current PIN"],newPin:["Neuer PIN (4–8 Ziffern)","Νέος PIN (4–8 ψηφία)","Новый PIN (4–8 цифр)","New PIN (4–8 digits)"],
 changePin:["PIN ändern","Αλλαγή PIN","Изменить PIN","Change PIN"],setupFp:["Fingerabdruck einrichten","Ρύθμιση αποτυπώματος","Настроить отпечаток","Set up fingerprint"],
 fpReady:["Fingerabdruck aktiv","Αποτύπωμα ενεργό","Отпечаток активен","Fingerprint active"],fpFail:["Fingerabdruck nicht möglich — PIN nutzen","Αποτύπωμα δεν έγινε — χρησιμοποίησε PIN","Отпечаток недоступен — используйте PIN","Fingerprint unavailable — use PIN"],
-install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v3 Demo","Έκδοση v3 demo","Версия v3 демо","Version v3 demo"],
+install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v4 Demo","Έκδοση v4 demo","Версия v4 демо","Version v4 demo"],
 search:["Suchen…","Αναζήτηση…","Поиск…","Search…"],required:["Kunde und mindestens eine Seite mit Länge/Höhe nötig.","Χρειάζεται πελάτης και τουλάχιστον μία πλευρά με μήκος/ύψος.","Нужен клиент и хотя бы одна сторона с длиной/высотой.","Customer and at least one side with length/height required."]
 };
 let lang=localStorage.getItem("scaff_lang")||"el";
@@ -211,7 +213,7 @@ try{DB=JSON.parse(localStorage.getItem("scaff_db_v1")||"null")}catch(e){DB=null}
 if(!DB||!Array.isArray(DB.projects)){const p=exampleProjects();DB={projects:p,invoices:exampleInvoices(p),prices:{...DEF_PRICES},pinHash:"",fpId:"",messages:[],readNotifs:[],package:"plus"};saveDB()}
 DB.prices={...DEF_PRICES,...DB.prices};DB.invoices=DB.invoices||[];DB.messages=DB.messages||[];DB.readNotifs=DB.readNotifs||[];DB.package=DB.package||"plus";
 function saveDB(){try{localStorage.setItem("scaff_db_v1",JSON.stringify(DB))}catch(e){toast("Storage full / Speicher voll")}}
-let view="today",selectedId=DB.projects[0]?.id||"",editing=null,siteFilter="all",invFilter="all",msgDraft=null,unlocked=false,pinEntry="",installPrompt=null;
+let view="today",selectedId=DB.projects[0]?.id||"",editing=null,siteFilter="all",invFilter="all",msgDraft=null,unlocked=false,pinEntry="",pinFails=0,pinLockedUntil=0,pinMsg="",pinShake=false,installPrompt=null;
 let navStack=[];
 function calc(p,prices=DB.prices){let area=0,levels=0,bays=0,bayLevels=0,totalLength=0,maxLevels=0;
 for(const s of p.sides){if(!s.on)continue;const len=num(s.length),h=num(s.height);if(len<=0||h<=0)continue;area+=len*h;totalLength+=len;const lv=Math.max(1,Math.ceil(h/2)),by=Math.max(1,Math.ceil(len/2.57));levels+=lv;bays+=by;bayLevels+=lv*by;maxLevels=Math.max(maxLevels,lv)}
@@ -251,12 +253,12 @@ function header(){const un=unreadCount();return `<header class="top"><div class=
 function bottomNav(){const items=[["today","🏠",t("today")],["sites","🏗️",t("sites")],["measure","📐",t("newMeasure")],["offers","🧾",t("offers")],["more","☰",t("more")]];
 return `<nav class="bottom">${items.map(i=>`<button class="${view===i[0]||(i[0]==="more"&&["materials","reminders","invoices","messages","notifications","prices","security","packages"].includes(view))?"on":""}" onclick="go('${i[0]}')"><span class="ic">${i[1]}</span>${i[2]}</button>`).join("")}</nav>`}
 function render(){document.documentElement.lang=lang;const root=$("#root");
-if(!unlocked){root.innerHTML=`<div class="lockwrap"><div class="lock"><div class="row" style="justify-content:flex-end"><span class="shrink">${langSelect()}</span></div>
-<img src="icon.svg" style="width:82px;height:82px;border-radius:22px" alt=""><h1 style="font-size:32px;margin-top:10px">ScaffoldPro</h1><div class="sub">${t("appSub")}</div>
-<div class="card mt"><h2>${t("enterPin")}</h2><div class="pinDots">${"●".repeat(pinEntry.length)||"○○○○"}</div><div class="mut small">${t("demoPin")}</div>
-<div class="keys">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?`<span></span>`:`<button onclick="pinKey('${k}')">${k}</button>`).join("")}</div>
-${DB.fpId?`<button class="btn ghost fpbtn" onclick="fpUnlock()">${FP_SVG}${t("unlockFp")}</button>`:""}</div>
-<div class="mut small">© 2026 Pavlos Michailidis Bacarrat<br>${t("rights")} · ${t("version")}</div></div></div>`;return}
+if(!unlocked){const wait=Math.max(0,Math.ceil((pinLockedUntil-Date.now())/1000));root.innerHTML=`<div class="lockwrap"><div class="lock ${pinShake?"shake":""}"><div class="lockLang">${langSelect()}</div>
+<img class="logoIcon" src="icon.svg" alt=""><h1>ScaffoldPro</h1><div class="sub">${t("appSub")}</div>
+<div class="card"><h2>${t("enterPin")}</h2><div class="pinDots">${"●".repeat(pinEntry.length)||"○○○○"}</div><div class="pinMsg">${wait?t("pinWait",{s:wait}):pinMsg}</div>
+<div class="keys">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?`<span></span>`:`<button ${wait?"disabled":""} onclick="pinKey('${k}')" aria-label="${k}">${k}</button>`).join("")}</div>
+<button class="btn ghost fpbtn" onclick="fpUnlock()">${FP_SVG}${t("unlockFp")}</button></div>
+<div class="mut small lockFoot">© 2026 Pavlos Michailidis Bacarrat<br>${t("rights")} · ${t("version")}</div></div></div>`;pinShake=false;return}
 let body="";
 if(view==="today")body=vToday();else if(view==="sites")body=vSites();else if(view==="measure")body=vMeasure();else if(view==="offers")body=vOffers();
 else if(view==="materials")body=vMaterials();else if(view==="reminders")body=vReminders();else if(view==="invoices")body=vInvoices();
@@ -267,9 +269,9 @@ window.scrollTo(0,0)}
 function go(v,push=true){if(push&&view!==v){navStack.push(view);history.pushState({v},"","#"+v)}view=v;render()}
 window.addEventListener("popstate",()=>{if(!unlocked)return;if(msgDraft){msgDraft=null;render();return}const prev=navStack.pop();if(prev){view=prev;render()}});
 async function hashPin(pin){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("scaff:"+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "plain:"+pin}}
-async function pinKey(k){if(k==="⌫"){pinEntry=pinEntry.slice(0,-1);render();return}if(pinEntry.length>=8)return;pinEntry+=k;render();
-const expected=DB.pinHash||await hashPin("1234");if(await hashPin(pinEntry)===expected){unlocked=true;pinEntry="";history.replaceState({v:"today"},"","#today");render();if(unreadCount())beep()}
-else if(pinEntry.length>=4&&!DB.pinHash){toast(t("wrongPin"));pinEntry="";setTimeout(render,250)}else if(pinEntry.length===8){toast(t("wrongPin"));pinEntry="";setTimeout(render,250)}}
+async function pinKey(k){if(Date.now()<pinLockedUntil)return;pinMsg="";if(k==="⌫"){pinEntry=pinEntry.slice(0,-1);render();return}if(pinEntry.length>=8)return;pinEntry+=k;render();
+const expected=DB.pinHash||await hashPin("1234"),need=DB.pinHash?(DB.pinLen||8):4;if(await hashPin(pinEntry)===expected){unlocked=true;pinEntry="";pinFails=0;pinMsg="";if(!DB.pinLen){DB.pinLen=need;saveDB()}history.replaceState({v:"today"},"","#today");render();if(unreadCount())beep()}
+else if(pinEntry.length>=need){pinFails++;pinEntry="";pinShake=true;if(pinFails>=3){pinFails=0;pinLockedUntil=Date.now()+8000;pinMsg="";render();const tick=setInterval(()=>{if(unlocked||Date.now()>=pinLockedUntil){clearInterval(tick);if(!unlocked)render()}else render()},1000)}else{pinMsg=t("wrongPin");render()}}}
 function statusBadge(s){const cls=s==="ready"||s==="paid"?"":s==="quote"?"warn":s==="extension"?"blue":"";return `<span class="badge ${cls}">${t(s==="quote"?"quoteSt":s)}</span>`}
 function projectCard(p){const c=calc(p);return `<button class="listitem" onclick="openProject('${p.id}')"><div class="row"><b>${esc(p.customer||"—")}</b><span class="shrink">${statusBadge(p.status)}</span></div>
 <div class="mut small">${esc(p.address||"")}</div><div class="row small mt"><span>${fmt(c.area,1)} m² · ${c.maxLevels} ${t("levels")}</span><span style="text-align:right"><b>${money(c.total)}</b></span></div>
@@ -491,7 +493,7 @@ function vMore(){const tiles=[["materials","🧱",t("materials")],["invoices","�
 return `<div class="grid2">${tiles.map(x=>`<button class="tile" onclick="go('${x[0]}')"><span class="ic">${x[1]}</span><b>${x[2]}</b></button>`).join("")}</div>
 <div class="card mt"><button class="btn ghost" onclick="loadExamples()">${t("examples")}</button>
 ${installPrompt?`<button class="btn mt" onclick="installApp()">${t("install")}</button>`:""}
-<button class="btn ghost mt" onclick="unlocked=false;pinEntry='';render()">🔒 ${t("lock")}</button>
+<button class="btn ghost mt" onclick="unlocked=false;pinEntry='';pinMsg='';render()">🔒 ${t("lock")}</button>
 <button class="btn red mt" onclick="resetDemo()">${t("reset")}</button></div>
 <div class="alert">⚠️ ${t("safety")}</div>`}
 function loadExamples(){const p=exampleProjects();DB.projects=[...p,...DB.projects];DB.invoices=[...exampleInvoices(p),...DB.invoices];selectedId=p[0].id;saveDB();toast(t("saved"));go("today")}
@@ -520,22 +522,21 @@ function vSecurity(){return `<div class="card"><h2>🔐 ${t("security")}</h2>
 ${field(t("currentPin"),`<input id="curPin" type="password" inputmode="numeric" maxlength="8">`)}
 ${field(t("newPin"),`<input id="newPin" type="password" inputmode="numeric" maxlength="8">`)}
 <button class="btn mt" onclick="changePin()">${t("changePin")}</button>
-<button class="btn ghost fpbtn mt" onclick="setupFp()">${FP_SVG}${DB.fpId?t("fpReady"):t("setupFp")}</button>
-<div class="mut small mt">${t("demoPin")}</div></div>`}
+<button class="btn ghost fpbtn mt" onclick="setupFp()">${FP_SVG}${DB.fpId?t("fpReady"):t("setupFp")}</button></div>`}
 async function changePin(){const cur=$("#curPin").value,nw=$("#newPin").value;
 const expected=DB.pinHash||await hashPin("1234");
 if(await hashPin(cur)!==expected||!/^\d{4,8}$/.test(nw)){toast(t("wrongPin"));return}
-DB.pinHash=await hashPin(nw);saveDB();toast(t("saved"));render()}
+DB.pinHash=await hashPin(nw);DB.pinLen=nw.length;saveDB();toast(t("saved"));render()}
 function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")}
 function fromB64url(s){s=s.replaceAll("-","+").replaceAll("_","/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function setupFp(){try{if(!window.PublicKeyCredential)throw 0;
+async function setupFp(){try{const cur=$("#curPin")?.value||"",expected=DB.pinHash||await hashPin("1234");if(await hashPin(cur)!==expected){toast(t("wrongPin"));return}if(!window.PublicKeyCredential)throw 0;
 const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
 rp:{name:"ScaffoldPro"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Owner"},
 pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"preferred"},timeout:60000}});
 DB.fpId=b64url(cred.rawId);saveDB();toast(t("fpReady"));render()}catch(e){toast(t("fpFail"))}}
-async function fpUnlock(){try{const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+async function fpUnlock(){if(!DB.fpId){pinMsg=t("fpSetupHint");render();return}try{const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
 allowCredentials:[{type:"public-key",id:fromB64url(DB.fpId)}],userVerification:"preferred",timeout:60000}});
-if(!cred)throw 0;unlocked=true;pinEntry="";render()}catch(e){toast(t("fpFail"))}}
+if(!cred)throw 0;unlocked=true;pinEntry="";pinFails=0;pinMsg="";render()}catch(e){pinMsg=t("fpFail");render()}}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
