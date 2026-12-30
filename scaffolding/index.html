@@ -82,7 +82,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LANGS=["de","el","ru","en"];
 const L={
 appSub:["Gerüstbau · Messen · Angebot · Baustelle","Σκαλωσιές · Μέτρηση · Προσφορά · Εργοτάξιο","Леса · Замер · Смета · Объект","Scaffolding · Measure · Quote · Site"],
-demo:["Demo v1 · Daten nur auf diesem Gerät","Demo v1 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v1 · данные только на этом устройстве","Demo v1 · data only on this device"],
+demo:["Demo v2 · Daten nur auf diesem Gerät","Demo v2 · δεδομένα μόνο σε αυτή τη συσκευή","Демо v2 · данные только на этом устройстве","Demo v2 · data only on this device"],
 enterPin:["PIN eingeben","Βάλε PIN","Введите PIN","Enter PIN"],demoPin:["Demo-PIN: 1234","Demo PIN: 1234","Демо PIN: 1234","Demo PIN: 1234"],
 wrongPin:["Falscher PIN","Λάθος PIN","Неверный PIN","Wrong PIN"],unlockFp:["Mit Fingerabdruck entsperren","Ξεκλείδωμα με αποτύπωμα","Разблокировать отпечатком","Unlock with fingerprint"],
 rights:["Alle Rechte vorbehalten","Με επιφύλαξη παντός δικαιώματος","Все права защищены","All rights reserved"],
@@ -90,7 +90,13 @@ today:["Heute","Σήμερα","Сегодня","Today"],sites:["Baustellen","Ε�
 offers:["Angebote","Προσφορές","Сметы","Quotes"],materials:["Material","Υλικά","Материалы","Materials"],reminders:["Erinnerungen","Υπενθυμίσεις","Напоминания","Reminders"],
 more:["Mehr","Άλλα","Ещё","More"],invoices:["Rechnungen","Τιμολόγια","Счета","Invoices"],messages:["Kundennachrichten","Μηνύματα πελάτη","Сообщения клиенту","Customer messages"],
 notifications:["Benachrichtigungen","Ειδοποιήσεις","Уведомления","Notifications"],prices:["Preise / Einstellungen","Τιμές / Ρυθμίσεις","Цены / Настройки","Prices / Settings"],
-security:["PIN / Fingerabdruck","PIN / Αποτύπωμα","PIN / Отпечаток","PIN / Fingerprint"],examples:["Beispiele laden","Φόρτωση παραδειγμάτων","Загрузить примеры","Load examples"],
+security:["PIN / Fingerabdruck","PIN / Αποτύπωμα","PIN / Отпечаток","PIN / Fingerprint"],
+packages:["Pakete","Πακέτα","Пакеты","Packages"],perMonth:["/ Monat","/ μήνα","/ месяц","/ month"],
+currentPackage:["Aktuelles Paket","Τρέχον πακέτο","Текущий пакет","Current package"],
+choosePackage:["Paket wählen (Demo)","Επιλογή πακέτου (demo)","Выбрать пакет (демо)","Choose package (demo)"],
+packageChosen:["Paket ausgewählt (Demo)","Επιλέχθηκε πακέτο (demo)","Пакет выбран (демо)","Package chosen (demo)"],
+friendPilot:["Freund-Pilot: 19 €/Monat · Einrichtung 0 €","Pilot φίλου: 19 €/μήνα · εγκατάσταση 0 €","Пилот для друга: 19 €/месяц · настройка 0 €","Friend pilot: €19/month · setup €0"],
+setupNote:["Einrichtung andere Firmen: 199–499 € einmalig, je nach Preisen/Materialliste. Preise netto zzgl. MwSt. Demo-Auswahl, keine Zahlung.","Εγκατάσταση άλλες εταιρείες: 199–499 € μία φορά, ανάλογα τιμές/λίστα υλικών. Τιμές καθαρές + ΦΠΑ. Επιλογή demo, χωρίς πληρωμή.","Настройка для других фирм: 199–499 € один раз, в зависимости от цен/списка материалов. Цены без НДС. Демо-выбор, без оплаты.","Setup for other companies: €199–499 one-off, depending on prices/material list. Prices net + VAT. Demo choice, no payment."],examples:["Beispiele laden","Φόρτωση παραδειγμάτων","Загрузить примеры","Load examples"],
 reset:["Demo zurücksetzen","Επαναφορά demo","Сбросить демо","Reset demo"],lock:["Sperren","Κλείδωμα","Заблокировать","Lock"],
 activeSites:["Aktive Baustellen","Ενεργά εργοτάξια","Активные объекты","Active sites"],openQuotes:["Offene Angebote","Ανοιχτές προσφορές","Открытые сметы","Open quotes"],
 dueSoon:["Fällig / bald","Λήγουν / σύντομα","Срок / скоро","Due / soon"],unpaid:["Unbezahlt","Απλήρωτα","Не оплачено","Unpaid"],
@@ -174,7 +180,7 @@ priceRiseAlert:["Preisanstieg Rechnung","Αύξηση τιμής τιμολογ�
 currentPin:["Aktueller PIN","Τρέχων PIN","Текущий PIN","Current PIN"],newPin:["Neuer PIN (4–8 Ziffern)","Νέος PIN (4–8 ψηφία)","Новый PIN (4–8 цифр)","New PIN (4–8 digits)"],
 changePin:["PIN ändern","Αλλαγή PIN","Изменить PIN","Change PIN"],setupFp:["Fingerabdruck einrichten","Ρύθμιση αποτυπώματος","Настроить отпечаток","Set up fingerprint"],
 fpReady:["Fingerabdruck aktiv","Αποτύπωμα ενεργό","Отпечаток активен","Fingerprint active"],fpFail:["Fingerabdruck nicht möglich — PIN nutzen","Αποτύπωμα δεν έγινε — χρησιμοποίησε PIN","Отпечаток недоступен — используйте PIN","Fingerprint unavailable — use PIN"],
-install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v1 Demo","Έκδοση v1 demo","Версия v1 демо","Version v1 demo"],
+install:["App installieren","Εγκατάσταση εφαρμογής","Установить приложение","Install app"],version:["Version v2 Demo","Έκδοση v2 demo","Версия v2 демо","Version v2 demo"],
 search:["Suchen…","Αναζήτηση…","Поиск…","Search…"],required:["Kunde und mindestens eine Seite mit Länge/Höhe nötig.","Χρειάζεται πελάτης και τουλάχιστον μία πλευρά με μήκος/ύψος.","Нужен клиент и хотя бы одна сторона с длиной/высотой.","Customer and at least one side with length/height required."]
 };
 let lang=localStorage.getItem("scaff_lang")||"el";
@@ -202,8 +208,8 @@ items:[{name:"Gerüstbelag 2,57 m",qty:30,expected:30,unit:"Stk.",price:16.2},{n
 items:[{name:"Gerüstbau / Standzeit",qty:1,expected:1,unit:"Pauschal",price:4200}],vat:19}]}
 let DB;
 try{DB=JSON.parse(localStorage.getItem("scaff_db_v1")||"null")}catch(e){DB=null}
-if(!DB||!Array.isArray(DB.projects)){const p=exampleProjects();DB={projects:p,invoices:exampleInvoices(p),prices:{...DEF_PRICES},pinHash:"",fpId:"",messages:[],readNotifs:[]};saveDB()}
-DB.prices={...DEF_PRICES,...DB.prices};DB.invoices=DB.invoices||[];DB.messages=DB.messages||[];DB.readNotifs=DB.readNotifs||[];
+if(!DB||!Array.isArray(DB.projects)){const p=exampleProjects();DB={projects:p,invoices:exampleInvoices(p),prices:{...DEF_PRICES},pinHash:"",fpId:"",messages:[],readNotifs:[],package:"plus"};saveDB()}
+DB.prices={...DEF_PRICES,...DB.prices};DB.invoices=DB.invoices||[];DB.messages=DB.messages||[];DB.readNotifs=DB.readNotifs||[];DB.package=DB.package||"plus";
 function saveDB(){try{localStorage.setItem("scaff_db_v1",JSON.stringify(DB))}catch(e){toast("Storage full / Speicher voll")}}
 let view="today",selectedId=DB.projects[0]?.id||"",editing=null,siteFilter="all",invFilter="all",msgDraft=null,unlocked=false,pinEntry="",installPrompt=null;
 let navStack=[];
@@ -243,7 +249,7 @@ const FP_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a3 3 0 
 function header(){const un=unreadCount();return `<header class="top"><div class="logo"><img src="icon.svg" alt=""><div><h1>ScaffoldPro</h1><div class="sub">${t("appSub")}<br>${t("demo")}</div></div></div>
 <div>${langSelect()}<button class="chip" style="margin-top:7px;width:100%" onclick="go('notifications')">🔔 ${un?`<b>${un}</b>`:""}</button></div></header>`}
 function bottomNav(){const items=[["today","🏠",t("today")],["sites","🏗️",t("sites")],["measure","📐",t("newMeasure")],["offers","🧾",t("offers")],["more","☰",t("more")]];
-return `<nav class="bottom">${items.map(i=>`<button class="${view===i[0]||(i[0]==="more"&&["materials","reminders","invoices","messages","notifications","prices","security"].includes(view))?"on":""}" onclick="go('${i[0]}')"><span class="ic">${i[1]}</span>${i[2]}</button>`).join("")}</nav>`}
+return `<nav class="bottom">${items.map(i=>`<button class="${view===i[0]||(i[0]==="more"&&["materials","reminders","invoices","messages","notifications","prices","security","packages"].includes(view))?"on":""}" onclick="go('${i[0]}')"><span class="ic">${i[1]}</span>${i[2]}</button>`).join("")}</nav>`}
 function render(){document.documentElement.lang=lang;const root=$("#root");
 if(!unlocked){root.innerHTML=`<div class="lockwrap"><div class="lock"><div class="row" style="justify-content:flex-end"><span class="shrink">${langSelect()}</span></div>
 <img src="icon.svg" style="width:82px;height:82px;border-radius:22px" alt=""><h1 style="font-size:32px;margin-top:10px">ScaffoldPro</h1><div class="sub">${t("appSub")}</div>
@@ -255,7 +261,7 @@ let body="";
 if(view==="today")body=vToday();else if(view==="sites")body=vSites();else if(view==="measure")body=vMeasure();else if(view==="offers")body=vOffers();
 else if(view==="materials")body=vMaterials();else if(view==="reminders")body=vReminders();else if(view==="invoices")body=vInvoices();
 else if(view==="messages")body=vMessages();else if(view==="notifications")body=vNotifications();else if(view==="prices")body=vPrices();
-else if(view==="security")body=vSecurity();else if(view==="quote")body=vQuote();else body=vMore();
+else if(view==="security")body=vSecurity();else if(view==="packages")body=vPackages();else if(view==="quote")body=vQuote();else body=vMore();
 root.innerHTML=`<div id="app">${header()}${body}<div class="mut small center mt">© 2026 Pavlos Michailidis Bacarrat · ${t("version")}</div></div>${bottomNav()}`;
 window.scrollTo(0,0)}
 function go(v,push=true){if(push&&view!==v){navStack.push(view);history.pushState({v},"","#"+v)}view=v;render()}
@@ -481,7 +487,7 @@ const perm=await Notification.requestPermission();if(perm!=="granted")throw 0;
 const reg=await navigator.serviceWorker.ready;await reg.showNotification("ScaffoldPro",{body:t("pushOk"),icon:"icon.svg",badge:"icon.svg"});toast(t("pushOk"))}
 catch(e){toast(t("pushDenied"))}}
 function vMore(){const tiles=[["materials","🧱",t("materials")],["invoices","💶",t("invoices")],["reminders","⏰",t("reminders")],["messages","💬",t("messages")],
-["notifications","🔔",t("notifications")],["prices","⚙️",t("prices")],["security","🔐",t("security")]];
+["notifications","🔔",t("notifications")],["packages","📦",t("packages")],["prices","⚙️",t("prices")],["security","🔐",t("security")]];
 return `<div class="grid2">${tiles.map(x=>`<button class="tile" onclick="go('${x[0]}')"><span class="ic">${x[1]}</span><b>${x[2]}</b></button>`).join("")}</div>
 <div class="card mt"><button class="btn ghost" onclick="loadExamples()">${t("examples")}</button>
 ${installPrompt?`<button class="btn mt" onclick="installApp()">${t("install")}</button>`:""}
@@ -490,6 +496,17 @@ ${installPrompt?`<button class="btn mt" onclick="installApp()">${t("install")}</
 <div class="alert">⚠️ ${t("safety")}</div>`}
 function loadExamples(){const p=exampleProjects();DB.projects=[...p,...DB.projects];DB.invoices=[...exampleInvoices(p),...DB.invoices];selectedId=p[0].id;saveDB();toast(t("saved"));go("today")}
 function resetDemo(){if(!confirm(t("reset")+"?"))return;localStorage.removeItem("scaff_db_v1");location.reload()}
+
+function choosePackage(id){DB.package=id;saveDB();toast(t("packageChosen"));render()}
+function vPackages(){const li=LANGS.indexOf(lang);const packs=[
+{id:"basic",name:"Basic",price:29,features:[["1 Nutzer","1 χρήστης","1 пользователь","1 user"],["Messung + m²/Materialschätzung","Μέτρηση + m²/εκτίμηση υλικών","Замер + м²/оценка материалов","Measurement + m²/material estimate"],["Angebot PDF","Προσφορά PDF","Смета PDF","Quote PDF"],["Baustellen + Erinnerungen","Εργοτάξια + υπενθυμίσεις","Объекты + напоминания","Sites + reminders"]]},
+{id:"plus",name:"Plus",price:49,features:[["Alles aus Basic","Όλα του Basic","Всё из Basic","Everything in Basic"],["Bis 5 Nutzer","Έως 5 χρήστες","До 5 пользователей","Up to 5 users"],["Material laden/zurück","Υλικά φόρτωση/επιστροφή","Материалы погрузка/возврат","Material loading/return"],["Rechnungen + Preiswarnungen","Τιμολόγια + ειδοποιήσεις τιμών","Счета + предупреждения о ценах","Invoices + price alerts"],["Kundennachrichten + Benachrichtigungen","Μηνύματα πελάτη + ειδοποιήσεις","Сообщения клиенту + уведомления","Customer messages + notifications"]]},
+{id:"pro",name:"Pro",price:99,features:[["Alles aus Plus","Όλα του Plus","Всё из Plus","Everything in Plus"],["Teams / Rollen","Ομάδες / ρόλοι","Команды / роли","Teams / roles"],["Kundenrechnung + Zahlungserinnerung","Τιμολόγιο πελάτη + υπενθύμιση πληρωμής","Счёт клиенту + напоминание об оплате","Customer invoice + payment reminder"],["Fotos / Berichte / Export","Φωτογραφίες / αναφορές / εξαγωγή","Фото / отчёты / экспорт","Photos / reports / export"],["Prioritäts-Support","Υποστήριξη προτεραιότητας","Приоритетная поддержка","Priority support"]]},
+{id:"enterprise",name:"Enterprise",price:149,features:[["Alles aus Pro","Όλα του Pro","Всё из Pro","Everything in Pro"],["Mehrere Firmen / Standorte","Πολλές εταιρείες / τοποθεσίες","Несколько фирм / площадок","Multiple companies / locations"],["Lager + QR-Material","Αποθήκη + υλικά QR","Склад + материалы QR","Warehouse + QR materials"],["Prüfungen / Freigabe-PDF","Έλεγχοι / PDF απελευθέρωσης","Проверки / PDF допуска","Inspections / release PDF"],["DATEV/CSV-Export + Support","Εξαγωγή DATEV/CSV + υποστήριξη","Экспорт DATEV/CSV + поддержка","DATEV/CSV export + support"]]}];
+return `<div class="card"><h2>📦 ${t("packages")}</h2><div class="badge warn">${t("friendPilot")}</div><p class="mut small">${t("setupNote")}</p></div>
+${packs.map(x=>`<div class="card"><div class="row"><div><h2>${x.name}</h2>${DB.package===x.id?`<span class="badge">✓ ${t("currentPackage")}</span>`:""}</div><div class="shrink" style="text-align:right"><div class="big">${x.price} €</div><div class="mut small">${t("perMonth")}</div></div></div>
+<div class="mt">${x.features.map(f=>`<div class="kv"><span>✓ ${f[li]}</span></div>`).join("")}</div>
+<button class="btn ${DB.package===x.id?"green":""} mt" onclick="choosePackage('${x.id}')">${DB.package===x.id?"✓ "+t("currentPackage"):t("choosePackage")}</button></div>`).join("")}`}
 function vPrices(){const f=(k,label,step="0.01")=>field(label,`<input type="number" step="${step}" value="${DB.prices[k]}" onchange="DB.prices.${k}=num(this.value);saveDB();toast(t('saved'))">`);
 return `<div class="card"><h2>⚙️ ${t("prices")}</h2><div class="alert">${t("examplePrices")}</div>
 ${field(t("company"),`<input value="${esc(DB.prices.company)}" onchange="DB.prices.company=this.value;saveDB()">`)}
