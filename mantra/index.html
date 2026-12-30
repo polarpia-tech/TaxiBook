@@ -22,7 +22,7 @@ header h1,header .sub,.live-line{overflow-wrap:break-word}
 header h1{font-size:1.35rem;margin:0;line-height:1.15}
 header .sub{color:var(--muted);font-size:.88rem;margin-top:3px}
 .head-side{margin-left:auto;flex:0 0 auto;max-width:42%;display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
-.lang-sel{max-width:100%;background:var(--raise);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 8px;font-weight:800;font-size:.82rem;outline:none}
+.head-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;max-width:100%}.head-actions .lang-sel{min-width:0}.share-icon-btn{flex:0 0 34px;width:34px;height:34px;border-radius:999px;background:var(--raise);color:var(--text);border:1px solid rgba(255,255,255,.14);font-size:1rem;line-height:1;display:grid;place-items:center}.share-icon-btn[hidden]{display:none}.lang-sel{max-width:100%;background:var(--raise);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 8px;font-weight:800;font-size:.82rem;outline:none}
 .demo-badge{background:rgba(217,169,78,.16);color:var(--gold);border:1px solid rgba(217,169,78,.45);padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:normal;text-align:center;line-height:1.25;overflow-wrap:break-word}
 main{flex:1;padding:6px 16px 16px;overflow-y:auto}
 .search{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--card);color:var(--text);font-size:1rem;outline:none}
@@ -203,14 +203,14 @@ img{ -webkit-user-drag:none; user-drag:none; }
   </div>
   <div class="head-side">
     <span class="demo-badge" id="gateBadge"><span class="pulse-dot small" aria-hidden="true"></span>Πύλες online</span>
-    <select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select>
+    <div class="head-actions"><button class="share-icon-btn" id="shareHeaderBtn" type="button" aria-label="Κοινοποίηση εφαρμογής" title="Κοινοποίηση εφαρμογής" hidden>📤</button><select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select></div>
   </div>
 </header>
 
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v28 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v29 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -235,7 +235,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
    <button data-key="clear" aria-label="Καθαρισμός">C</button><button data-key="0">0</button><button data-key="back" aria-label="Διαγραφή">⌫</button>
   </div>
   <button class="finger-unlock" id="fingerUnlockBtn" type="button"><svg class="finger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11a3 3 0 0 1 3 3c0 2.2-.3 4.3-.9 6.2"/><path d="M9.2 13.2c.1.8.2 1.6.2 2.5 0 1.8-.2 3.5-.7 5.1"/><path d="M6.7 10.6A6 6 0 0 1 18 14c0 1.7-.1 3.3-.4 4.9"/><path d="M5.2 15.5c.2 1.7.1 3.4-.3 5"/><path d="M4.6 8.9A9 9 0 0 1 21 14c0 1.2-.1 2.4-.2 3.5"/><path d="M3.2 13.7c.2 2 .1 4-.3 5.9"/><path d="M12 14v2.2c0 1.6-.1 3.1-.4 4.6"/></svg><span id="fingerUnlockText">Ξεκλείδωμα με αποτύπωμα</span></button>
-  <div class="lock-copy" id="lockCopy">© 2026 Pavlos Michailidis Bacarrat<br>Με επιφύλαξη παντός δικαιώματος<br>Έκδοση v28 demo</div>
+  <div class="lock-copy" id="lockCopy">© 2026 Pavlos Michailidis Bacarrat<br>Με επιφύλαξη παντός δικαιώματος<br>Έκδοση v29 demo</div>
  </div>
 </div>
 
@@ -257,9 +257,9 @@ var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
 gatesOnline:"● Πύλες online",gatesOfflineShort:"{n} πύλες offline",liveNow:"Ζωντανά",lastMoveSec:"τελευταία κίνηση πριν {n} δευτ.",lastMoveMin:"τελευταία κίνηση πριν {n} λεπ.",lastMoveAt:"τελευταία κίνηση {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} δεν απαντάει. Τελευταία σύνδεση {when}. Έλεγχος ρεύμα / ίντερνετ / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ξανασυνδέθηκε. Η ειδοποίηση offline έσβησε αυτόματα.",lastConnNow:"τελευταία σύνδεση μόλις τώρα",lastConnSec:"τελευταία σύνδεση πριν {n} δευτ.",lastConnMin:"τελευταία σύνδεση πριν {n} λεπ.",lastConnAt:"τελευταία σύνδεση {t}",gateSimTitle:"🚧 Προσομοίωση πύλης (demo)",gateSimDesc:"Δοκίμασε τι γίνεται αν μια πύλη πέσει offline: κόκκινο pulse, ειδοποίηση και τελευταία σύνδεση. Μόλις ξαναγίνει online, η ειδοποίηση σβήνει μόνη της.",simMakeOffline:"Κάνε {gate} offline",simMakeOnline:"Κάνε {gate} online",openMore:"Άνοιξε Άλλα",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v28 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+footer:"Έκδοση v29 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
-lockSub:"Βάλε το PIN σου για είσοδο.",lockRights:"Με επιφύλαξη παντός δικαιώματος",lockVersion:"Έκδοση v28 demo",fingerUnlock:"Ξεκλείδωμα με αποτύπωμα",currentPinWrong:"Λάθος τρέχον PIN.",gateOfflineBlock:"Η πύλη είναι offline. Η κίνηση δεν καταγράφηκε.",duplicateVin:"Υπάρχει ήδη αυτοκίνητο με αυτό το VIN.",duplicateFolder:"Υπάρχει ήδη αυτοκίνητο με αυτόν τον φάκελο.",invalidVin:"Γράψε έγκυρο VIN, τουλάχιστον 6 χαρακτήρες.",invalidYear:"Γράψε έγκυρο έτος.",soldTransitBlock:"Δεν γίνεται πώληση όσο το αυτοκίνητο μετακινείται.",pushFailed:"Η δοκιμαστική ειδοποίηση απέτυχε σε αυτή τη συσκευή.",resetConfirm:"Επαναφορά αρχικών δεδομένων; Πύλες και όριο εκτός θα επανέλθουν επίσης.",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
+lockSub:"Βάλε το PIN σου για είσοδο.",lockRights:"Με επιφύλαξη παντός δικαιώματος",lockVersion:"Έκδοση v29 demo",fingerUnlock:"Ξεκλείδωμα με αποτύπωμα",currentPinWrong:"Λάθος τρέχον PIN.",gateOfflineBlock:"Η πύλη είναι offline. Η κίνηση δεν καταγράφηκε.",duplicateVin:"Υπάρχει ήδη αυτοκίνητο με αυτό το VIN.",duplicateFolder:"Υπάρχει ήδη αυτοκίνητο με αυτόν τον φάκελο.",invalidVin:"Γράψε έγκυρο VIN, τουλάχιστον 6 χαρακτήρες.",invalidYear:"Γράψε έγκυρο έτος.",soldTransitBlock:"Δεν γίνεται πώληση όσο το αυτοκίνητο μετακινείται.",pushFailed:"Η δοκιμαστική ειδοποίηση απέτυχε σε αυτή τη συσκευή.",resetConfirm:"Επαναφορά αρχικών δεδομένων; Πύλες και όριο εκτός θα επανέλθουν επίσης.",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
 welcome:"✓ Καλώς ήρθες · {role}",wrongPinTry:"✕ Λάθος PIN · προσπάθεια {n}/3",
 wrongPinLock:"✕ Λάθος PIN · κλείδωμα 8 δευτερόλεπτα",lockedWait:"🔒 Κλειδωμένο · περίμενε {s}δ",
@@ -279,7 +279,7 @@ outsideLimitDesc:"Αν αυτοκίνητο βγει και δεν μπει σε
 notifyAfter:"Χρόνος ειδοποίησης",s10:"10 δευτερόλεπτα",s30:"30 δευτερόλεπτα",m1:"1 λεπτό",m5:"5 λεπτά",m15:"15 λεπτά",m30:"30 λεπτά",m60:"60 λεπτά",
 openCar:"Άνοιξε αυτοκίνητο",noAlerts:"✓ Καμία ειδοποίηση.<br>Όλα τα tags ακούγονται.",
 alertsNote:"Ειδοποίηση όταν αυτοκίνητο βγαίνει/μπαίνει πύλη, μένει εκτός αναμενόμενου χρόνου, tag σιωπηλό >24 ώρες, χαμηλή μπαταρία, πύλη/gateway offline.",
-moreTitle:"••• Άλλα",
+moreTitle:"••• Άλλα",shareApp:"📤 Κοινοποίηση εφαρμογής",shareDesc:"Στείλε τον σύνδεσμο της εφαρμογής, π.χ. με WhatsApp. Μαζί πάει και το PIN ιδιοκτήτη 1234.",shareText:"Bavarian Auto — Mantra demo\nΔες πώς δουλεύει η εφαρμογή για τις μάντρες.\nPIN ιδιοκτήτη: 1234",shareCopied:"✓ Ο σύνδεσμος και το PIN αντιγράφηκαν",shareFailed:"Δεν έγινε κοινοποίηση σε αυτή τη συσκευή",
 accessOwner:"Πλήρης πρόσβαση: πακέτα, πώληση/διαγραφή, ρυθμίσεις, PIN όλων.",
 accessEmployee:"Αναζήτηση, νέο αυτοκίνητο + tag, αλλαγή κατάστασης. Χωρίς πακέτα/διαγραφή.",
 accessSeller:"Μόνο ανάγνωση: θέση αυτοκινήτων, μάντρες, ειδοποιήσεις.",
@@ -359,9 +359,9 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
 gatesOnline:"● Tore online",gatesOfflineShort:"{n} Tore offline",liveNow:"Live",lastMoveSec:"letzte Bewegung vor {n} Sek.",lastMoveMin:"letzte Bewegung vor {n} Min.",lastMoveAt:"letzte Bewegung {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} antwortet nicht. Letzte Verbindung {when}. Strom / Internet / Gateway prüfen.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} ist wieder verbunden. Die Offline-Meldung wurde automatisch gelöscht.",lastConnNow:"letzte Verbindung gerade eben",lastConnSec:"letzte Verbindung vor {n} Sek.",lastConnMin:"letzte Verbindung vor {n} Min.",lastConnAt:"letzte Verbindung {t}",gateSimTitle:"🚧 Tor-Simulation (Demo)",gateSimDesc:"Teste, was passiert, wenn ein Tor offline geht: roter Puls, Meldung und letzte Verbindung. Sobald es wieder online ist, löscht sich die Meldung von selbst.",simMakeOffline:"{gate} offline schalten",simMakeOnline:"{gate} online schalten",openMore:"Mehr öffnen",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v28 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+footer:"Version v29 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
-lockSub:"Gib deine PIN ein, um dich anzumelden.",lockRights:"Alle Rechte vorbehalten",lockVersion:"Version v28 Demo",fingerUnlock:"Mit Fingerabdruck entsperren",currentPinWrong:"Falsche aktuelle PIN.",gateOfflineBlock:"Das Tor ist offline. Die Bewegung wurde nicht aufgezeichnet.",duplicateVin:"Ein Auto mit dieser VIN existiert bereits.",duplicateFolder:"Ein Auto mit dieser Akte existiert bereits.",invalidVin:"Gib eine gültige VIN mit mindestens 6 Zeichen ein.",invalidYear:"Gib ein gültiges Baujahr ein.",soldTransitBlock:"Verkauf ist während der Verlegung nicht möglich.",pushFailed:"Die Testmeldung ist auf diesem Gerät fehlgeschlagen.",resetConfirm:"Anfangsdaten zurücksetzen? Tore und Außenlimit werden ebenfalls zurückgesetzt.",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
+lockSub:"Gib deine PIN ein, um dich anzumelden.",lockRights:"Alle Rechte vorbehalten",lockVersion:"Version v29 Demo",fingerUnlock:"Mit Fingerabdruck entsperren",currentPinWrong:"Falsche aktuelle PIN.",gateOfflineBlock:"Das Tor ist offline. Die Bewegung wurde nicht aufgezeichnet.",duplicateVin:"Ein Auto mit dieser VIN existiert bereits.",duplicateFolder:"Ein Auto mit dieser Akte existiert bereits.",invalidVin:"Gib eine gültige VIN mit mindestens 6 Zeichen ein.",invalidYear:"Gib ein gültiges Baujahr ein.",soldTransitBlock:"Verkauf ist während der Verlegung nicht möglich.",pushFailed:"Die Testmeldung ist auf diesem Gerät fehlgeschlagen.",resetConfirm:"Anfangsdaten zurücksetzen? Tore und Außenlimit werden ebenfalls zurückgesetzt.",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
 welcome:"✓ Willkommen · {role}",wrongPinTry:"✕ Falsche PIN · Versuch {n}/3",
 wrongPinLock:"✕ Falsche PIN · Sperre 8 Sekunden",lockedWait:"🔒 Gesperrt · warte {s} Sek.",
@@ -381,7 +381,7 @@ outsideLimitDesc:"Wenn ein Auto hinausfährt und innerhalb dieser Zeit auf keine
 notifyAfter:"Meldezeit",s10:"10 Sekunden",s30:"30 Sekunden",m1:"1 Minute",m5:"5 Minuten",m15:"15 Minuten",m30:"30 Minuten",m60:"60 Minuten",
 openCar:"Auto öffnen",noAlerts:"✓ Keine Meldungen.<br>Alle Tags werden gehört.",
 alertsNote:"Meldung, wenn ein Auto ein Tor verlässt/einfährt, länger als erwartet draußen bleibt, Tag >24 Stunden stumm ist, Akku schwach ist, Tor/Gateway offline ist.",
-moreTitle:"••• Mehr",
+moreTitle:"••• Mehr",shareApp:"📤 App teilen",shareDesc:"Sende den App-Link, z. B. per WhatsApp. Die Eigentümer-PIN 1234 wird mitgesendet.",shareText:"Bavarian Auto — Mantra Demo\nSieh dir an, wie die App für die Autohöfe funktioniert.\nEigentümer-PIN: 1234",shareCopied:"✓ Link und PIN kopiert",shareFailed:"Teilen ist auf diesem Gerät nicht möglich",
 accessOwner:"Voller Zugriff: Pakete, Verkauf/Löschen, Einstellungen, alle PINs.",
 accessEmployee:"Suche, neues Auto + Tag, Statusänderung. Keine Pakete/Löschen.",
 accessSeller:"Nur lesen: Autostandorte, Plätze, Meldungen.",
@@ -461,9 +461,9 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
 gatesOnline:"● Ворота онлайн",gatesOfflineShort:"{n} ворот офлайн",liveNow:"В реальном времени",lastMoveSec:"последнее движение {n} сек. назад",lastMoveMin:"последнее движение {n} мин. назад",lastMoveAt:"последнее движение в {t}",gateOfflineAlert:"⚠ {gate} офлайн",gateOfflineBody:"{gate} не отвечает. Последнее подключение {when}. Проверьте питание / интернет / шлюз.",gateOnlineAlert:"✓ {gate} онлайн",gateOnlineBody:"{gate} снова подключены. Уведомление об офлайне снято автоматически.",lastConnNow:"последнее подключение только что",lastConnSec:"последнее подключение {n} сек. назад",lastConnMin:"последнее подключение {n} мин. назад",lastConnAt:"последнее подключение в {t}",gateSimTitle:"🚧 Симуляция ворот (демо)",gateSimDesc:"Проверьте, что происходит, когда ворота уходят офлайн: красный пульс, уведомление и последнее подключение. Как только они снова онлайн, уведомление снимается само.",simMakeOffline:"Сделать {gate} офлайн",simMakeOnline:"Сделать {gate} онлайн",openMore:"Открыть «Ещё»",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v28 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+footer:"Версия v29 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
-lockSub:"Введите PIN для входа.",lockRights:"Все права защищены",lockVersion:"Версия v28, демо",fingerUnlock:"Разблокировать отпечатком пальца",currentPinWrong:"Неверный текущий PIN.",gateOfflineBlock:"Ворота офлайн. Движение не записано.",duplicateVin:"Автомобиль с таким VIN уже есть.",duplicateFolder:"Автомобиль с такой папкой уже есть.",invalidVin:"Введите действительный VIN, минимум 6 символов.",invalidYear:"Введите действительный год.",soldTransitBlock:"Продажа во время перемещения невозможна.",pushFailed:"Тестовое уведомление не удалось на этом устройстве.",resetConfirm:"Сбросить начальные данные? Ворота и лимит также сбросятся.",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
+lockSub:"Введите PIN для входа.",lockRights:"Все права защищены",lockVersion:"Версия v29, демо",fingerUnlock:"Разблокировать отпечатком пальца",currentPinWrong:"Неверный текущий PIN.",gateOfflineBlock:"Ворота офлайн. Движение не записано.",duplicateVin:"Автомобиль с таким VIN уже есть.",duplicateFolder:"Автомобиль с такой папкой уже есть.",invalidVin:"Введите действительный VIN, минимум 6 символов.",invalidYear:"Введите действительный год.",soldTransitBlock:"Продажа во время перемещения невозможна.",pushFailed:"Тестовое уведомление не удалось на этом устройстве.",resetConfirm:"Сбросить начальные данные? Ворота и лимит также сбросятся.",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
 welcome:"✓ Добро пожаловать · {role}",wrongPinTry:"✕ Неверный PIN · попытка {n}/3",
 wrongPinLock:"✕ Неверный PIN · блокировка 8 секунд",lockedWait:"🔒 Заблокировано · подождите {s} с",
@@ -483,7 +483,7 @@ outsideLimitDesc:"Если автомобиль выедет и за это вр
 notifyAfter:"Время уведомления",s10:"10 секунд",s30:"30 секунд",m1:"1 минута",m5:"5 минут",m15:"15 минут",m30:"30 минут",m60:"60 минут",
 openCar:"Открыть автомобиль",noAlerts:"✓ Нет уведомлений.<br>Все теги слышны.",
 alertsNote:"Уведомление, когда автомобиль выезжает/въезжает через ворота, остаётся снаружи дольше ожидаемого, тег молчит >24 часов, низкий заряд, ворота/шлюз офлайн.",
-moreTitle:"••• Ещё",
+moreTitle:"••• Ещё",shareApp:"📤 Поделиться приложением",shareDesc:"Отправьте ссылку на приложение, например через WhatsApp. PIN владельца 1234 будет включён.",shareText:"Bavarian Auto — Mantra demo\nПосмотрите, как работает приложение для автоплощадок.\nPIN владельца: 1234",shareCopied:"✓ Ссылка и PIN скопированы",shareFailed:"Поделиться на этом устройстве не удалось",
 accessOwner:"Полный доступ: пакеты, продажа/удаление, настройки, PIN всех.",
 accessEmployee:"Поиск, новый автомобиль + тег, смена статуса. Без пакетов/удаления.",
 accessSeller:"Только чтение: места автомобилей, площадки, уведомления.",
@@ -563,9 +563,9 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
 gatesOnline:"● Gates online",gatesOfflineShort:"{n} gates offline",liveNow:"Live",lastMoveSec:"last movement {n} sec ago",lastMoveMin:"last movement {n} min ago",lastMoveAt:"last movement {t}",gateOfflineAlert:"⚠ {gate} offline",gateOfflineBody:"{gate} is not responding. Last connection {when}. Check power / internet / gateway.",gateOnlineAlert:"✓ {gate} online",gateOnlineBody:"{gate} reconnected. The offline alert cleared automatically.",lastConnNow:"last connection just now",lastConnSec:"last connection {n} sec ago",lastConnMin:"last connection {n} min ago",lastConnAt:"last connection {t}",gateSimTitle:"🚧 Gate simulation (demo)",gateSimDesc:"Try what happens if a gate goes offline: red pulse, alert and last connection. As soon as it is back online, the alert clears by itself.",simMakeOffline:"Make {gate} offline",simMakeOnline:"Make {gate} online",openMore:"Open More",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v28 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+footer:"Version v29 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
-lockSub:"Enter your PIN to sign in.",lockRights:"All rights reserved",lockVersion:"Version v28 demo",fingerUnlock:"Unlock with fingerprint",currentPinWrong:"Wrong current PIN.",gateOfflineBlock:"The gate is offline. The movement was not recorded.",duplicateVin:"A car with this VIN already exists.",duplicateFolder:"A car with this folder already exists.",invalidVin:"Enter a valid VIN, at least 6 characters.",invalidYear:"Enter a valid year.",soldTransitBlock:"Cannot sell while the car is moving.",pushFailed:"The test notification failed on this device.",resetConfirm:"Reset initial data? Gates and outside limit will also reset.",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
+lockSub:"Enter your PIN to sign in.",lockRights:"All rights reserved",lockVersion:"Version v29 demo",fingerUnlock:"Unlock with fingerprint",currentPinWrong:"Wrong current PIN.",gateOfflineBlock:"The gate is offline. The movement was not recorded.",duplicateVin:"A car with this VIN already exists.",duplicateFolder:"A car with this folder already exists.",invalidVin:"Enter a valid VIN, at least 6 characters.",invalidYear:"Enter a valid year.",soldTransitBlock:"Cannot sell while the car is moving.",pushFailed:"The test notification failed on this device.",resetConfirm:"Reset initial data? Gates and outside limit will also reset.",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
 welcome:"✓ Welcome · {role}",wrongPinTry:"✕ Wrong PIN · attempt {n}/3",
 wrongPinLock:"✕ Wrong PIN · locked for 8 seconds",lockedWait:"🔒 Locked · wait {s}s",
@@ -585,7 +585,7 @@ outsideLimitDesc:"If a car leaves and does not enter any lot within this time, t
 notifyAfter:"Alert after",s10:"10 seconds",s30:"30 seconds",m1:"1 minute",m5:"5 minutes",m15:"15 minutes",m30:"30 minutes",m60:"60 minutes",
 openCar:"Open car",noAlerts:"✓ No alerts.<br>All tags are heard.",
 alertsNote:"Alert when a car leaves/enters a gate, stays out longer than expected, tag silent >24 hours, low battery, gate/gateway offline.",
-moreTitle:"••• More",
+moreTitle:"••• More",shareApp:"📤 Share app",shareDesc:"Send the app link, for example by WhatsApp. The owner PIN 1234 is included.",shareText:"Bavarian Auto — Mantra demo\nSee how the car-lot app works.\nOwner PIN: 1234",shareCopied:"✓ Link and PIN copied",shareFailed:"Sharing is not available on this device",
 accessOwner:"Full access: packages, sale/deletion, settings, everyone's PIN.",
 accessEmployee:"Search, new car + tag, status change. No packages/deletion.",
 accessSeller:"Read-only: car locations, lots, alerts.",
@@ -831,6 +831,7 @@ function applyStatic(){
    sp.textContent=t({cars:"navCars",lots:"navLots",alerts:"navAlerts",more:"navMore"}[sp.dataset.navlabel]);});
  document.querySelectorAll(".lang-sel").forEach(function(sel){
    sel.value=LANG;sel.setAttribute("aria-label",t("langAria"));});
+ e=document.getElementById("shareHeaderBtn");if(e){e.setAttribute("aria-label",t("shareApp"));e.title=t("shareApp");}
  var ck=document.querySelector('#keypad [data-key="clear"]');if(ck)ck.setAttribute("aria-label",t("clearAria"));
  var bk=document.querySelector('#keypad [data-key="back"]');if(bk)bk.setAttribute("aria-label",t("backAria"));
  updateRoleLine();
@@ -956,6 +957,7 @@ function updateRoleLine(){
  var lc=document.getElementById("lockCopy");
  if(lc)lc.innerHTML="© 2026 Pavlos Michailidis Bacarrat<br>"+esc(t("lockRights"))+"<br>"+esc(t("lockVersion"));
  var ft=document.getElementById("fingerUnlockText");if(ft)ft.textContent=t("fingerUnlock");
+ var sh=document.getElementById("shareHeaderBtn");if(sh)sh.hidden=currentUser!=="owner";
  var fb=document.getElementById("fingerUnlockBtn");
  if(fb){fb.classList.toggle("show",!currentUser&&fingerSupported()&&fingerRoles().length>0);fb.disabled=fingerState==="pending";fb.setAttribute("aria-label",t("fingerUnlock"));}
 }
@@ -1074,6 +1076,24 @@ function alerts(){
  return a;
 }
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2600);}
+async function shareApp(){
+ if(currentUser!=="owner")return;
+ var url="https://polarpia-tech.github.io/TaxiBook/mantra/?v=29";
+ var data={title:companyName()+" — Mantra",text:t("shareText"),url:url};
+ if(navigator.share){
+  try{await navigator.share(data);return;}
+  catch(e){if(e&&e.name==="AbortError")return;}
+ }
+ var full=data.text+"\n"+url;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(full);
+  else{
+   var ta=document.createElement("textarea");ta.value=full;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");ta.remove();if(!ok)throw new Error("copy failed");
+  }
+  toast(t("shareCopied"));
+ }catch(e){toast(t("shareFailed"));}
+}
 function counts(lot){return S.cars.filter(function(c){return c.lot===lot;}).length;}
 function zoneCounts(lot){var z={};S.cars.forEach(function(c){if(c.lot===lot)z[c.zone]=(z[c.zone]||0)+1;});return Object.keys(z).sort().map(function(k){return zoneName(k)+": "+z[k];}).join(" · ")||"—";}
 function matches(c){
@@ -1308,6 +1328,7 @@ function render(){
  }else{
   var free=S.tags.filter(function(tg){return !tg.carId;});
   h+='<h2 class="sec">'+t("moreTitle")+'</h2>';
+  if(currentUser==="owner")h+='<div class="alert"><b>'+t("shareApp")+'</b><span>'+t("shareDesc")+'</span><button class="btn btn-gold" id="shareAppBtn" type="button">'+t("shareApp")+'</button></div>';
   h+='<div class="alert"><b>👤 '+esc(roleName())+'</b><span>'+t(currentUser==="owner"?"accessOwner":currentUser==="employee"?"accessEmployee":"accessSeller")+'</span><button class="btn btn-dark" id="lockBtn">'+t("lockBtn")+'</button></div>';
   h+='<div class="alert"><b>'+t("changePin")+'</b><span>'+t(currentUser==="owner"?"changePinOwnerDesc":"changePinOwnDesc")+'</span>'+(currentUser==="owner"?'<label class="f">'+t("roleLabel")+'<select id="pinRole"><option value="owner">👑 '+t("roleOwner")+'</option><option value="employee">🧑‍🔧 '+t("roleEmployee")+'</option><option value="seller">💼 '+t("roleSeller")+'</option></select></label>':'')+'<label class="f">'+t("currentPin")+'<input id="currentPinChange" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label><label class="f">'+t("newPin")+'<input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="'+esc(t("fourDigits"))+'"></label><button class="btn btn-gold" id="changePinBtn">'+t("savePin")+'</button></div>';
   h+='<div class="alert"><b>'+t("fingerTitle")+'</b><span>'+esc(t(S.webauthn[currentUser]?"fingerActive":"fingerSetupDesc",{role:roleName()}))+'</span><label class="f">'+t("currentPin")+'<input id="fingerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>'+(fingerMsg?'<span role="status">'+esc(t("fingerMsg_"+fingerMsg))+'</span>':'')+(S.webauthn[currentUser]?'<button class="btn btn-dark" id="fingerRemoveBtn">'+t("fingerDisable")+'</button>':'<button class="btn btn-gold" id="fingerSetupBtn">'+t("fingerEnable")+'</button>')+'</div>';
@@ -1351,6 +1372,7 @@ function render(){
  if(ol){ol.value=String(S.outsideLimitSec);ol.disabled=currentUser!=="owner";if(ol.disabled)ol.title=t("onlyOwnerLimit");ol.addEventListener("change",function(){S.outsideLimitSec=parseInt(ol.value,10)||900;S.cars.forEach(function(c){if(c.lot==="Έξω"&&outsideRemaining(c)>0)c.outsideAlerted=false;});save();render();toast(t("outsideLimitToast",{d:fmtDur(S.outsideLimitSec)}));checkOutside();});}
  var rs=document.getElementById("resetBtn");if(rs)rs.addEventListener("click",function(){if(!confirm(t("resetConfirm")))return;Object.keys(transitTimers).forEach(function(k){clearTimeout(transitTimers[k]);});transitTimers={};var keepNames=S.lotNames,keepPins=S.pins,keepFinger=S.webauthn,keepCompany=S.companyName;S=seed();if(keepCompany)S.companyName=keepCompany;if(keepNames)S.lotNames=keepNames;if(keepPins)S.pins=keepPins;if(keepFinger)S.webauthn=keepFinger;migrateLotTexts();S.cars.forEach(function(c){if(c.lot==="Έξω"&&!c.outsideSince)c.outsideSince=Date.now();if(c.bleMin!=null&&!c.bleSeen)c.bleSeen=Date.now()-c.bleMin*60000;});save();lotFilter="Όλες";zoneFilter="Όλες";query="";statusFilter="Όλα";visibleCars=15;tab="cars";applyStatic();render();toast(t("resetDone"));});
  var lk=document.getElementById("lockBtn");if(lk)lk.addEventListener("click",lockApp);
+ var shb=document.getElementById("shareAppBtn");if(shb)shb.addEventListener("click",shareApp);
  var cp=document.getElementById("changePinBtn");
  if(cp)cp.addEventListener("click",function(){
   var role=currentUser==="owner"?document.getElementById("pinRole").value:currentUser;
@@ -1561,6 +1583,7 @@ document.querySelectorAll("#nav button").forEach(function(b){b.addEventListener(
 document.querySelectorAll("#keypad button").forEach(function(b){b.addEventListener("click",function(){pinKey(b.dataset.key);});});
 document.querySelectorAll(".lang-sel").forEach(function(sel){sel.addEventListener("change",function(){setLang(sel.value);});});
 document.getElementById("fingerUnlockBtn").addEventListener("click",requestFingerprintUnlock);
+document.getElementById("shareHeaderBtn").addEventListener("click",shareApp);
 applyStatic();pinRender("");
 render();checkOutside();setInterval(checkOutside,1000);
 S.cars.forEach(function(c){if(c.transit){var wait=Math.max(1000,12000-(Date.now()-(c.transit.since||Date.now())));transitTimers[c.id]=setTimeout(function(){finishTransit(c.id);},wait);}});
