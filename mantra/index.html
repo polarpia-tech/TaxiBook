@@ -108,6 +108,21 @@ h2.sec{font-size:1.2rem;margin:8px 0 12px}
 .lot-screen-count{margin-left:auto;font-size:2.4rem;font-weight:950;line-height:1;color:var(--gold)}
 .lot-screen-sub{color:var(--muted);line-height:1.5;margin-top:4px}
 .gate-online{color:var(--green);font-weight:900}
+.live-line{display:flex;align-items:center;gap:7px;color:var(--green);font-size:.84rem;font-weight:900;margin-top:5px}
+.pulse-dot{flex:0 0 auto;display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(62,207,142,.55);animation:breathe 1.8s ease-in-out infinite;vertical-align:middle}
+.pulse-dot.small{width:7px;height:7px}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.75;box-shadow:0 0 0 0 rgba(62,207,142,.55)}50%{transform:scale(1.28);opacity:1;box-shadow:0 0 0 7px rgba(62,207,142,0)}}
+.demo-badge{display:inline-flex;align-items:center;gap:7px}
+.gate .on{display:inline-flex;align-items:center;gap:6px}
+.feed h3{display:flex;align-items:center;gap:8px}
+.car.transit{border:1.5px solid rgba(62,207,142,.65);animation:carGlow 1.8s ease-in-out infinite}
+.big-photo.transit-glow{border:1.5px solid rgba(62,207,142,.65);animation:carGlow 1.8s ease-in-out infinite}
+@keyframes carGlow{0%,100%{box-shadow:0 0 0 0 rgba(62,207,142,.0),0 14px 34px rgba(0,0,0,.4)}50%{box-shadow:0 0 22px 2px rgba(62,207,142,.38),0 14px 34px rgba(0,0,0,.4)}}
+.transit-route{display:flex;align-items:center;gap:8px;color:var(--green);font-size:.8rem;font-weight:900;margin-top:8px}
+.transit-route .route-line{position:relative;flex:1;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(62,207,142,.25),var(--green),rgba(62,207,142,.25));overflow:visible}
+.transit-route .route-line i{position:absolute;top:50%;left:0;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(62,207,142,.9);transform:translate(-50%,-50%);animation:routeDot 2.2s ease-in-out infinite}
+@keyframes routeDot{0%{left:2%}50%{left:98%}100%{left:2%}}
+@media (prefers-reduced-motion:reduce){.pulse-dot,.car.transit,.big-photo.transit-glow,.transit-route .route-line i,.transit-bar i{animation:none}}
 .row-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .row-btn{background:var(--raise);color:var(--text);border-radius:16px;padding:12px 6px;text-align:center;font-weight:850;line-height:1.35}
 .row-btn b{display:block;font-size:1.35rem;color:var(--gold)}
@@ -159,9 +174,10 @@ img{ -webkit-user-drag:none; user-drag:none; }
     <h1 id="appTitle">Bavarian Auto</h1>
     <div class="sub" id="appSub">Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες</div>
     <div class="sub" id="roleLine">🔒 Κλειδωμένο · βάλε PIN</div>
+    <div class="live-line"><span class="pulse-dot" aria-hidden="true"></span><span id="liveText">Ζωντανά</span></div>
   </div>
   <div class="head-side">
-    <span class="demo-badge" id="gateBadge">● Πύλες online</span>
+    <span class="demo-badge" id="gateBadge"><span class="pulse-dot small" aria-hidden="true"></span>Πύλες online</span>
     <select class="lang-sel" aria-label="Language"><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="ru">Русский</option><option value="en">English</option></select>
   </div>
 </header>
@@ -169,7 +185,7 @@ img{ -webkit-user-drag:none; user-drag:none; }
 <main id="main"></main>
 
 <footer id="appFooter">
-  Έκδοση v15 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
+  Έκδοση v16 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.
 </footer>
 
 <nav id="nav">
@@ -214,8 +230,8 @@ var LANG=(function(){try{var l=localStorage.getItem(LANG_KEY);return ["de","el",
 var T={
 el:{
 appTitle:"Μάντρες Αυτοκινήτων",appSub:"Πού είναι κάθε αυτοκίνητο · RFID πύλες + BLE ζώνες",
-gatesOnline:"● Πύλες online",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
-footer:"Έκδοση v15 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
+gatesOnline:"● Πύλες online",liveNow:"Ζωντανά",lastMoveSec:"τελευταία κίνηση πριν {n} δευτ.",lastMoveMin:"τελευταία κίνηση πριν {n} λεπ.",lastMoveAt:"τελευταία κίνηση {t}",lockedPin:"🔒 Κλειδωμένο · βάλε PIN",signedIn:"👤 {role} · συνδεδεμένος",
+footer:"Έκδοση v16 · demo παρουσίασης · © 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.",
 navCars:"Αυτοκίνητα",navLots:"Μάντρες",navAlerts:"Ειδοποιήσεις",navMore:"Άλλα",
 lockSub:"Βάλε το PIN σου για είσοδο.",pinDemo:"PIN demo",clearAria:"Καθαρισμός",backAria:"Διαγραφή",langAria:"Γλώσσα",
 roleOwner:"Ιδιοκτήτης",roleEmployee:"Υπάλληλος",roleSeller:"Πωλητής",
@@ -316,8 +332,8 @@ durMin:"λ",durSec:"δ",folderPrefix:"Φ-",newWord:"νέο"
 },
 de:{
 appTitle:"Autoplätze",appSub:"Wo steht jedes Auto · RFID-Tore + BLE-Zonen",
-gatesOnline:"● Tore online",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
-footer:"Version v15 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
+gatesOnline:"● Tore online",liveNow:"Live",lastMoveSec:"letzte Bewegung vor {n} Sek.",lastMoveMin:"letzte Bewegung vor {n} Min.",lastMoveAt:"letzte Bewegung {t}",lockedPin:"🔒 Gesperrt · PIN eingeben",signedIn:"👤 {role} · angemeldet",
+footer:"Version v16 · Präsentations-Demo · © 2026 Pavlos Michailidis Bacarrat. Alle Rechte vorbehalten.",
 navCars:"Autos",navLots:"Plätze",navAlerts:"Meldungen",navMore:"Mehr",
 lockSub:"Gib deine PIN ein, um dich anzumelden.",pinDemo:"Demo-PIN",clearAria:"Löschen",backAria:"Rücktaste",langAria:"Sprache",
 roleOwner:"Eigentümer",roleEmployee:"Mitarbeiter",roleSeller:"Verkäufer",
@@ -418,8 +434,8 @@ durMin:"Min.",durSec:"Sek.",folderPrefix:"F-",newWord:"neu"
 },
 ru:{
 appTitle:"Автоплощадки",appSub:"Где каждый автомобиль · RFID-ворота + BLE-зоны",
-gatesOnline:"● Ворота онлайн",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
-footer:"Версия v15 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
+gatesOnline:"● Ворота онлайн",liveNow:"В реальном времени",lastMoveSec:"последнее движение {n} сек. назад",lastMoveMin:"последнее движение {n} мин. назад",lastMoveAt:"последнее движение в {t}",lockedPin:"🔒 Заблокировано · введите PIN",signedIn:"👤 {role} · вход выполнен",
+footer:"Версия v16 · демонстрационная версия · © 2026 Pavlos Michailidis Bacarrat. Все права защищены.",
 navCars:"Автомобили",navLots:"Площадки",navAlerts:"Уведомления",navMore:"Ещё",
 lockSub:"Введите PIN для входа.",pinDemo:"Демо-PIN",clearAria:"Сброс",backAria:"Стереть",langAria:"Язык",
 roleOwner:"Владелец",roleEmployee:"Сотрудник",roleSeller:"Продавец",
@@ -520,8 +536,8 @@ durMin:"мин",durSec:"с",folderPrefix:"П-",newWord:"новая"
 },
 en:{
 appTitle:"Car Lots",appSub:"Where every car is · RFID gates + BLE zones",
-gatesOnline:"● Gates online",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
-footer:"Version v15 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
+gatesOnline:"● Gates online",liveNow:"Live",lastMoveSec:"last movement {n} sec ago",lastMoveMin:"last movement {n} min ago",lastMoveAt:"last movement {t}",lockedPin:"🔒 Locked · enter PIN",signedIn:"👤 {role} · signed in",
+footer:"Version v16 · presentation demo · © 2026 Pavlos Michailidis Bacarrat. All rights reserved.",
 navCars:"Cars",navLots:"Lots",navAlerts:"Alerts",navMore:"More",
 lockSub:"Enter your PIN to sign in.",pinDemo:"Demo PIN",clearAria:"Clear",backAria:"Backspace",langAria:"Language",
 roleOwner:"Owner",roleEmployee:"Employee",roleSeller:"Seller",
@@ -738,13 +754,26 @@ function trStored(s){
  x=x.replace(/Φ-/g,t("folderPrefix"));
  return x;
 }
+function liveText(){
+ var f=(typeof S!=="undefined"&&S.feed&&S.feed[0])?S.feed[0]:null;
+ if(!f)return t("liveNow");
+ if(f.ts){var sec=Math.max(1,Math.floor((Date.now()-f.ts)/1000));
+  if(sec<60)return t("liveNow")+" · "+t("lastMoveSec",{n:sec});
+  if(sec<3600)return t("liveNow")+" · "+t("lastMoveMin",{n:Math.max(1,Math.floor(sec/60))});}
+ return t("liveNow")+" · "+t("lastMoveAt",{t:f.t||""});
+}
+function updateLive(){
+ var e=document.getElementById("liveText");if(e)e.textContent=liveText();
+ var g=document.getElementById("gateBadge");
+ if(g)g.innerHTML='<span class="pulse-dot small" aria-hidden="true"></span>'+esc(t("gatesOnline").replace(/^●\s*/,""));
+}
 function applyStatic(){
  document.documentElement.lang=LANG;
  document.title=companyName();
  var e;
  e=document.getElementById("appTitle");if(e)e.textContent=companyName();
  e=document.getElementById("appSub");if(e)e.textContent=t("appSub");
- e=document.getElementById("gateBadge");if(e)e.textContent=t("gatesOnline");
+ updateLive();
  e=document.getElementById("appFooter");if(e)e.textContent=t("footer");
  e=document.getElementById("lockTitle");if(e)e.textContent=companyName();
  e=document.getElementById("lockSub");if(e)e.innerHTML=esc(t("lockSub"))+"<br>"+esc(lotName("Α"))+" · "+esc(lotName("Β"));
@@ -789,7 +818,7 @@ function seed(){return {
   {id:"c10",model:"Hyundai i30",color:"Γκρι",hex:"#7C858C",year:2021,vin:"TMAH2511AMJ228410",folder:"Φ-1060",lot:"Α",zone:"Σειρά 1",status:"Διαθέσιμο",tag:"TAG-10",bleMin:2,last:"BLE επιβεβαίωση Μάντρα Moosach · πριν 2 λεπτά",hist:["Σήμερα 09:58 — BLE Μάντρα Moosach, Σειρά 1","Χθες 17:44 — Πύλη Moosach: είσοδος"]}
  ],
  feed:[
-  {t:"09:14",x:"🚧 VW Golf — μπήκε Μάντρα Trudering, Σειρά 3"},
+  {t:"09:14",ts:Date.now()-12000,x:"🚧 VW Golf — μπήκε Μάντρα Trudering, Σειρά 3"},
   {t:"09:14",x:"📡 BLE επιβεβαίωση Golf · Μάντρα Trudering"},
   {t:"08:40",x:"🚧 VW Golf — βγήκε από Μάντρα Moosach"},
   {t:"08:15",x:"🚧 Mercedes C 200 — μπήκε Μάντρα Trudering, Σειρά 1"}
@@ -969,11 +998,11 @@ function matches(c){
  return (c.model+" "+c.color+" "+colorName(c.color)+" "+statusName(c.status)+" "+c.vin+" "+c.vin.slice(-6)+" "+c.folder+" "+folderName(c.folder)+" "+c.tag+" "+lotLabel(c.lot)+" "+lotLabelCanon(c.lot)+" "+lotName(c.lot)+" "+c.zone+" "+zoneName(c.zone)).toLowerCase().indexOf(q)>-1;
 }
 function carCard(c){
- return '<button class="car" data-car="'+c.id+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
+ return '<button class="car'+(c.transit?' transit':'')+'" data-car="'+c.id+'"><span class="photo">'+carSvg(c.hex)+'</span><span>'+
  '<h3>'+esc(c.model)+' · '+esc(colorName(c.color))+'</h3>'+
  '<span class="meta">'+c.year+' · VIN …'+esc(c.vin.slice(-6))+' · '+esc(folderName(c.folder))+' · '+esc(c.tag)+'<br>'+esc(trStored(c.last))+(c.lot==='Έξω'?'<br><b data-countdown="'+c.id+'">'+esc(countdownText(c))+'</b>':'')+'</span><br>'+
  '<span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+
- '</span></button>';
+ (c.transit?'<span class="transit-route"><span>'+esc(lotName(c.transit.from))+'</span><span class="route-line"><i></i></span><span>'+esc(lotName(c.transit.to))+'</span></span>':'')+'</span></button>';
 }
 
 function beep(warn){
@@ -1020,7 +1049,7 @@ function notify(title,body,warn){
  S.notifs=S.notifs.slice(0,30);save();
  if(document.hidden)showSystemNotification(trStored(title),trStored(body));
 }
-function addFeed(x){S.feed.unshift({t:nowT(),x:x});S.feed=S.feed.slice(0,40);save();}
+function addFeed(x){S.feed.unshift({t:nowT(),ts:Date.now(),x:x});S.feed=S.feed.slice(0,40);save();updateLive();}
 var transitTimers={};
 function startTransit(c,to){
  var from=c.lot;
@@ -1068,6 +1097,7 @@ function countdownText(c){
  return rem>0?t("countdownIn",{d:fmtDur(rem)}):t("countdownOver",{d:fmtDur(-rem)});
 }
 function checkOutside(){
+ updateLive();
  S.cars.forEach(function(c){
   if(c.lot==="Έξω"&&c.outsideSince&&!c.outsideAlerted&&outsideRemaining(c)<=0){
    c.outsideAlerted=true;
@@ -1098,7 +1128,7 @@ function render(){
  if(tab==="lots"){
   h+='<h2 class="sec">'+t("lotsTitle")+'</h2><p class="note">'+t("lotsNote")+'</p>';
   ["Α","Β"].forEach(function(lot){
-   h+='<div class="lot-screen-card"><button class="lot-screen-head" data-open-lot="'+lot+'" style="width:100%;background:transparent;color:var(--text);text-align:left;padding:0"><span><h3>🅿️ '+esc(lotLabel(lot))+'</h3><span class="lot-screen-sub">🚧 '+esc(gateLabel(lot))+' <span class="gate-online">● online</span> · RFID + BLE</span></span><span class="lot-screen-count">'+counts(lot)+'</span></button>';
+   h+='<div class="lot-screen-card"><button class="lot-screen-head" data-open-lot="'+lot+'" style="width:100%;background:transparent;color:var(--text);text-align:left;padding:0"><span><h3>🅿️ '+esc(lotLabel(lot))+'</h3><span class="lot-screen-sub">🚧 '+esc(gateLabel(lot))+' <span class="gate-online"><span class="pulse-dot small" aria-hidden="true"></span> online</span> · RFID + BLE</span></span><span class="lot-screen-count">'+counts(lot)+'</span></button>';
    h+='<div class="row-grid">'+["Σειρά 1","Σειρά 2","Σειρά 3"].map(function(z){
      var n=S.cars.filter(function(c){return c.lot===lot&&c.zone===z;}).length;
      return '<button class="row-btn" data-open-row="'+lot+'|'+z+'"><b>'+n+'</b>'+esc(zoneName(z))+'<br><span>'+t("carsWord")+'</span></button>';
@@ -1116,9 +1146,9 @@ function render(){
      ["Όλα","Διαθέσιμο","Κρατημένο","Συνεργείο","Δοκιμή"].map(function(s){return '<button class="chip'+(statusFilter===s?" sel":"")+'" data-statusf="'+s+'">'+esc(s==="Όλα"?t("allStatuses"):statusName(s))+'</button>';}).join("")+'</div>';
   if(zoneFilter!=="Όλες")h+='<div class="feed"><h3>📍 '+esc(lotLabel(lotFilter))+' · '+esc(zoneName(zoneFilter))+'</h3><button class="chip sel" data-clear-zone="1">'+t("clearFilter")+'</button></div>';
   h+='<div class="gatebar">'+
-   '<div class="gate"><b>🚧 '+esc(gateLabel("Α"))+'</b> <span class="on">● online</span><br>'+t("rfidInOut")+' <span class="on">●</span></div>'+
-   '<div class="gate"><b>🚧 '+esc(gateLabel("Β"))+'</b> <span class="on">● online</span><br>'+t("rfidInOut")+' <span class="on">●</span></div></div>';
-  h+='<div class="feed"><h3><span class="live">●</span> '+t("liveMoves")+'</h3><ul>'+
+   '<div class="gate"><b>🚧 '+esc(gateLabel("Α"))+'</b> <span class="on"><span class="pulse-dot small" aria-hidden="true"></span>online</span><br>'+t("rfidInOut")+' <span class="pulse-dot small" aria-hidden="true"></span></div>'+
+   '<div class="gate"><b>🚧 '+esc(gateLabel("Β"))+'</b> <span class="on"><span class="pulse-dot small" aria-hidden="true"></span>online</span><br>'+t("rfidInOut")+' <span class="pulse-dot small" aria-hidden="true"></span></div></div>';
+  h+='<div class="feed"><h3><span class="pulse-dot" aria-hidden="true"></span>'+t("liveMoves")+'</h3><ul>'+
      S.feed.slice(0,5).map(function(f){return '<li><b>'+esc(f.t)+'</b> '+esc(trStored(f.x))+'</li>';}).join("")+'</ul></div>';
   var list=S.cars.filter(matches);
   h+=list.length?list.map(carCard).join(""):'<div class="empty">'+t("noCarsMatch")+'</div>';
@@ -1246,9 +1276,9 @@ function openCar(id){
  var tag=S.tags.filter(function(tg){return tg.id===c.tag;})[0];
  openSheet(
   '<button class="close-x" onclick="closeSheet()">✕</button>'+
-  '<div class="big-photo">'+carSvg(c.hex)+'</div>'+
+  '<div class="big-photo'+(c.transit?' transit-glow':'')+'">'+carSvg(c.hex)+'</div>'+
   '<h2>'+esc(c.model)+'</h2><div class="note">'+esc(colorName(c.color))+' · '+c.year+' · '+t("carNoPlates")+'</div>'+
-  '<div><span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("outside"))+' · '+esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+'</div>'+(c.transit?'<div class="transit-bar"><i></i></div><div class="note">'+esc(t("transitNote",{from:gateLabel(c.transit.from),to:lotName(c.transit.to)}))+'</div>':'')+
+  '<div><span class="badge '+(c.transit?'b-wait':'b-lot')+'">📍 '+(c.transit?esc(t("outside"))+' · '+esc(t("moveBadge",{from:lotName(c.transit.from),to:lotName(c.transit.to)})):c.lot==="Έξω"?esc(t("outside")):esc(lotLabel(c.lot))+" · "+esc(zoneName(c.zone)))+'</span> '+statusBadge(c)+'</div>'+(c.transit?'<div class="transit-route"><span>'+esc(lotName(c.transit.from))+'</span><span class="route-line"><i></i></span><span>'+esc(lotName(c.transit.to))+'</span></div><div class="transit-bar"><i></i></div><div class="note">'+esc(t("transitNote",{from:gateLabel(c.transit.from),to:lotName(c.transit.to)}))+'</div>':'')+
   '<div class="kv">'+
    '<div><small>VIN</small><b>…'+esc(c.vin.slice(-6))+'</b></div>'+
    '<div><small>'+t("folderLabel")+'</small><b>'+esc(folderName(c.folder))+'</b></div>'+
