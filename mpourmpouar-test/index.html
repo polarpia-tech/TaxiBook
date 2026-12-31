@@ -30,17 +30,17 @@ input{width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;backgrou
 .qr-btn .l{display:block;font-size:20px;font-weight:800;line-height:1.25}.qr-btn .a{display:block;margin-top:2px;font-size:14px;font-weight:600;opacity:.85}
 .qr-paypal{background:#003087}.qr-revolut{background:#000;box-shadow:inset 0 0 0 2px var(--border)}
 .qr-overlay{position:fixed;inset:0;z-index:50;display:none;flex-direction:column}.qr-overlay.open{display:flex}
-.qr-overlay.paypal{background:#eef1f6;color:#0e1f1a}.qr-overlay.revolut{background:#000;color:#fff}
+.qr-overlay.paypal{background:#000;color:#fff}.qr-overlay.revolut{background:#000;color:#fff}
 .qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 8px}
 .qr-title{font-size:18px;font-weight:800}.qr-title span{margin-left:8px;font-size:16px;font-weight:600;opacity:.75}
 .qr-x{width:48px;height:48px;flex:none;border-radius:50%;font-size:24px;font-weight:700}
-.paypal .qr-x{background:rgba(0,0,0,.1)}.revolut .qr-x{background:rgba(255,255,255,.15)}
+.paypal .qr-x{background:rgba(255,255,255,.15);color:#fff}.revolut .qr-x{background:rgba(255,255,255,.15)}
 .qr-img-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px}
-.qr-img-wrap img{width:100%;max-width:448px;max-height:100%;object-fit:contain;border-radius:24px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.qr-card{background:#161616;border-radius:28px;padding:18px;width:100%;max-width:448px;max-height:100%;overflow:hidden;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.5)}.qr-img-wrap img{width:100%;max-height:calc(100dvh - 300px);object-fit:contain;border-radius:16px;display:block}.qr-acc{margin:14px 0 2px;font-size:34px;font-weight:800;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere}
 .qr-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .qr-foot button{height:56px;border-radius:16px;font-size:18px;font-weight:800}
 .qr-switch-paypal{background:#003087;color:#fff}.qr-switch-revolut{background:#000;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
-.paypal .qr-close{background:rgba(0,0,0,.1);color:#0e1f1a}.revolut .qr-close{background:#fff;color:#000}
+.paypal .qr-close{background:#fff;color:#000}.revolut .qr-close{background:#fff;color:#000}
 /* voice */
 .voice-sec{margin-top:16px;border-radius:24px;background:var(--surface);padding:16px}.voice-sec.armed{box-shadow:0 0 0 4px var(--accent)}
 .voice-btn{display:flex;height:64px;width:100%;align-items:center;justify-content:center;gap:12px;border-radius:16px;font-size:18px;font-weight:800;background:var(--accent);color:var(--on-accent)}
@@ -146,7 +146,7 @@ input{width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;backgrou
 .widget{background:#0a1412;color:#fff;border-radius:24px;padding:14px;margin-top:20px}
 .widget .checker{height:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/28px 28px;margin:-14px -14px 12px;border-radius:24px 24px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 16px;border-radius:999px;font-weight:700;display:none;z-index:60;max-width:92vw;text-align:center}
-.lang-bar{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;max-width:100%;padding:12px 0 0}.lang-btn{min-height:36px;padding:6px 12px;border-radius:999px;background:var(--surface-2);color:var(--dim);font-weight:800;font-size:13px}.lang-btn.sel{background:var(--accent);color:var(--on-accent)}.qr-overlay .lang-bar{padding:0 16px 8px;justify-content:center}.qr-overlay .lang-btn{background:rgba(127,127,127,.28);color:inherit}.qr-overlay .lang-btn.sel{background:var(--accent);color:var(--on-accent)}
+.lang-bar{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;max-width:100%;padding:12px 0 0}.lang-btn{min-height:36px;padding:6px 12px;border-radius:999px;background:var(--surface-2);color:var(--dim);font-weight:800;font-size:13px}.lang-btn.sel{background:var(--accent);color:var(--on-accent)}.qr-overlay .lang-bar{padding:0 16px 8px;justify-content:center}.qr-overlay .lang-btn{background:#262626;color:#fff}.qr-overlay .lang-btn.sel{background:var(--accent);color:var(--on-accent)}
 /* v10 */
 .app-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 0}
 .app-title{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
@@ -280,7 +280,7 @@ function parseAmountInput(raw){let v=Number(String(raw).trim().replace(/\s/g,'')
 function addEntry(cents,k=kind,date=shiftDate(),note=''){cents=Math.round(cents);if(!(cents>0&&cents<=100000))return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+'T12:00:00')))return null;saving=true;let e={id:Date.now(),kind:k,cents,date,note:String(note||'').trim().slice(0,120),createdAt:new Date().toISOString()};S.entries.unshift(e);lastAdded=e;kind=k;customError='';save();saving=false;render();return e}
 function undoLast(){let e=lastAdded||[...S.entries].sort((a,b)=>String(b.id).localeCompare(String(a.id),undefined,{numeric:true}))[0];if(!e)return null;S.entries=S.entries.filter(x=>x.id!==e.id);lastAdded=null;save();render();return e}
 async function openQr(which){qrWhich=which;syncBackGuard();let p=S.profile,src=which==='paypal'?p.paypalQr:p.revolutQr,label=which==='paypal'?'PayPal QR':'Revolut QR',acc=which==='paypal'?p.paypalAccount:p.revolutAccount,other=which==='paypal'?'revolut':'paypal';let ov=$('#qrOverlay');ov.className='qr-overlay open '+which;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t('qrReady',{label:label,acc:acc||''}));
-ov.innerHTML='<div class="qr-head"><p class="qr-title" style="margin:0">'+label+'<span>'+esc(acc||'')+'</span></p><button class="qr-x" id="qrX" aria-label="'+t('closeQr')+'">✕</button></div>'+langBarHtml()+'<div class="qr-img-wrap">'+(src?'<img src="'+src+'" alt="'+t('qrAlt',{provider:which==='paypal'?'PayPal':'Revolut',acc:esc(acc||'')})+'">':'<p>'+t('qrMissing')+'</p>')+'</div><div class="qr-foot"><button id="qrSwitch" class="'+(other==='paypal'?'qr-switch-paypal':'qr-switch-revolut')+'" aria-label="'+t('showInstead',{label:other==='paypal'?'PayPal QR':'Revolut QR'})+'">'+(other==='paypal'?'PayPal QR':'Revolut QR')+'</button><button class="qr-close" id="qrClose">'+t('close')+'</button></div>';
+ov.innerHTML='<div class="qr-head"><p class="qr-title" style="margin:0">'+label+'<span>'+esc(acc||'')+'</span></p><button class="qr-x" id="qrX" aria-label="'+t('closeQr')+'">✕</button></div>'+langBarHtml()+'<div class="qr-img-wrap">'+(src?'<div class="qr-card"><img src="'+src+'" alt="'+t('qrAlt',{provider:which==='paypal'?'PayPal':'Revolut',acc:esc(acc||'')})+'">'+(CONFIG.mode==='private'&&which==='paypal'?'<p class="qr-acc">'+esc(acc||'')+'</p>':'')+'</div>':'<p>'+t('qrMissing')+'</p>')+'</div><div class="qr-foot"><button id="qrSwitch" class="'+(other==='paypal'?'qr-switch-paypal':'qr-switch-revolut')+'" aria-label="'+t('showInstead',{label:other==='paypal'?'PayPal QR':'Revolut QR'})+'">'+(other==='paypal'?'PayPal QR':'Revolut QR')+'</button><button class="qr-close" id="qrClose">'+t('close')+'</button></div>';
 bindLang();$('#qrX').onclick=closeQr;$('#qrClose').onclick=closeQr;$('#qrSwitch').onclick=()=>openQr(other);try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
 function closeQr(){let ov=$('#qrOverlay');if(!ov)return;ov.className='qr-overlay';ov.innerHTML='';qrWhich=null;try{wakeLock&&wakeLock.release()}catch(e){}syncBackGuard()}
 function bind(){document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;render()});
