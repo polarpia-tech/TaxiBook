@@ -1,13 +1,13 @@
-# Bavarian Auto — Mantra demo v38
+# Bavarian Auto — Mantra demo v39
 
-- **Version:** v38
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=38
+- **Version:** v39
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=39
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Languages:** Greek, German, Russian and English
-- **Service-worker cache:** `mantra-v38`
+- **Service-worker cache:** `mantra-v39`
 
-## v38 change
+## v39 change
 
-The search panel — the «Ποιο αυτοκίνητο θέλετε να βρείτε;» heading, the search field and the horizontal-scroll filter chips — now has a soft dark shadow and no border or outline at all, exactly like the approved mockup, so it lifts from the page background and stands out. The chips still scroll horizontally inside the panel and the panel remains sticky, keeping search and filters reachable while scrolling.
+The duplicate lot filter chips («Μάντρα Moosach» / «Μάντρα Trudering») were removed from the horizontal chip row inside the search panel, because the Moosach/Trudering lot cards directly below already filter when tapped. The chip row now keeps only Όλες · Έξω plus the status filters. The active lot card is highlighted with a gold outline, Όλες is not shown selected while a lot filter is active, tapping the active lot card again or Όλες returns to all cars (Όλες also clears the status filter), and search Enter still clears hiding filters and goes to the match.
 
-All other Mantra functions, languages, PIN/fingerprint flow, Android back behaviour, floating bottom capsule, scrolling version footer and search behaviour (stable input while typing, Enter closes the keyboard and scrolls to the first match) remain unchanged.
+All other Mantra functions, languages, PIN/fingerprint flow, Android back behaviour, floating bottom capsule, scrolling version footer, shadow/no-border sticky search panel and search behaviour (stable input while typing, Enter closes the keyboard and scrolls to the first match) remain unchanged.
