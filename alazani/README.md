@@ -1,9 +1,9 @@
-# Alazani AI Secretary — complete demo code v76
+# Alazani AI Secretary — complete demo code v77
 
 This archive contains the complete current source of the Alazani restaurant AI-secretary demo, prepared for review in ChatGPT.
 
-- **Version:** v76
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=76
+- **Version:** v77
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=77
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Technologies:** HTML, CSS and vanilla JavaScript; no build step and no package installation
 - **Languages in the demo:** Greek, German, English and Russian
@@ -31,7 +31,7 @@ Then open `http://localhost:8000/`.
 - `i18n.js` — Greek/German/English/Russian translation data and language handling
 - `feast.js` — embedded feast/image asset used by the demo
 - `manifest.webmanifest` — PWA installation metadata
-- `sw.js` — service worker and offline cache (`alazani-v76`)
+- `sw.js` — service worker and offline cache (`alazani-v77`)
 - `icon.svg` — application icon
 - `README.md` — this file
 
@@ -68,3 +68,5 @@ No API keys, access tokens, passwords, private keys or other credentials are inc
 - v75 live/open status beside Restaurant Alazani Valley; simulation details open upward; summary occupancy ring/hourly bars stay on the first owner screen and full charts are under Άλλα → Γραφήματα.
 
 - v76: all 16 owner modules in one version under Άλλα → Όλες οι ενότητες (Φέρνει πελάτες / Γλιτώνει λεφτά / Γλιτώνει χρόνο), small home summary strip, DE/EL/RU/EN, localStorage demo state, nothing really sent or paid.
+
+- v77: simulation bar only on Reservations/Approvals, details expand in flow (never covering a reservation card) with a light outline and no glow underneath; login keypad keys have a visible shadow and press feedback is shadow/sink only with no colour change; login copyright dimmer.

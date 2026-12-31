@@ -139,6 +139,13 @@
     });
     var title = document.getElementById("appScreenTitle");
     if (title) title.textContent = TITLES[id] || "";
+    /* v77: simulation bar only on Κρατήσεις and Εγκρίσεις. */
+    var livebar = document.getElementById("livebar");
+    if (livebar) {
+      var showLivebar = id === "bookings" || id === "approvals";
+      livebar.hidden = !showLivebar;
+      if (!showLivebar && window.closeLivebar) window.closeLivebar();
+    }
     if (id === "charts") renderCharts();
     if (["bookings","approvals","notifs","orders"].indexOf(id) > -1 && window.stopApprovalAlert) window.stopApprovalAlert();
     if (id === "notifs" && window.markNotifsSeen) window.markNotifsSeen();

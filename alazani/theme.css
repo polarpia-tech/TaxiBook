@@ -300,3 +300,54 @@ body[data-mode="owner"] .app .livebar.open{border-radius:28px!important}
  .shop-live-dot::before,.shop-live-dot::after{animation:none!important}
  body[data-mode="owner"] .app .livebar .lb-details{transition:none!important}
 }
+
+/* ===== v77 simulation bar only on Κρατήσεις/Εγκρίσεις, in-flow details;
+   login keypad shadow-only press, dimmer copyright ===== */
+/* Bar/panel: light outline to stand out, no soft glow/colour underneath. */
+body[data-mode="owner"] .app .livebar{
+ border:1.5px solid rgba(220,197,138,.55)!important;
+ background:#16201b!important;
+ box-shadow:none!important;
+}
+body[data-mode="owner"] .app .livebar.event,
+body[data-mode="owner"] .app .livebar.island-pop{box-shadow:none!important}
+body[data-mode="owner"] .app .livebar[hidden]{display:none!important}
+/* Details expand in normal page flow in their own space above the bar row:
+   they push nothing over the reservation cards and never cover a badge. */
+body[data-mode="owner"] .app .livebar .lb-details{
+ position:static!important;left:auto;right:auto;bottom:auto;z-index:auto;
+ display:none!important;visibility:visible;opacity:1;pointer-events:auto;
+ transform:none!important;max-height:none!important;overflow:visible!important;
+ border:0;border-bottom:1px solid rgba(220,197,138,.35);border-radius:0;
+ background:transparent;box-shadow:none!important;transition:none!important;
+}
+body[data-mode="owner"] .app .livebar.open .lb-details{display:block!important}
+/* No pale gradient/glow line under the panel: plain faint track only. */
+body[data-mode="owner"] .app .livebar .lb-scan{background:transparent!important}
+body[data-mode="owner"] .app .livebar .lb-scan i{background:rgba(200,173,108,.45)!important}
+/* Login keypad: raised keys with visible shadow. Press = shadow + sink only,
+   absolutely no colour change. */
+.pin-pad button{
+ -webkit-tap-highlight-color:transparent;
+ background:#1A3026!important;
+ box-shadow:0 6px 0 rgba(0,0,0,.38),0 14px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)!important;
+ transition:transform .08s ease,box-shadow .08s ease;
+}
+.pin-pad button:active{
+ background:#1A3026!important;
+ transform:translateY(4px) scale(.98);
+ box-shadow:0 2px 0 rgba(0,0,0,.38),0 6px 12px rgba(0,0,0,.34),inset 0 2px 6px rgba(0,0,0,.35)!important;
+}
+.pin-footer{color:rgba(245,240,230,.34)!important;opacity:.8}
+@media(prefers-reduced-motion:reduce){
+ .pin-pad button{transition:none!important}
+}
+/* Suppliers: heading alone, then full-width slim one-line add button,
+   then supplier cards with a clear gap. */
+body[data-mode="owner"] .orders-head{display:block!important}
+body[data-mode="owner"] .orders-head .oa-label{display:block;margin:0 0 10px}
+body[data-mode="owner"] #supplierAddBtn{
+ display:block;width:100%;min-height:44px;margin:0 0 14px;padding:10px 16px;
+ border-radius:999px;white-space:nowrap;text-align:center;
+}
+body[data-mode="owner"] .supplier-grid{margin-top:0!important}

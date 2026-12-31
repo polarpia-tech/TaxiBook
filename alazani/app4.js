@@ -26,7 +26,15 @@
   window.livebarOpen = function(){ return bar.classList.contains("open"); };
   window.closeLivebar = function(){ setLivebarOpen(false); };
   toggleBtn.addEventListener("click", function(){
-    setLivebarOpen(!bar.classList.contains("open"));
+    var opening = !bar.classList.contains("open");
+    setLivebarOpen(opening);
+    if (opening) {
+      /* Details now expand in flow; bring the whole bar above the
+         floating tab capsule so nothing is hidden behind it. */
+      requestAnimationFrame(function(){
+        bar.scrollIntoView({block:"end", behavior:"auto"});
+      });
+    }
   });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape" && bar.classList.contains("open")) setLivebarOpen(false);
