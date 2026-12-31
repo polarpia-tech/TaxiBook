@@ -215,10 +215,39 @@
       var sheet=document.getElementById("installSheet");
       if(sheet&&!sheet.hidden){history.pushState({alazani:1},"",location.href);sheet.hidden=true;return;}
       if(window.allReservationsSheetOpen&&window.allReservationsSheetOpen()){history.pushState({alazani:1},"",location.href);window.closeAllReservations();return;}
+      if(window.livebarOpen&&window.livebarOpen()){history.pushState({alazani:1},"",location.href);window.closeLivebar();return;}
       if(document.body.getAttribute("data-mode")==="owner"&&window.ownerUnlocked&&window.ownerCanGoBack&&window.ownerCanGoBack()){history.pushState({alazani:1},"",location.href);window.ownerGoBack();return;}
       var pres=document.querySelector('.pres-screen:not([hidden])');
       if(document.body.getAttribute("data-mode")!=="owner"&&pres&&pres.getAttribute("data-pres")!=="home"&&window.openPresScreen){history.pushState({alazani:1},"",location.href);window.openPresScreen("home");return;}
       history.back();
     });
   }
+})();
+
+/* v75: live/open status beside the restaurant name, from real demo hours. */
+(function(){
+  var box=document.getElementById("shopLiveStatus"),txt=document.getElementById("shopLiveText");
+  if(!box||!txt)return;
+  var DAYS=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function fmt(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0");}
+  function hoursFor(d){
+    if(window.AlazaniRules&&window.AlazaniRules.openingHours)return window.AlazaniRules.openingHours(iso(d));
+    return {closed:d.getDay()===2,openMin:(d.getDay()===0?14:17)*60,closeMin:23*60};
+  }
+  function render(){
+    var now=new Date(),mins=now.getHours()*60+now.getMinutes(),h=hoursFor(now);
+    var open=!h.closed&&mins>=h.openMin&&mins<h.closeMin;
+    box.classList.toggle("is-open",open);box.classList.toggle("is-closed",!open);
+    if(open){txt.textContent="Ζωντανά · Ανοιχτό έως "+fmt(h.closeMin);return;}
+    var label="";
+    for(var add=0;add<8;add++){
+      var d=new Date(now);d.setDate(now.getDate()+add);var hh=hoursFor(d);
+      if(hh.closed||(add===0&&mins>=hh.openMin))continue;
+      label=(add===0?"":add===1?"αύριο ":DAYS[d.getDay()]+" ")+fmt(hh.openMin);break;
+    }
+    txt.textContent="Κλειστό · ανοίγει "+label;
+  }
+  render();setInterval(render,30000);
+  window.addEventListener("alazani:rules-changed",render);
 })();

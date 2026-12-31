@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v74</div>
+    <div>AI Γραμματέας · Έκδοση demo v75</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -81,7 +81,7 @@
     <div class="app" id="app">
       <div class="app-body">
         <section class="app-panel bookings-first" data-panel="bookings" aria-label="Κρατήσεις">
-          <div class="shop-name owner-shop-name">Restaurant Alazani Valley</div>
+          <div class="owner-shop-head"><div class="shop-name owner-shop-name">Restaurant Alazani Valley</div><span class="shop-live-status is-open" id="shopLiveStatus" role="status"><span class="shop-live-dot" aria-hidden="true"></span><span id="shopLiveText">Ζωντανά · Ανοιχτό έως 23:00</span></span></div>
           <div class="today-date" id="todayDate">Σήμερα</div>
           <div class="today-summary reservations-summary summary-card" id="todaySummary" aria-live="polite">
             <div class="summary-ring" id="summaryRing" style="--pct:0" aria-hidden="true"><strong id="summaryPct">–</strong><span>πληρότητα</span></div>
@@ -137,6 +137,7 @@
           <div class="more-list">
               <button type="button" class="more-item" data-screen="orders"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Παραγγελίες προμηθευτών</b><small>Μίλα ή γράψε, έγκριση, μετά αποστολή</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="report"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-receipt"></use></svg></span><span><b>Αναφορά</b><small>Κρατήσεις, άτομα, εγκρίσεις</small></span><span class="chev">›</span></button>
+              <button type="button" class="more-item" data-screen="charts"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-chart"></use></svg></span><span><b>Γραφήματα</b><small>Πληρότητα, ώρες αιχμής και κανάλια</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="notifs"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-bell"></use></svg></span><span><b>Ειδοποιήσεις</b><small>Μόνο τα σημαντικά, με ώρα</small></span><span class="oa-active-badge" data-oa-badge="notifs" hidden></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="closeDay"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείσιμο ημερομηνίας</b><small>Αργία, ιδιωτική εκδήλωση, άδεια</small></span><span class="oa-active-badge" data-oa-badge="closeDay" hidden></span><span class="chev">›</span></button>
               <button type="button" class="more-item" data-screen="hours"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Ωράριο ημέρας</b><small>«Σήμερα κλείνουμε νωρίτερα»</small></span><span class="oa-active-badge" data-oa-badge="hours" hidden></span><span class="chev">›</span></button>

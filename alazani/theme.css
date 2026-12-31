@@ -1,4 +1,4 @@
-/* Alazani v74 theme: forest, charcoal, ivory, muted gold */
+/* Alazani v75 theme: forest, charcoal, ivory, muted gold */
 :root{
  --bg:#121514;--bg2:#171b19;--card:#1a211d;--card2:#212a25;--ink:#f5f0e6;--muted:#bdbdb0;--faint:#959a8e;
  --line:rgba(245,240,230,.11);--gold:#c8ad6c;--gold-light:#dcc58a;--gold-grad:linear-gradient(#c8ad6c,#c8ad6c);
@@ -256,4 +256,47 @@ body.all-reservations-open{overflow:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){
  .summary-ring,.summary-bar i,.all-reservations-sheet{transition:none!important}
+}
+
+/* ===== v75 live shop status, upward simulation details, visible charts ===== */
+.owner-shop-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.shop-live-status{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:5px 11px 5px 9px;
+ border:1px solid rgba(127,191,151,.42);border-radius:999px;background:rgba(31,61,47,.72);
+ color:#bfe8cc;font-size:.78rem;font-weight:850;line-height:1;white-space:nowrap}
+.shop-live-dot{position:relative;flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:#43d17c;
+ box-shadow:0 0 0 3px rgba(67,209,124,.16),0 0 12px rgba(67,209,124,.75)}
+.shop-live-dot::before,.shop-live-dot::after{content:"";position:absolute;inset:-5px;border:1.5px solid rgba(67,209,124,.72);
+ border-radius:50%;animation:shopLiveRing 2s ease-out infinite}
+.shop-live-dot::after{animation-delay:1s}
+@keyframes shopLiveRing{0%{transform:scale(.45);opacity:.9}75%,100%{transform:scale(1.45);opacity:0}}
+.shop-live-status.is-closed{border-color:rgba(232,134,115,.45);background:rgba(74,35,29,.62);color:#f2b8aa}
+.shop-live-status.is-closed .shop-live-dot{background:#e88673;box-shadow:0 0 0 3px rgba(232,134,115,.14)}
+.shop-live-status.is-closed .shop-live-dot::before,.shop-live-status.is-closed .shop-live-dot::after{display:none;animation:none}
+/* Summary chart is part of the first owner screen and must never be hidden. */
+body[data-mode="owner"] .summary-card{display:grid!important;visibility:visible!important;opacity:1!important}
+body[data-mode="owner"] .summary-ring,body[data-mode="owner"] .summary-chart,
+body[data-mode="owner"] .summary-bars{display:flex!important;visibility:visible!important;opacity:1!important}
+body[data-mode="owner"] .summary-ring{display:grid!important}
+/* Simulation details open as an upward overlay above the bar/reservations.
+   The bar itself stays in page flow; only its detail card overlays upward,
+   so it cannot push content down or cover the floating tab capsule. */
+body[data-mode="owner"] .app .livebar{position:relative!important;overflow:visible!important}
+body[data-mode="owner"] .app .livebar .lb-details{
+ position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:72;
+ display:block!important;visibility:hidden;opacity:0;pointer-events:none;
+ transform:translateY(14px) scale(.985);transform-origin:bottom center;
+ max-height:min(52dvh,430px)!important;overflow-y:auto!important;overscroll-behavior:contain;
+ border:1px solid rgba(200,173,108,.42);border-radius:26px;
+ background:rgba(22,32,27,.985);box-shadow:0 26px 60px rgba(0,0,0,.62),0 8px 24px rgba(0,0,0,.42);
+ transition:opacity .2s ease,transform .24s ease,visibility 0s linear .24s}
+body[data-mode="owner"] .app .livebar.open .lb-details{
+ visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1);
+ transition:opacity .2s ease,transform .24s ease}
+body[data-mode="owner"] .app .livebar.open{border-radius:28px!important}
+@media(max-width:430px){
+ .owner-shop-head{gap:7px 9px}.shop-live-status{font-size:.72rem;padding:5px 9px 5px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .shop-live-dot::before,.shop-live-dot::after{animation:none!important}
+ body[data-mode="owner"] .app .livebar .lb-details{transition:none!important}
 }

@@ -19,9 +19,17 @@
   var miniEl = document.getElementById("lbResMini");
   var detailEl = document.getElementById("lbDetailStatus");
   var toggleBtn = document.getElementById("lbToggle");
-  toggleBtn.addEventListener("click", function(){
-    var open = bar.classList.toggle("open");
+  function setLivebarOpen(open){
+    bar.classList.toggle("open", !!open);
     toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  window.livebarOpen = function(){ return bar.classList.contains("open"); };
+  window.closeLivebar = function(){ setLivebarOpen(false); };
+  toggleBtn.addEventListener("click", function(){
+    setLivebarOpen(!bar.classList.contains("open"));
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && bar.classList.contains("open")) setLivebarOpen(false);
   });
   new MutationObserver(function(){ detailEl.textContent = statusEl.textContent; })
     .observe(statusEl, {childList:true, characterData:true, subtree:true});

@@ -1,8 +1,8 @@
-# Alazani AI Secretary — complete demo code v74
+# Alazani AI Secretary — complete demo code v75
 
 This archive contains the complete current source of the Alazani restaurant AI-secretary demo, prepared for review in ChatGPT.
 
-- **Version:** v74
+- **Version:** v75
 - **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=73
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Technologies:** HTML, CSS and vanilla JavaScript; no build step and no package installation
@@ -25,12 +25,12 @@ Then open `http://localhost:8000/`.
 
 - `index.html` — application markup and screens
 - `style1.css`, `style2.css` — application styling
-- `theme.css` — v74 forest/charcoal/ivory/muted-gold theme overlay
+- `theme.css` — v75 forest/charcoal/ivory/muted-gold theme overlay
 - `app0.js` through `app9.js` — application logic, split across sequentially loaded scripts
 - `i18n.js` — Greek/German/English/Russian translation data and language handling
 - `feast.js` — embedded feast/image asset used by the demo
 - `manifest.webmanifest` — PWA installation metadata
-- `sw.js` — service worker and offline cache (`alazani-v74`)
+- `sw.js` — service worker and offline cache (`alazani-v75`)
 - `icon.svg` — application icon
 - `README.md` — this file
 
@@ -63,3 +63,5 @@ This is a **front-end demo**, not the production system:
 ## Secrets and personal data
 
 No API keys, access tokens, passwords, private keys or other credentials are included in this archive. The source does contain the restaurant's public/demo contact details and sample reservation/business data used by the presentation.
+
+- v75 live/open status beside Restaurant Alazani Valley; simulation details open upward; summary occupancy ring/hourly bars stay on the first owner screen and full charts are under Άλλα → Γραφήματα.
