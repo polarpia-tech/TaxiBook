@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v73</div>
+    <div>AI Γραμματέας · Έκδοση demo v74</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -83,7 +83,17 @@
         <section class="app-panel bookings-first" data-panel="bookings" aria-label="Κρατήσεις">
           <div class="shop-name owner-shop-name">Restaurant Alazani Valley</div>
           <div class="today-date" id="todayDate">Σήμερα</div>
-          <div class="today-summary reservations-summary" id="todaySummary">Σήμερα — κρατήσεις</div>
+          <div class="today-summary reservations-summary summary-card" id="todaySummary" aria-live="polite">
+            <div class="summary-ring" id="summaryRing" style="--pct:0" aria-hidden="true"><strong id="summaryPct">–</strong><span>πληρότητα</span></div>
+            <div class="summary-main">
+              <div class="summary-title" id="summaryTitle">Σήμερα — κρατήσεις</div>
+              <div class="summary-meta" id="summaryMeta">— άτομα · κύρια αίθουσα 62</div>
+              <div class="summary-chart">
+                <div class="summary-peak" id="summaryPeak">Αιχμή —</div>
+                <div class="summary-bars" id="summaryBars" role="img" aria-label="Κρατήσεις ανά ώρα"></div>
+              </div>
+            </div>
+          </div>
           <div class="next-block">
             <div class="next-label">Προς έγκριση</div>
             <div id="todayList"></div>
@@ -96,8 +106,10 @@
             <div class="add-row"><button type="button" data-screen="manual" aria-label="Νέα κράτηση που πήρες η ίδια"><svg class="lic" aria-hidden="true"><use href="#i-plus"></use></svg> Νέα κράτηση</button></div>
             <button type="button" class="voice-hero secretary-small" data-screen="assistant" data-assistant-context="app" aria-label="Μίλα στον γραμματέα"><span class="voice-hero-mic"><svg class="lic" aria-hidden="true"><use href="#i-mic"></use></svg></span><span><b>Γραμματέας</b></span></button>
           </div>
+          <div class="gold-divider" aria-hidden="true"></div>
           <div class="bookings-head"><h2 id="bookingsHeadTitle">Κρατήσεις σήμερα</h2><span>κατά ώρα</span></div>
           <div class="reslist" id="resList"></div>
+          <button type="button" class="view-all-reservations" id="viewAllReservations" hidden>Προβολή όλων</button>
           <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoRejectBtn">Αναίρεση</button></div>
         </section>
         <section class="app-panel" data-panel="manual" aria-label="Νέα κράτηση" hidden>
@@ -118,6 +130,7 @@
           <div class="manual-done" id="manualDone" role="status" aria-live="polite" hidden></div>
 </section>
         <section class="app-panel" data-panel="approvals" aria-label="Εγκρίσεις" hidden>
+          <div class="gold-divider gold-divider-top" aria-hidden="true"></div>
           <div class="reslist" id="approvalsList"></div>
         </section>
         <section class="app-panel" data-panel="more" aria-label="Περισσότερα" hidden>
@@ -149,6 +162,7 @@
               <div class="presentation-checklist" id="presentationChecklist"><b>Πριν την επίδειξη</b><span>1. Επαναφορά παρουσίασης</span><span id="checklistPin">2. PIN 1234</span><span>3. Ήχος ανοίγει μόνος του + ένταση κινητού</span><span>4. Δοκίμασε ήχο</span></div>
               <button type="button" class="more-item" id="resetPresentationBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-refresh"></use></svg></span><span><b>Επαναφορά παρουσίασης</b><small>Καθαρά δεδομένα, όπως στην αρχή</small></span><span class="chev">›</span></button>
               <button type="button" class="more-item" id="lockOwnerBtn"><span class="mi"><svg class="lic" aria-hidden="true"><use href="#i-ban"></use></svg></span><span><b>Κλείδωμα</b><small>Κλείνει την οθόνη ιδιοκτήτριας</small></span><span class="chev">›</span></button>
+              <div class="gold-divider" aria-hidden="true"></div>
               <div class="shop-info"><b>Restaurant Alazani Valley</b><span>Schmellerstraße 17, 80337 München</span><span>Δευ, Τετ–Σαβ 17:00–23:00 · Κυρ 14:00–23:00 · Τρίτη κλειστά · Αργίες: τηλέφωνο</span><span>Κύρια αίθουσα 62 · Lounge 26 · Βεράντα καλοκαίρι (χωρητικότητα προς επιβεβαίωση)</span><span><a href="tel:+4917670187478">0176 7018 7478</a> · <a href="mailto:kontakt@alazani-restaurant.de">kontakt@alazani-restaurant.de</a></span><span>U-Bahn Goetheplatz U3/U6 · πάρκινγκ γύρω δύσκολο</span></div>
               <p class="more-note">Ήχος: ανοίγει πάντα με την εφαρμογή· ανέβασε ένταση κινητού. Επιλογές ήχου: Άλλα → Ειδοποιήσεις. Σε σιωπηλή λειτουργία δεν παρακάμπτεται το κινητό.</p>
           </div>
@@ -161,6 +175,7 @@
               <button type="button" role="tab" data-order-tab="history" aria-selected="false">Ιστορικό</button>
               <button type="button" role="tab" data-order-tab="invoices" aria-selected="false">Τιμολόγια</button>
             </nav>
+            <div class="gold-divider" aria-hidden="true"></div>
             <section data-order-panel="new">
             <div id="newOrderFlow">
             <div class="orders-head"><span class="oa-label">Προμηθευτές — πάτα έναν για παραγγελία</span><button type="button" class="mini-action" id="supplierAddBtn">+ Νέος προμηθευτής</button></div>
@@ -283,6 +298,19 @@
           <div id="stage-pause"></div>
         </section>
       </div>
+<section class="all-reservations-sheet" id="allReservationsSheet" role="dialog" aria-modal="true" aria-labelledby="allReservationsTitle" hidden>
+        <div class="all-reservations-head">
+          <button type="button" class="all-reservations-back" id="allReservationsBack" aria-label="Πίσω">‹</button>
+          <h2 id="allReservationsTitle">Όλες οι κρατήσεις</h2>
+          <span aria-hidden="true"></span>
+        </div>
+        <label class="all-reservations-search">
+          <span class="sr-only">Αναζήτηση ονόματος</span>
+          <input type="search" id="allReservationsSearch" placeholder="Αναζήτηση ονόματος" autocomplete="off">
+        </label>
+        <div class="booking-day-chips all-reservations-days" id="allReservationsDays" role="tablist" aria-label="Ημέρα κρατήσεων"></div>
+        <div class="reslist all-reservations-list" id="allReservationsList"></div>
+      </section>
 <div class="livebar" id="livebar">
   <div class="lb-details" id="lbDetails">
     <p class="lb-detail-status" id="lbDetailStatus">Προσομοίωση demo • Δεν είναι συνδεδεμένο με πραγματικό WhatsApp ή τηλέφωνο</p>

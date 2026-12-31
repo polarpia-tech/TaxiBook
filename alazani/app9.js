@@ -127,7 +127,9 @@
     return (+p[0])*60+(+p[1]||0)<=now.getHours()*60+now.getMinutes();
   }
   function decorateBookings(){
-    var list=el("resList");if(!list||typeof reservations==="undefined")return;
+    if(typeof reservations==="undefined")return;
+    ["resList","allReservationsList"].forEach(function(listId){
+    var list=el(listId);if(!list)return;
     var byId={};
     reservations.forEach(function(r){if(r.id)byId[r.id]=r;});
     var filter=(el("bookingFilter")&&el("bookingFilter").value)||"all";
@@ -170,7 +172,8 @@
     heads.forEach(function(h){h.el.hidden=!h.any;});
     var empty=el("bookingEmpty");if(empty)empty.hidden=visible>0;
     var count=el("bookingCount");
-    if(count)count.textContent=visible===1?"1 κράτηση":visible+" κρατήσεις";
+    if(count&&listId==="resList")count.textContent=visible===1?"1 κράτηση":visible+" κρατήσεις";
+    });
   }
   window.decorateBookings=decorateBookings;
   var searchInput=el("bookingSearch");
@@ -211,6 +214,7 @@
     window.addEventListener("popstate",function(){
       var sheet=document.getElementById("installSheet");
       if(sheet&&!sheet.hidden){history.pushState({alazani:1},"",location.href);sheet.hidden=true;return;}
+      if(window.allReservationsSheetOpen&&window.allReservationsSheetOpen()){history.pushState({alazani:1},"",location.href);window.closeAllReservations();return;}
       if(document.body.getAttribute("data-mode")==="owner"&&window.ownerUnlocked&&window.ownerCanGoBack&&window.ownerCanGoBack()){history.pushState({alazani:1},"",location.href);window.ownerGoBack();return;}
       var pres=document.querySelector('.pres-screen:not([hidden])');
       if(document.body.getAttribute("data-mode")!=="owner"&&pres&&pres.getAttribute("data-pres")!=="home"&&window.openPresScreen){history.pushState({alazani:1},"",location.href);window.openPresScreen("home");return;}

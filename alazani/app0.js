@@ -887,11 +887,36 @@ function renderTotals(t, opts){
   opts = opts || {};
   t = t || getReservationTotals();
   window._alazaniLastTotals = t;
-  var summary = $("todaySummary");
-  if (summary) summary.textContent =
-    "Σήμερα " + t.todayTotal + (t.todayTotal === 1 ? " κράτηση" : " κρατήσεις") +
-    " · " + personsLabel(t.todayTotalPersons) +
-    " · Πληρότητα " + (window._alazaniOccPct == null ? "–" : window._alazaniOccPct) + "%";
+  var summaryTitle = $("summaryTitle");
+  if (summaryTitle) summaryTitle.textContent =
+    "Σήμερα " + t.todayTotal + (t.todayTotal === 1 ? " κράτηση" : " κρατήσεις");
+  var summaryMeta = $("summaryMeta");
+  if (summaryMeta) summaryMeta.textContent =
+    personsLabel(t.todayTotalPersons) + " · κύρια αίθουσα 62";
+  var summaryPct = window._alazaniOccPct == null ? null :
+    Math.max(0, Math.min(100, window._alazaniOccPct));
+  if ($("summaryPct")) $("summaryPct").textContent = summaryPct == null ? "–" : summaryPct + "%";
+  if ($("summaryRing")) $("summaryRing").style.setProperty("--pct", summaryPct == null ? 0 : summaryPct);
+  var summaryBars = $("summaryBars");
+  if (summaryBars) {
+    var dow = parseIsoDate(TODAY_ISO).getDay();
+    var firstHour = dow === 0 ? 14 : 17;
+    var hourly = [];
+    for (var hour = firstHour; hour <= 22; hour++)
+      hourly.push({hour: hour, persons: occAt(hour * 60, STAY_MINUTES, "main", TODAY_ISO).total});
+    var peak = hourly.reduce(function(best, x){ return x.persons > best.persons ? x : best; }, hourly[0]);
+    var maxPersons = Math.max(1, peak.persons);
+    summaryBars.innerHTML = hourly.map(function(x){
+      var h = x.persons ? Math.max(18, Math.round(x.persons / maxPersons * 100)) : 8;
+      return '<div class="summary-bar' + (x.hour === peak.hour && peak.persons ? " peak" : "") +
+        '" title="' + x.hour + ':00 · ' + personsLabel(x.persons) + '"><i style="height:' + h + '%"></i><span>' + x.hour + '</span></div>';
+    }).join("");
+    summaryBars.setAttribute("aria-label", "Κρατήσεις ανά ώρα: " + hourly.map(function(x){
+      return x.hour + ":00 " + personsLabel(x.persons);
+    }).join(", "));
+    if ($("summaryPeak")) $("summaryPeak").textContent = peak.persons ?
+      "Αιχμή " + peak.hour + ":00" : "Αιχμή —";
+  }
   if ($("totRes")) $("totRes").textContent = t.todayConfirmed;
   if ($("totPersons")) $("totPersons").textContent = t.todayConfirmedPersons;
   if ($("totPending")) $("totPending").textContent = t.pendingAll;
@@ -1381,9 +1406,10 @@ function resRow(r, i, showApprove, showActions){
     var toggleBookingActions = function(){
       var box = div.querySelector(".booking-actions");
       var willOpen = !!(box && box.hidden);
-      document.querySelectorAll("#resList .booking-actions").forEach(function(other){ other.hidden = true; });
-      document.querySelectorAll("#resList .booking-row").forEach(function(other){ other.setAttribute("aria-expanded", "false"); });
-      document.querySelectorAll("#resList .res-edit").forEach(function(form){ form.remove(); });
+      var scope = div.closest(".reslist") || document;
+      scope.querySelectorAll(".booking-actions").forEach(function(other){ other.hidden = true; });
+      scope.querySelectorAll(".booking-row").forEach(function(other){ other.setAttribute("aria-expanded", "false"); });
+      scope.querySelectorAll(".res-edit").forEach(function(form){ form.remove(); });
       if (box) box.hidden = !willOpen;
       div.setAttribute("aria-expanded", willOpen ? "true" : "false");
     };
@@ -1545,6 +1571,133 @@ window.setBookingDayFilter = function(iso){
 };
 window.getBookingDayFilter = function(){ return bookingDayFilter; };
 
+/* ---------- v74 Revolut-style all-reservations sheet ---------- */
+var allReservationsFilter = TODAY_ISO;
+var allReservationsReturnScroll = 0;
+var allReservationsCloseTimer = null;
+function sortedReservationsFor(filter, query){
+  var visible = filter === "all" ? reservations.slice()
+    : reservations.filter(function(r){ return r.date === filter; });
+  if (query) {
+    var q = foldText(query);
+    visible = visible.filter(function(r){ return foldText(r.name).indexOf(q) !== -1; });
+  }
+  return visible.map(function(r){ return {r: r, i: reservations.indexOf(r)}; })
+    .sort(function(a, b){
+      return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
+        (a.r.time < b.r.time ? -1 : 1);
+    });
+}
+function renderAllReservationsDays(){
+  var wrap = $("allReservationsDays"); if (!wrap) return;
+  wrap.innerHTML = "";
+  var days = [];
+  for (var i = 0; i < 7; i++) days.push(addDaysIso(TODAY_ISO, i));
+  days.push("all");
+  days.forEach(function(iso){
+    var d = iso === "all" ? null : parseIsoDate(iso);
+    var label = iso === "all" ? "Όλες"
+      : iso === TODAY_ISO ? "Σήμερα"
+      : iso === addDaysIso(TODAY_ISO, 1) ? "Αύριο"
+      : WEEKDAYS_SHORT_EL[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+    var count = activeBookingCount(iso);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "booking-day-chip" + (allReservationsFilter === iso ? " on" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", allReservationsFilter === iso ? "true" : "false");
+    btn.setAttribute("data-all-booking-day", iso);
+    btn.setAttribute("aria-label", label + ": " + count +
+      " ενεργές κρατήσεις (επιβεβαιωμένες και για έγκριση)");
+    btn.innerHTML = '<span></span><b>' + count + '</b>';
+    btn.querySelector("span").textContent = label;
+    btn.addEventListener("click", function(){
+      allReservationsFilter = iso;
+      renderAllReservationsDays();
+      renderAllReservationsList();
+    });
+    wrap.appendChild(btn);
+  });
+}
+function renderAllReservationsList(){
+  var list = $("allReservationsList"); if (!list) return;
+  var search = $("allReservationsSearch");
+  var sorted = sortedReservationsFor(allReservationsFilter, search ? search.value.trim() : "");
+  list.innerHTML = "";
+  if (!sorted.length) {
+    list.innerHTML = '<div class="empty">' + (search && search.value.trim()
+      ? "Καμία κράτηση με αυτό το όνομα."
+      : allReservationsFilter === "all" ? "Καμία κράτηση ακόμα."
+      : allReservationsFilter === TODAY_ISO ? "Καμία κράτηση σήμερα."
+      : allReservationsFilter === addDaysIso(TODAY_ISO, 1) ? "Καμία κράτηση αύριο."
+      : "Καμία κράτηση " + dateLabel(allReservationsFilter) + ".") + '</div>';
+    return;
+  }
+  var lastDate = "";
+  sorted.forEach(function(x){
+    if (x.r.date !== lastDate) {
+      lastDate = x.r.date;
+      var h = document.createElement("h3");
+      h.className = "day-head";
+      h.textContent = dateLabel(x.r.date);
+      list.appendChild(h);
+    }
+    list.appendChild(resRow(x.r, x.i, x.r.status === "wait", true));
+  });
+}
+function renderAllReservationsSheet(preserveScroll){
+  var sheet = $("allReservationsSheet");
+  if (!sheet || sheet.hidden) return;
+  var top = preserveScroll ? sheet.scrollTop : 0;
+  renderAllReservationsDays();
+  renderAllReservationsList();
+  if (preserveScroll) sheet.scrollTop = top;
+}
+function openAllReservations(){
+  var sheet = $("allReservationsSheet"); if (!sheet || !sheet.hidden) return;
+  if (allReservationsCloseTimer) clearTimeout(allReservationsCloseTimer);
+  allReservationsReturnScroll = window.scrollY || document.documentElement.scrollTop || 0;
+  allReservationsFilter = bookingDayFilter;
+  var search = $("allReservationsSearch");
+  if (search) search.value = "";
+  sheet.hidden = false;
+  renderAllReservationsSheet(false);
+  document.body.classList.add("all-reservations-open");
+  requestAnimationFrame(function(){ sheet.classList.add("open"); });
+  var back = $("allReservationsBack");
+  if (back) back.focus({preventScroll: true});
+}
+function closeAllReservations(){
+  var sheet = $("allReservationsSheet"); if (!sheet || sheet.hidden) return;
+  sheet.classList.remove("open");
+  document.body.classList.remove("all-reservations-open");
+  var finish = function(){
+    sheet.hidden = true;
+    window.scrollTo(0, allReservationsReturnScroll);
+    var btn = $("viewAllReservations");
+    if (btn && !btn.hidden) btn.focus({preventScroll: true});
+  };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+  else allReservationsCloseTimer = setTimeout(finish, 270);
+}
+window.openAllReservations = openAllReservations;
+window.closeAllReservations = closeAllReservations;
+window.allReservationsSheetOpen = function(){
+  var sheet = $("allReservationsSheet");
+  return !!(sheet && !sheet.hidden);
+};
+(function bindAllReservations(){
+  var btn = $("viewAllReservations");
+  if (btn) btn.addEventListener("click", openAllReservations);
+  var back = $("allReservationsBack");
+  if (back) back.addEventListener("click", closeAllReservations);
+  var search = $("allReservationsSearch");
+  if (search) search.addEventListener("input", renderAllReservationsList);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && window.allReservationsSheetOpen()) closeAllReservations();
+  });
+})();
+
 /* ---------- render everything reservation-shaped ---------- */
 function renderRes(highlightIdx){
   reservations.forEach(normalizeReservation);
@@ -1588,13 +1741,7 @@ function renderRes(highlightIdx){
   var list = $("resList");
   if (list) {
     list.innerHTML = "";
-    var visible = bookingDayFilter === "all" ? reservations.slice()
-      : reservations.filter(function(r){ return r.date === bookingDayFilter; });
-    var sorted = visible.map(function(r){ return {r: r, i: reservations.indexOf(r)}; })
-      .sort(function(a, b){
-        return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 :
-          (a.r.time < b.r.time ? -1 : 1);
-      });
+    var sorted = sortedReservationsFor(bookingDayFilter, "");
     if (!sorted.length) {
       list.innerHTML = '<div class="empty">' + (bookingDayFilter === "all"
         ? "Καμία κράτηση ακόμα."
@@ -1603,7 +1750,7 @@ function renderRes(highlightIdx){
         : "Καμία κράτηση " + dateLabel(bookingDayFilter) + ".") + '</div>';
     }
     var lastDate = "";
-    sorted.forEach(function(x){
+    sorted.slice(0, 5).forEach(function(x){
       if (x.r.date !== lastDate) {
         lastDate = x.r.date;
         var h = document.createElement("h3");
@@ -1616,6 +1763,15 @@ function renderRes(highlightIdx){
       list.appendChild(row);
     });
   }
+
+  var viewAllBtn = $("viewAllReservations");
+  if (viewAllBtn) {
+    var mainCount = sortedReservationsFor(bookingDayFilter, "").length;
+    viewAllBtn.hidden = mainCount <= 5;
+    if (mainCount > 5) viewAllBtn.textContent =
+      "Προβολή όλων · +" + (mainCount - 5) + " κρατήσεις";
+  }
+  renderAllReservationsSheet(true);
 
   var ap = $("approvalsList");
   if (ap) {
