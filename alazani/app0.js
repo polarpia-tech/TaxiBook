@@ -97,6 +97,12 @@ function applySoundButton(){
   b.setAttribute("aria-pressed", soundOn ? "true" : "false");
   b.title = soundOn ? "Ήχος ειδοποιήσεων: ενεργός" : "Ήχος ειδοποιήσεων: κλειστός για αυτή τη συνεδρία";
   var w = b.querySelector(".sound-word"); if (w) w.textContent = soundOn ? "Ήχος ✓" : "Ήχος";
+  var bb = $("bookingsSoundBtn");
+  if (bb) {
+    bb.classList.toggle("on", soundOn);
+    bb.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    bb.title = b.title;
+  }
   syncSoundSettings();
 }
 function setNotificationSound(on, opts){
@@ -120,6 +126,9 @@ if ($("soundBtn")) $("soundBtn").addEventListener("click", function(){
      it does not switch sound off for the next booking. */
   if (alertActive) { stopApprovalAlert("silence"); return; }
   setNotificationSound(!soundOn);
+});
+if ($("bookingsSoundBtn")) $("bookingsSoundBtn").addEventListener("click", function(){
+  if ($("soundBtn")) $("soundBtn").click();
 });
 applySoundButton();
 var unlockAudio = function(){
@@ -1400,7 +1409,11 @@ function resRow(r, i, showApprove, showActions){
   div.querySelector("b").textContent = r.name + " · " + personsLabel(r.persons);
   var roomNote = r.room !== "main" && (r.note || "").indexOf(ROOM_LABELS[r.room]) === -1
     ? " · " + ROOM_LABELS[r.room] : "";
-  div.querySelector("small").innerHTML = dateLabel(r.date) + roomNote +
+  var statusText = r.status === "wait" ? "Για έγκριση"
+    : r.status === "cancelled" ? "Ακυρωμένη"
+    : r.status === "noshow" ? "No-show"
+    : r.status === "imp" ? "Προσοχή" : "Επιβεβαιωμένη";
+  div.querySelector("small").innerHTML = (showActions ? statusText : dateLabel(r.date)) + roomNote +
     (r.channel ? " · " + channelBadge(r.channel) : "") + (r.note ? " — " + r.note.replace(/&/g,"&amp;").replace(/</g,"&lt;") : "");
   div.querySelectorAll("[data-act]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -1580,6 +1593,8 @@ function renderRes(highlightIdx){
       bookingDayFilter = hd >= TODAY_ISO ? hd : "all";
   }
   renderBookingDayChips();
+  var bookingsPanel = document.querySelector('.app-panel[data-panel="bookings"]');
+  if (bookingsPanel) bookingsPanel.setAttribute("data-booking-filter", bookingDayFilter);
   var bookingsHead = $("bookingsHeadTitle");
   if (bookingsHead) bookingsHead.textContent = bookingDayFilter === "all" ? "Όλες οι κρατήσεις"
     : bookingDayFilter === TODAY_ISO ? "Κρατήσεις σήμερα"

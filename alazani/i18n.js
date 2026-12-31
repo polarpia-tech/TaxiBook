@@ -260,6 +260,15 @@
     document.head.appendChild(style);
     var topbar = document.querySelector(".topbar");
     if (topbar) topbar.appendChild(makeSelect("current", "appLangSel"));
+    var bookingsLangSlot = document.getElementById("bookingsLangSlot");
+    if (bookingsLangSlot) {
+      var bookingsLang = makeSelect("owner", "bookingsLangSel");
+      bookingsLang.classList.add("bookings-lang-select");
+      Array.prototype.forEach.call(bookingsLang.options, function (o) {
+        o.textContent = o.value.toUpperCase();
+      });
+      bookingsLangSlot.appendChild(bookingsLang);
+    }
     var pinLinks = document.querySelector(".pin-links");
     if (pinLinks) pinLinks.insertBefore(labeled("owner", "ownerLangSel"), pinLinks.firstChild);
     var tools = document.querySelector(".customer-tools");
