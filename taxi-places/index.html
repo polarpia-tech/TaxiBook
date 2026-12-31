@@ -77,6 +77,15 @@ label.f input,label.f select{width:100%;min-height:56px;border-radius:14px;borde
 .danger{color:#FF9A8A}
 .seg{display:flex;gap:8px;margin-bottom:16px}
 .seg button{flex:1;min-height:56px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.wakerow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 8px}
+.wakerow .grow{flex:1;min-width:0}
+.wakerow .wtitle{font-weight:800;font-size:1.02rem}
+.wakerow .wstatus{color:var(--muted);font-size:.9rem;margin-top:3px;line-height:1.35}
+.wakerow .wstatus.on{color:#7ED492}
+.switch{flex:0 0 auto;width:64px;height:38px;border-radius:999px;background:#2A3A30;border:1px solid var(--line);position:relative;transition:.2s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#D8E2DA;transition:.2s}
+.switch[aria-checked="true"]{background:var(--gold);border-color:var(--gold)}
+.switch[aria-checked="true"]::after{left:30px;background:#171106}
 .seg button.on{background:var(--gold);color:#171106;border-color:var(--gold)}
 .sheetwrap{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center}
 .sheetwrap.open{display:flex}
@@ -145,6 +154,13 @@ label.f input,label.f select{width:100%;min-height:56px;border-radius:14px;borde
     <button data-nav="google">Google Maps</button>
     <button data-nav="waze">Waze</button>
   </div>
+  <div class="wakerow">
+    <div class="grow">
+      <div class="wtitle">☀️ <span data-i18n="wake">Οθόνη πάντα ανοιχτή</span></div>
+      <div class="wstatus" id="wakeStatus"></div>
+    </div>
+    <button class="switch" id="wakeToggle" role="switch" aria-checked="true" aria-label="Οθόνη πάντα ανοιχτή"></button>
+  </div>
   <label class="f"><span data-i18n="language">Γλώσσα</span>
     <select id="langSel2">
       <option value="el">Ελληνικά</option><option value="de">Deutsch</option>
@@ -160,7 +176,7 @@ label.f input,label.f select{width:100%;min-height:56px;border-radius:14px;borde
 
 <script>
 "use strict";
-const VERSION="v2";
+const VERSION="v3";
 const CATS=[
  {id:"squares",ic:"🏙️"},{id:"hospitals",ic:"🏥"},{id:"hotels",ic:"🏨"},
  {id:"stations",ic:"🚉"},{id:"events",ic:"🎭"},{id:"sights",ic:"🌳"},{id:"mine",ic:"⭐"}
@@ -209,10 +225,10 @@ hotels:"ξενοδοχειο hotel",stations:"σταθμος bahnhof αεροδ�
 events:"κλαμπ club disco συναυλια θεατρο",sights:"αξιοθεατο μουσειο παρκο sightseeing",mine:"δικο μου"};
 const QUICK=["Marienplatz","Hauptbahnhof","Flughafen München Terminal 2","Allianz Arena","Klinikum Großhadern","Bayerischer Hof","Ostbahnhof","Theresienwiese"];
 const I18N={
-el:{title:"Ταξί Μέρη",sub:"Μόναχο · ένα πάτημα → πλοήγηση",search:"Πού πάει ο πελάτης;",tabFav:"Αγαπημένα",tabPlaces:"Μέρη",tabAdd:"Πρόσθεσε",tabOther:"Άλλα",back:"Πίσω",cancel:"Άκυρο",save:"Αποθήκευση",del:"Διαγραφή",newPlace:"Νέο μέρος",editPlace:"Επεξεργασία μέρους",formSub:"Γράψε το μία φορά. Μετά θα το πατάς με ένα κουμπί.",fName:"Όνομα μέρους",fAddr:"Διεύθυνση ή τι να ψάξει το Maps",fAddrHint:"Αν το αφήσεις κενό, θα ψάξει το όνομα στο Μόναχο.",fCat:"Κατηγορία",settings:"Ρυθμίσεις",setSub:"Πώς ανοίγει η πλοήγηση όταν πατάς ένα μέρος.",navApp:"Εφαρμογή πλοήγησης",language:"Γλώσσα",restore:"Επαναφορά κρυμμένων μερών",reset:"Μηδενισμός όλων",install:"Για εικονίδιο στην αρχική οθόνη: μενού Chrome ⋮ → Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη.",all:"Όλα",fav:"Αγαπημένα",recent:"Πρόσφατα",frequent:"Συχνά",quick:"Γρήγορα",results:"Αποτελέσματα",noRes:"Δεν βρέθηκε μέρος. Πάτα «Πρόσθεσε» και γράψε το μία φορά.",favEmpty:"Δεν έχεις αγαπημένα ακόμα. Πάτα το ☆ σε ένα μέρος για να το βάλεις εδώ πρώτα.",addFav:"Βάλε στα αγαπημένα",rmFav:"Βγάλε από αγαπημένα",edit:"Επεξεργασία",hide:"Κρύψε αυτό το μέρος",saved:"Αποθηκεύτηκε",deleted:"Διαγράφηκε",hidden:"Κρύφτηκε",restored:"Επαναφέρθηκαν",resetDone:"Μηδενίστηκε",needName:"Γράψε πρώτα όνομα μέρους",confirmReset:"Σίγουρα μηδενισμός; Θα φύγουν δικά σου μέρη, αγαπημένα και πρόσφατα.",confirmDelete:"Σίγουρα διαγραφή;",listening:"Ακούω… πες το μέρος",cats:{squares:"Πλατείες",hospitals:"Νοσοκομεία",hotels:"Ξενοδοχεία",stations:"Σταθμοί / Αεροδρόμιο",events:"Εκδηλώσεις / Νυχτερινά",sights:"Αξιοθέατα / Άλλα",mine:"Δικά μου"}},
-de:{title:"Taxi Orte",sub:"München · ein Tipp → Navigation",search:"Wohin fährt der Gast?",tabFav:"Favoriten",tabPlaces:"Orte",tabAdd:"Neu",tabOther:"Mehr",back:"Zurück",cancel:"Abbrechen",save:"Speichern",del:"Löschen",newPlace:"Neuer Ort",editPlace:"Ort bearbeiten",formSub:"Einmal eintragen. Danach ein Tipp genügt.",fName:"Name des Ortes",fAddr:"Adresse oder Maps-Suche",fAddrHint:"Leer lassen: Maps sucht den Namen in München.",fCat:"Kategorie",settings:"Einstellungen",setSub:"Welche App die Navigation öffnet.",navApp:"Navigations-App",language:"Sprache",restore:"Versteckte Orte zurückholen",reset:"Alles zurücksetzen",install:"Für ein Symbol auf dem Startbildschirm: Chrome-Menü ⋮ → App installieren.",all:"Alle",fav:"Favoriten",recent:"Zuletzt",frequent:"Häufig",quick:"Schnell",results:"Ergebnisse",noRes:"Kein Ort gefunden. Tippe auf „Neu“ und trage ihn einmal ein.",favEmpty:"Noch keine Favoriten. Tippe auf ☆ bei einem Ort.",addFav:"Zu Favoriten",rmFav:"Aus Favoriten entfernen",edit:"Bearbeiten",hide:"Diesen Ort verstecken",saved:"Gespeichert",deleted:"Gelöscht",hidden:"Versteckt",restored:"Zurückgeholt",resetDone:"Zurückgesetzt",needName:"Bitte zuerst einen Namen eingeben",confirmReset:"Wirklich alles zurücksetzen?",confirmDelete:"Wirklich löschen?",listening:"Ich höre… Ort sagen",cats:{squares:"Plätze",hospitals:"Krankenhäuser",hotels:"Hotels",stations:"Bahnhöfe / Flughafen",events:"Events / Nachtleben",sights:"Sehenswürdigkeiten",mine:"Meine Orte"}},
-ru:{title:"Такси Места",sub:"Мюнхен · одно нажатие → навигация",search:"Куда едет пассажир?",tabFav:"Избранное",tabPlaces:"Места",tabAdd:"Добавить",tabOther:"Ещё",back:"Назад",cancel:"Отмена",save:"Сохранить",del:"Удалить",newPlace:"Новое место",editPlace:"Изменить место",formSub:"Введите один раз. Потом одно нажатие.",fName:"Название места",fAddr:"Адрес или запрос для Maps",fAddrHint:"Если пусто, Maps ищет название в Мюнхене.",fCat:"Категория",settings:"Настройки",setSub:"Какое приложение открывает навигацию.",navApp:"Приложение навигации",language:"Язык",restore:"Вернуть скрытые места",reset:"Сбросить всё",install:"Значок на главном экране: меню Chrome ⋮ → Установить приложение.",all:"Все",fav:"Избранное",recent:"Недавние",frequent:"Частые",quick:"Быстро",results:"Результаты",noRes:"Место не найдено. Нажмите «Добавить».",favEmpty:"Пока нет избранного. Нажмите ☆ у места.",addFav:"В избранное",rmFav:"Убрать из избранного",edit:"Изменить",hide:"Скрыть это место",saved:"Сохранено",deleted:"Удалено",hidden:"Скрыто",restored:"Восстановлено",resetDone:"Сброшено",needName:"Сначала введите название",confirmReset:"Точно сбросить всё?",confirmDelete:"Точно удалить?",listening:"Слушаю… назовите место",cats:{squares:"Площади",hospitals:"Больницы",hotels:"Отели",stations:"Вокзалы / Аэропорт",events:"События / Ночь",sights:"Достопримечательности",mine:"Мои места"}},
-en:{title:"Taxi Places",sub:"Munich · one tap → navigation",search:"Where is the passenger going?",tabFav:"Favorites",tabPlaces:"Places",tabAdd:"Add",tabOther:"More",back:"Back",cancel:"Cancel",save:"Save",del:"Delete",newPlace:"New place",editPlace:"Edit place",formSub:"Type it once. Then one tap is enough.",fName:"Place name",fAddr:"Address or Maps search",fAddrHint:"Leave empty and Maps searches the name in Munich.",fCat:"Category",settings:"Settings",setSub:"Which app opens navigation.",navApp:"Navigation app",language:"Language",restore:"Restore hidden places",reset:"Reset everything",install:"For a home-screen icon: Chrome menu ⋮ → Install app.",all:"All",fav:"Favorites",recent:"Recent",frequent:"Frequent",quick:"Quick",results:"Results",noRes:"No place found. Tap Add and type it once.",favEmpty:"No favorites yet. Tap ☆ on a place.",addFav:"Add to favorites",rmFav:"Remove from favorites",edit:"Edit",hide:"Hide this place",saved:"Saved",deleted:"Deleted",hidden:"Hidden",restored:"Restored",resetDone:"Reset done",needName:"Type a place name first",confirmReset:"Really reset everything?",confirmDelete:"Really delete?",listening:"Listening… say the place",cats:{squares:"Squares",hospitals:"Hospitals",hotels:"Hotels",stations:"Stations / Airport",events:"Events / Nightlife",sights:"Sights / Other",mine:"My places"}}
+el:{title:"Ταξί Μέρη",sub:"Μόναχο · ένα πάτημα → πλοήγηση",search:"Πού πάει ο πελάτης;",tabFav:"Αγαπημένα",tabPlaces:"Μέρη",tabAdd:"Πρόσθεσε",tabOther:"Άλλα",back:"Πίσω",cancel:"Άκυρο",save:"Αποθήκευση",del:"Διαγραφή",newPlace:"Νέο μέρος",editPlace:"Επεξεργασία μέρους",formSub:"Γράψε το μία φορά. Μετά θα το πατάς με ένα κουμπί.",fName:"Όνομα μέρους",fAddr:"Διεύθυνση ή τι να ψάξει το Maps",fAddrHint:"Αν το αφήσεις κενό, θα ψάξει το όνομα στο Μόναχο.",fCat:"Κατηγορία",settings:"Ρυθμίσεις",setSub:"Πώς ανοίγει η πλοήγηση όταν πατάς ένα μέρος.",navApp:"Εφαρμογή πλοήγησης",language:"Γλώσσα",wake:"Οθόνη πάντα ανοιχτή",wakeActive:"Ενεργό · η οθόνη δεν θα σβήνει όσο η εφαρμογή είναι ανοιχτή.",wakeTap:"Πάτα μία φορά στην οθόνη για να ενεργοποιηθεί.",wakeOff:"Κλειστό · η οθόνη θα σβήνει κανονικά.",wakeUnsupported:"Δεν υποστηρίζεται σε αυτό το πρόγραμμα περιήγησης.",restore:"Επαναφορά κρυμμένων μερών",reset:"Μηδενισμός όλων",install:"Για εικονίδιο στην αρχική οθόνη: μενού Chrome ⋮ → Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη.",all:"Όλα",fav:"Αγαπημένα",recent:"Πρόσφατα",frequent:"Συχνά",quick:"Γρήγορα",results:"Αποτελέσματα",noRes:"Δεν βρέθηκε μέρος. Πάτα «Πρόσθεσε» και γράψε το μία φορά.",favEmpty:"Δεν έχεις αγαπημένα ακόμα. Πάτα το ☆ σε ένα μέρος για να το βάλεις εδώ πρώτα.",addFav:"Βάλε στα αγαπημένα",rmFav:"Βγάλε από αγαπημένα",edit:"Επεξεργασία",hide:"Κρύψε αυτό το μέρος",saved:"Αποθηκεύτηκε",deleted:"Διαγράφηκε",hidden:"Κρύφτηκε",restored:"Επαναφέρθηκαν",resetDone:"Μηδενίστηκε",needName:"Γράψε πρώτα όνομα μέρους",confirmReset:"Σίγουρα μηδενισμός; Θα φύγουν δικά σου μέρη, αγαπημένα και πρόσφατα.",confirmDelete:"Σίγουρα διαγραφή;",listening:"Ακούω… πες το μέρος",cats:{squares:"Πλατείες",hospitals:"Νοσοκομεία",hotels:"Ξενοδοχεία",stations:"Σταθμοί / Αεροδρόμιο",events:"Εκδηλώσεις / Νυχτερινά",sights:"Αξιοθέατα / Άλλα",mine:"Δικά μου"}},
+de:{title:"Taxi Orte",sub:"München · ein Tipp → Navigation",search:"Wohin fährt der Gast?",tabFav:"Favoriten",tabPlaces:"Orte",tabAdd:"Neu",tabOther:"Mehr",back:"Zurück",cancel:"Abbrechen",save:"Speichern",del:"Löschen",newPlace:"Neuer Ort",editPlace:"Ort bearbeiten",formSub:"Einmal eintragen. Danach ein Tipp genügt.",fName:"Name des Ortes",fAddr:"Adresse oder Maps-Suche",fAddrHint:"Leer lassen: Maps sucht den Namen in München.",fCat:"Kategorie",settings:"Einstellungen",setSub:"Welche App die Navigation öffnet.",navApp:"Navigations-App",language:"Sprache",wake:"Bildschirm immer an",wakeActive:"Aktiv · der Bildschirm bleibt an, solange die App geöffnet ist.",wakeTap:"Einmal auf den Bildschirm tippen, um zu aktivieren.",wakeOff:"Aus · der Bildschirm geht normal aus.",wakeUnsupported:"In diesem Browser nicht unterstützt.",restore:"Versteckte Orte zurückholen",reset:"Alles zurücksetzen",install:"Für ein Symbol auf dem Startbildschirm: Chrome-Menü ⋮ → App installieren.",all:"Alle",fav:"Favoriten",recent:"Zuletzt",frequent:"Häufig",quick:"Schnell",results:"Ergebnisse",noRes:"Kein Ort gefunden. Tippe auf „Neu“ und trage ihn einmal ein.",favEmpty:"Noch keine Favoriten. Tippe auf ☆ bei einem Ort.",addFav:"Zu Favoriten",rmFav:"Aus Favoriten entfernen",edit:"Bearbeiten",hide:"Diesen Ort verstecken",saved:"Gespeichert",deleted:"Gelöscht",hidden:"Versteckt",restored:"Zurückgeholt",resetDone:"Zurückgesetzt",needName:"Bitte zuerst einen Namen eingeben",confirmReset:"Wirklich alles zurücksetzen?",confirmDelete:"Wirklich löschen?",listening:"Ich höre… Ort sagen",cats:{squares:"Plätze",hospitals:"Krankenhäuser",hotels:"Hotels",stations:"Bahnhöfe / Flughafen",events:"Events / Nachtleben",sights:"Sehenswürdigkeiten",mine:"Meine Orte"}},
+ru:{title:"Такси Места",sub:"Мюнхен · одно нажатие → навигация",search:"Куда едет пассажир?",tabFav:"Избранное",tabPlaces:"Места",tabAdd:"Добавить",tabOther:"Ещё",back:"Назад",cancel:"Отмена",save:"Сохранить",del:"Удалить",newPlace:"Новое место",editPlace:"Изменить место",formSub:"Введите один раз. Потом одно нажатие.",fName:"Название места",fAddr:"Адрес или запрос для Maps",fAddrHint:"Если пусто, Maps ищет название в Мюнхене.",fCat:"Категория",settings:"Настройки",setSub:"Какое приложение открывает навигацию.",navApp:"Приложение навигации",language:"Язык",wake:"Экран всегда включён",wakeActive:"Активно · экран не погаснет, пока приложение открыто.",wakeTap:"Нажмите один раз на экран, чтобы включить.",wakeOff:"Выключено · экран будет гаснуть как обычно.",wakeUnsupported:"Не поддерживается в этом браузере.",restore:"Вернуть скрытые места",reset:"Сбросить всё",install:"Значок на главном экране: меню Chrome ⋮ → Установить приложение.",all:"Все",fav:"Избранное",recent:"Недавние",frequent:"Частые",quick:"Быстро",results:"Результаты",noRes:"Место не найдено. Нажмите «Добавить».",favEmpty:"Пока нет избранного. Нажмите ☆ у места.",addFav:"В избранное",rmFav:"Убрать из избранного",edit:"Изменить",hide:"Скрыть это место",saved:"Сохранено",deleted:"Удалено",hidden:"Скрыто",restored:"Восстановлено",resetDone:"Сброшено",needName:"Сначала введите название",confirmReset:"Точно сбросить всё?",confirmDelete:"Точно удалить?",listening:"Слушаю… назовите место",cats:{squares:"Площади",hospitals:"Больницы",hotels:"Отели",stations:"Вокзалы / Аэропорт",events:"События / Ночь",sights:"Достопримечательности",mine:"Мои места"}},
+en:{title:"Taxi Places",sub:"Munich · one tap → navigation",search:"Where is the passenger going?",tabFav:"Favorites",tabPlaces:"Places",tabAdd:"Add",tabOther:"More",back:"Back",cancel:"Cancel",save:"Save",del:"Delete",newPlace:"New place",editPlace:"Edit place",formSub:"Type it once. Then one tap is enough.",fName:"Place name",fAddr:"Address or Maps search",fAddrHint:"Leave empty and Maps searches the name in Munich.",fCat:"Category",settings:"Settings",setSub:"Which app opens navigation.",navApp:"Navigation app",language:"Language",wake:"Screen always on",wakeActive:"Active · the screen will not sleep while the app is open.",wakeTap:"Tap the screen once to activate.",wakeOff:"Off · the screen will sleep as usual.",wakeUnsupported:"Not supported in this browser.",restore:"Restore hidden places",reset:"Reset everything",install:"For a home-screen icon: Chrome menu ⋮ → Install app.",all:"All",fav:"Favorites",recent:"Recent",frequent:"Frequent",quick:"Quick",results:"Results",noRes:"No place found. Tap Add and type it once.",favEmpty:"No favorites yet. Tap ☆ on a place.",addFav:"Add to favorites",rmFav:"Remove from favorites",edit:"Edit",hide:"Hide this place",saved:"Saved",deleted:"Deleted",hidden:"Hidden",restored:"Restored",resetDone:"Reset done",needName:"Type a place name first",confirmReset:"Really reset everything?",confirmDelete:"Really delete?",listening:"Listening… say the place",cats:{squares:"Squares",hospitals:"Hospitals",hotels:"Hotels",stations:"Stations / Airport",events:"Events / Nightlife",sights:"Sights / Other",mine:"My places"}}
 };
 const $=s=>document.querySelector(s);
 const store={
@@ -221,6 +237,7 @@ const store={
 };
 let lang=store.get("lang","el"); if(!I18N[lang])lang="el";
 let navApp=store.get("nav","google");
+let wakeOn=store.get("wake",true)!==false;
 let favs=new Set(store.get("favs",[]));
 let hidden=new Set(store.get("hidden",[]));
 let recent=store.get("recent",[]);           // ids, newest first
@@ -381,6 +398,7 @@ function applyLang(){
  $("#savePlace").textContent=t.save; $("#deletePlace").textContent=t.del;
  $("#restoreHidden").textContent=t.restore; $("#resetAll").textContent=t.reset;
  $("#installHint").textContent=t.install;
+ updateWakeUI();
  $("#langSel").value=lang; $("#langSel2").value=lang;
  $("#fCat").innerHTML=CATS.map(c=>`<option value="${c.id}">${c.ic} ${esc(t.cats[c.id])}</option>`).join("");
  render();
@@ -488,9 +506,57 @@ $("#deletePlace").onclick=()=>{
  favs.delete(editingId);store.set("favs",[...favs]);
  hideWin();render();toast(T().deleted);
 };
+/* ---- screen wake lock ---- */
+let wakeLock=null,wakeRequesting=false;
+function wakeSupported(){return "wakeLock" in navigator&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==="function"}
+function wakeState(){
+ if(!wakeOn)return "off";
+ if(!wakeSupported())return "unsupported";
+ return wakeLock?"active":"tap";
+}
+function updateWakeUI(){
+ const t=T(),st=wakeState(),btn=$("#wakeToggle"),status=$("#wakeStatus");
+ if(btn){btn.setAttribute("aria-checked",wakeOn?"true":"false");btn.setAttribute("aria-label",t.wake)}
+ if(status){
+  status.textContent=st==="active"?t.wakeActive:st==="off"?t.wakeOff:st==="unsupported"?t.wakeUnsupported:t.wakeTap;
+  status.classList.toggle("on",st==="active");
+ }
+}
+async function requestWake(){
+ if(!wakeOn||wakeLock||wakeRequesting||document.visibilityState!=="visible"||!wakeSupported()){updateWakeUI();return}
+ wakeRequesting=true;
+ try{
+  const sentinel=await navigator.wakeLock.request("screen");
+  if(!wakeOn||document.visibilityState!=="visible"){
+   try{await sentinel.release()}catch(e){}
+  }else{
+   wakeLock=sentinel;
+   sentinel.addEventListener("release",()=>{if(wakeLock===sentinel)wakeLock=null;updateWakeUI()});
+  }
+ }catch(e){wakeLock=null}
+ wakeRequesting=false;updateWakeUI();
+}
+async function releaseWake(){
+ const sentinel=wakeLock;wakeLock=null;updateWakeUI();
+ if(sentinel){try{await sentinel.release()}catch(e){}}
+ updateWakeUI();
+}
+$("#wakeToggle").onclick=()=>{
+ wakeOn=!wakeOn;store.set("wake",wakeOn);updateWakeUI();
+ if(wakeOn)requestWake();else releaseWake();
+};
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")requestWake();
+ else releaseWake();
+});
+window.addEventListener("pageshow",requestWake);
+window.addEventListener("focus",requestWake);
+document.addEventListener("pointerdown",requestWake,{passive:true});
+document.addEventListener("keydown",requestWake);
 /* ---- settings ---- */
 function openSettings(){
  document.querySelectorAll("#navSeg button").forEach(b=>b.classList.toggle("on",b.dataset.nav===navApp));
+ updateWakeUI();
  showWin("#setWin");
 }
 document.querySelectorAll("#navSeg button").forEach(b=>b.onclick=()=>{
@@ -503,6 +569,7 @@ $("#restoreHidden").onclick=()=>{hidden.clear();store.set("hidden",[]);render();
 $("#resetAll").onclick=()=>{
  if(!confirm(T().confirmReset))return;
  favs.clear();hidden.clear();recent=[];counts={};own=[];
+ wakeOn=true;store.set("wake",true);updateWakeUI();requestWake();
  ["favs","hidden","recent","counts","own"].forEach(k=>store.set(k,k==="counts"?{}:[]));
  hideWin();tab="fav";chip="all";render();toast(T().resetDone);
 };
@@ -534,8 +601,9 @@ if(window.visualViewport){
   $("#capsule").classList.toggle("away",window.visualViewport.height<base-150);
  });
 }
-window.__taxiPlaces={navUrls,destOf,searchPlaces,allPlaces,go,VERSION};
+window.__taxiPlaces={navUrls,destOf,searchPlaces,allPlaces,go,VERSION,getWake:()=>({on:wakeOn,state:wakeState(),held:!!wakeLock})};
 applyLang();
+requestWake();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
