@@ -13,37 +13,12 @@
   var chartsDone = false;
   var currentScreen = "bookings";
 
-  /* v72: the owner top bar scrolls away 1:1 with the active panel.
-     Customer mode keeps its normal sticky top bar. */
-  var topbar = document.querySelector(".topbar");
-  function syncOwnerTopbar(){
-    if (!topbar) return;
-    if (document.body.getAttribute("data-mode") !== "owner") {
-      document.body.style.removeProperty("--owner-topbar-shift");
-      topbar.classList.remove("topbar-away");
-      if ("inert" in topbar) topbar.inert = false;
-      return;
-    }
-    var panel = document.querySelector('.app-panel[data-panel="'+currentScreen+'"]');
-    var height = topbar.offsetHeight || 48;
-    var shift = panel ? -Math.min(height, Math.max(0, panel.scrollTop || 0)) : 0;
-    document.body.style.setProperty("--owner-topbar-shift", shift + "px");
-    var away = shift <= -(height - 1);
-    topbar.classList.toggle("topbar-away", away);
-    if ("inert" in topbar) topbar.inert = away;
-  }
-  document.addEventListener("scroll", function(e){
-    if (e.target && e.target.classList && e.target.classList.contains("app-panel")) {
-      syncOwnerTopbar();
-    }
-  }, {passive:true, capture:true});
-  window.addEventListener("resize", syncOwnerTopbar, {passive:true});
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", syncOwnerTopbar, {passive:true});
-  }
+  /* v73: owner mode uses one normal document scroll. The global top bar,
+     screen heading/summary/actions and live status are all in flow; only
+     the four-tab capsule is fixed. No scroll-driven top-bar transform. */
 
-  /* Floating bars step aside while an owner field is being edited, so the
-     phone keyboard never leaves the field or its actions covered. */
+  /* The fixed tab capsule steps aside while an owner field is being
+     edited, so the phone keyboard never covers the field/actions. */
   function ownerEditable(el){
     if (!el || document.body.getAttribute("data-mode") !== "owner") return false;
     if (el.isContentEditable) return true;
@@ -155,7 +130,6 @@
     currentScreen = id;
     document.querySelectorAll(".app-panel").forEach(function(pn){
       pn.hidden = pn.getAttribute("data-panel") !== id;
-      if (!pn.hidden) pn.scrollTop = 0;
     });
     document.querySelectorAll(".tabbar .tab").forEach(function(t){
       var on = t.getAttribute("data-tab") === PARENT[id];
@@ -168,7 +142,7 @@
     if (["bookings","approvals","notifs","orders"].indexOf(id) > -1 && window.stopApprovalAlert) window.stopApprovalAlert();
     if (id === "notifs" && window.markNotifsSeen) window.markNotifsSeen();
     if (OA_SCREENS[id] && typeof OA !== "undefined") { OA.tab = id; oaRender(); }
-    syncOwnerTopbar();
+    if (document.body.getAttribute("data-mode") === "owner") window.scrollTo(0, 0);
     scheduleIdleReturn();
   }
   function openScreen(id){
@@ -212,7 +186,6 @@
     if (mode === "customer") openPres("home");
     if (mode === "owner" && window.ownerUnlocked) goTab("bookings");
     window.scrollTo(0, 0);
-    syncOwnerTopbar();
     scheduleIdleReturn();
   }
   window.setAppMode = setMode;
@@ -231,12 +204,10 @@
     bo.classList.add("on"); bp.classList.remove("on");
     bo.setAttribute("aria-selected","true"); bp.setAttribute("aria-selected","false");
     goTab("bookings");
-    syncOwnerTopbar();
   };
   window.onOwnerLocked = function(){
     stack = ["bookings"]; currentScreen = "bookings";
     document.body.classList.remove("owner-keyboard");
-    syncOwnerTopbar();
     if (idleTimer) clearTimeout(idleTimer);
     var form = document.getElementById("pinChangeForm");
     if (form) form.hidden = true;

@@ -1,4 +1,4 @@
-/* Alazani v72 theme: forest, charcoal, ivory, muted gold */
+/* Alazani v73 theme: forest, charcoal, ivory, muted gold */
 :root{
  --bg:#121514;--bg2:#171b19;--card:#1a211d;--card2:#212a25;--ink:#f5f0e6;--muted:#bdbdb0;--faint:#959a8e;
  --line:rgba(245,240,230,.11);--gold:#c8ad6c;--gold-light:#dcc58a;--gold-grad:linear-gradient(#c8ad6c,#c8ad6c);
@@ -31,96 +31,110 @@ input,select,textarea{border-radius:var(--radius-input)!important;border-color:v
 @media(max-width:480px){#appScreenTitle{display:none!important}.topbar .mode-switch{margin-right:auto}}
 .tabbar .tab{white-space:normal!important;overflow-wrap:anywhere;hyphens:auto;line-height:1.15;letter-spacing:-.02em}
 
-/* ===== v72 owner shell: scroll-away top + floating bottom capsules =====
-   The owner content owns the full viewport. The global top bar is an
-   overlay whose translateY is driven 1:1 by the active panel scroll
-   (app3.js), so the header, summary, approval, day chips and actions all
-   leave together. Live status and the four tabs float above the content;
-   every panel reserves enough bottom padding for its last item/form. */
+/* ===== v73 owner shell: one full-page scroll + floating tab capsule =====
+   Owner mode deliberately uses the document as its only vertical scroller.
+   The global Ιδιοκτήτρια/Πελάτης + sound + language bar, restaurant/date,
+   summary, pending approval, day chips, Νέα κράτηση/Γραμματέας actions and
+   live/simulation status are all ordinary in-flow content and scroll away.
+   There is no fixed/sticky owner chrome except the four-tab capsule below
+   (PIN/install modals keep their own fixed overlay). */
 :root{
- --owner-topbar-h:48px;
  --owner-tabbar-h:68px;
- --owner-livebar-h:46px;
  --owner-float-side:12px;
  --owner-float-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
- --owner-bottom-clearance:calc(var(--owner-tabbar-h) + var(--owner-livebar-h) + 52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ --owner-bottom-clearance:calc(var(--owner-tabbar-h) + var(--owner-float-bottom) + 24px);
 }
-body[data-mode="owner"] .topbar{
- position:fixed!important;top:0;left:0;right:0;height:var(--owner-topbar-h);z-index:70;
- transform:translate3d(0,var(--owner-topbar-shift,0px),0);
- will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;
-}
-body[data-mode="owner"] .topbar.topbar-away{visibility:hidden;pointer-events:none}
-body:not([data-mode="owner"]) .topbar{transform:none!important;visibility:visible}
-body[data-mode="owner"] .wrap,
-body[data-mode="owner"] .appsec,
-body[data-mode="owner"] .app{height:100%;min-height:0}
-body[data-mode="owner"] .app{position:relative;overflow:hidden}
-body[data-mode="owner"] .app-body{position:absolute;inset:0;display:block;min-height:0}
-body[data-mode="owner"] .app-panel{
- height:100%;min-height:0;overflow-y:auto!important;overflow-x:hidden;
- overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;
- padding-top:calc(var(--owner-topbar-h) + 16px)!important;
- padding-bottom:var(--owner-bottom-clearance)!important;
- scroll-padding-top:calc(var(--owner-topbar-h) + 16px);
+html:has(body[data-mode="owner"]){
  scroll-padding-bottom:var(--owner-bottom-clearance);
 }
-body[data-mode="owner"] .app-panel::-webkit-scrollbar{display:none}
+body[data-mode="owner"]{
+ height:auto!important;min-height:100dvh;
+ overflow-x:clip!important;overflow-y:visible!important;
+ display:block!important;touch-action:pan-y;
+ padding-bottom:var(--owner-bottom-clearance)!important;
+}
+body[data-mode="owner"] .topbar{
+ position:static!important;top:auto!important;left:auto;right:auto;
+ height:auto!important;min-height:48px;z-index:auto!important;
+ transform:none!important;visibility:visible!important;pointer-events:auto!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.28)!important;
+}
+body[data-mode="owner"] .wrap,
+body[data-mode="owner"] .appsec,
+body[data-mode="owner"] .app,
+body[data-mode="owner"] .app-body{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;flex:none!important;
+}
+body[data-mode="owner"] .wrap,
+body[data-mode="owner"] .appsec,
+body[data-mode="owner"] .app-body{display:block!important}
+body[data-mode="owner"] .app{
+ position:static!important;display:block!important;border-radius:0!important;
+}
+body[data-mode="owner"] .app-panel{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;flex:none!important;
+ padding-top:16px!important;padding-bottom:18px!important;
+ scroll-padding-bottom:var(--owner-bottom-clearance);
+}
 body[data-mode="owner"] .app-panel.bookings-first{
  padding-left:16px;padding-right:16px;
 }
-/* One owner scroll only: former inner list/stage scrollers become part of
-   the panel, so back buttons and headings scroll away with everything. */
+/* No nested vertical scrollers in owner mode: lists/stages expand into the
+   document flow instead of trapping content in a small middle window. */
+body[data-mode="owner"] [data-panel="bookings"] .reslist,
 body[data-mode="owner"] [data-panel="approvals"] .reslist,
 body[data-mode="owner"] #notifList,
+body[data-mode="owner"] .more-list,
+body[data-mode="owner"] [data-panel="orders"] .orders-wrap,
+body[data-mode="owner"] [data-panel="assistant"] .assistant-wrap,
 body[data-mode="owner"] .app-panel>div[id^="stage-"],
 body[data-mode="owner"] #chartsStage,
 body[data-mode="owner"] #chartsStage>.chart,
 body[data-mode="owner"] #chartsStage>.kpis,
 body[data-mode="owner"] #chartsStage>.cgrid,
 body[data-mode="owner"] #chartsStage .cgrid>.chart{
- flex:none!important;min-height:0;overflow:visible!important;
+ flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;overscroll-behavior:auto!important;
 }
-body[data-mode="owner"] .more-list,
-body[data-mode="owner"] [data-panel="orders"] .orders-wrap,
-body[data-mode="owner"] [data-panel="assistant"] .assistant-wrap{
- flex:none!important;min-height:0;
+body[data-mode="owner"] [data-panel="bookings"] .reslist,
+body[data-mode="owner"] [data-panel="approvals"] .reslist{padding-bottom:0!important}
+body[data-mode="owner"] .bookings-actions,
+body[data-mode="owner"] .bookings-actions .add-row,
+body[data-mode="owner"] .add-row{
+ position:static!important;inset:auto!important;z-index:auto!important;
 }
 body[data-mode="owner"] .manual-add{margin-top:18px}
 body[data-mode="owner"] input,
 body[data-mode="owner"] textarea,
 body[data-mode="owner"] select,
 body[data-mode="owner"] [contenteditable]{
- scroll-margin-top:calc(var(--owner-topbar-h) + 16px);
+ scroll-margin-top:16px;
  scroll-margin-bottom:var(--owner-bottom-clearance);
 }
 
-/* Live status: a slim floating pill directly above the tab capsule.
-   It is bottom-anchored, so its details open upward over the content. */
+/* Live/simulation status is ordinary content after the active panel. It
+   scrolls with the page and is never an overlay above the tab capsule. */
 body[data-mode="owner"] .app .livebar{
- position:absolute!important;z-index:64;
- left:max(var(--owner-float-side),env(safe-area-inset-left,0px),calc((100% - 760px)/2 + 12px));
- right:max(var(--owner-float-side),env(safe-area-inset-right,0px),calc((100% - 760px)/2 + 12px));
- bottom:calc(var(--owner-float-bottom) + var(--owner-tabbar-h) + 10px);
- margin:0!important;padding:0!important;overflow:hidden;
- border:1px solid rgba(200,173,108,.34)!important;border-radius:999px!important;
- background:rgba(22,32,27,.97)!important;color:var(--ink)!important;
- box-shadow:0 18px 42px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.08)!important;
- transition:transform .22s ease,opacity .22s ease,border-radius .25s ease;
+ position:static!important;inset:auto!important;z-index:auto!important;
+ width:min(728px,calc(100% - 32px));margin:18px auto 0!important;padding:0!important;
+ overflow:hidden;border:1px solid rgba(200,173,108,.34)!important;
+ border-radius:28px!important;background:rgba(22,32,27,.97)!important;
+ color:var(--ink)!important;box-shadow:var(--card-shadow)!important;
+ transform:none!important;opacity:1!important;pointer-events:auto!important;
 }
-body[data-mode="owner"] .app .livebar.open{border-radius:28px!important}
 body[data-mode="owner"] .lb-row{
- height:var(--owner-livebar-h);min-height:var(--owner-livebar-h);
- padding:2px 16px!important;
+ height:auto;min-height:46px;padding:2px 16px!important;
 }
 body[data-mode="owner"] .lb-details{
- max-height:min(42dvh,360px);overflow-y:auto;overscroll-behavior:contain;
+ max-height:none!important;overflow:visible!important;
  padding:14px 16px 10px!important;
 }
 
-/* Four-tab floating capsule, matching the approved mockup. */
+/* The only fixed owner chrome: four-tab floating capsule. */
 body[data-mode="owner"] .tabbar{
- position:absolute!important;z-index:65;
+ position:fixed!important;z-index:65;
  left:max(var(--owner-float-side),env(safe-area-inset-left,0px),calc((100% - 760px)/2 + 12px));
  right:max(var(--owner-float-side),env(safe-area-inset-right,0px),calc((100% - 760px)/2 + 12px));
  bottom:var(--owner-float-bottom);
@@ -151,18 +165,16 @@ body[data-mode="owner"] .tabbar .tab-badge{
  background:#e88673;color:#24100c;border:2px solid #16201b;
 }
 
-/* While typing, the floating bars step aside so the keyboard and the
-   focused field/actions are never covered; they return on blur. */
-body[data-mode="owner"].owner-keyboard .app .livebar,
+/* While typing, only the fixed capsule steps aside for the keyboard. */
 body[data-mode="owner"].owner-keyboard .tabbar{
  transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none;
 }
 @media(max-width:380px){
  :root{--owner-float-side:9px}
  body[data-mode="owner"] .app-panel.bookings-first{padding-left:13px;padding-right:13px}
+ body[data-mode="owner"] .app .livebar{width:calc(100% - 26px)}
  body[data-mode="owner"] .tabbar .tab{font-size:10px!important}
 }
 @media(prefers-reduced-motion:reduce){
- body[data-mode="owner"] .app .livebar,
  body[data-mode="owner"] .tabbar{transition:none!important}
 }
