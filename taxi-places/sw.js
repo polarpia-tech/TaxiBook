@@ -1,4 +1,4 @@
-const C = "taxiplaces-v1";
+const C = "taxiplaces-v2";
 const PREFIX = "taxiplaces-";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 

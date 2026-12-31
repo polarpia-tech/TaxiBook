@@ -1,4 +1,4 @@
-# Ταξί Μέρη — Μόναχο (Taxi Places) v1
+# Ταξί Μέρη — Μόναχο (Taxi Places) v2
 
 Standalone PWA for Pavlos's taxi: passenger names a Munich place, one tap on a
 big button starts Google Maps (or Waze) navigation. Ready seed places:
