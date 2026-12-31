@@ -4,10 +4,10 @@
   var TITLES = {bookings:"Κρατήσεις", manual:"Νέα κράτηση", approvals:"Εγκρίσεις",
     more:"Άλλα", orders:"Παραγγελίες", assistant:"Γραμματέας", charts:"Γραφήματα παραδείγματος",
     report:"Αναφορά", notifs:"Ειδοποιήσεις", closeDay:"Κλείσιμο ημερομηνίας", hours:"Ωράριο ημέρας",
-    takeover:"Συνομιλία", pause:"Παύση"};
+    takeover:"Συνομιλία", pause:"Παύση", modules:"Όλες οι ενότητες", module:"Ενότητα"};
   var PARENT = {bookings:"bookings", manual:"bookings", approvals:"approvals",
     more:"more", orders:"orders", assistant:"bookings", charts:"more", report:"more", notifs:"more",
-    closeDay:"more", hours:"more", takeover:"more", pause:"more"};
+    closeDay:"more", hours:"more", takeover:"more", pause:"more", modules:"more", module:"more"};
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
   var stack = ["bookings"];
   var chartsDone = false;
@@ -52,7 +52,8 @@
   function idleBlocked(){
     if (document.body.getAttribute("data-mode") !== "owner" || !window.ownerUnlocked) return true;
     if (currentScreen === "bookings" || currentScreen === "assistant" ||
-        currentScreen === "manual" || currentScreen === "orders") return true;
+        currentScreen === "manual" || currentScreen === "orders" ||
+        currentScreen === "modules" || currentScreen === "module") return true;
     var pin = document.getElementById("pinLock");
     var install = document.getElementById("installSheet");
     if ((pin && !pin.hidden) || (install && !install.hidden)) return true;
@@ -156,6 +157,7 @@
     show(stack[stack.length - 1]);
   }
   window.ownerGoBack = goBack;
+  window.ownerOpenScreen = openScreen;
   window.ownerCanGoBack = function(){ return stack.length > 1 || currentScreen !== "bookings"; };
   window.ownerCurrentScreen = function(){ return currentScreen; };
 

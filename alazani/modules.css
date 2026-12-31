@@ -1,0 +1,62 @@
+/* Alazani v76 modules — same forest/charcoal/ivory/gold theme.
+   No fixed elements, no scroll containers: page scrolls as in v75. */
+.mod-strip{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.mod-strip button{flex:1 1 30%;min-width:0;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);padding:10px 8px;font:inherit;font-size:.82rem;
+  font-weight:700;cursor:pointer;text-align:center;line-height:1.3;overflow-wrap:anywhere}
+.mod-strip button b{display:block;color:var(--gold-light);font-size:1rem}
+.mod-group{margin:22px 0 10px;color:var(--gold-light);font-family:var(--serif);
+  font-size:1.05rem;font-weight:600}
+.mod-hub-item{width:100%;text-align:left}
+.mod-hub-item .mi{font-size:1.35rem;display:grid;place-items:center;width:34px;flex:none}
+.mod-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);
+  box-shadow:var(--card-shadow);padding:16px;margin:12px 0}
+.mod-card h3{margin:0 0 8px;font-size:1rem;color:var(--ink)}
+.mod-card p{margin:6px 0;color:var(--muted);line-height:1.5;font-size:.92rem}
+.mod-row{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mod-row:last-child{border-bottom:none}
+.mod-row .who{min-width:0;overflow-wrap:anywhere}
+.mod-row small{display:block;color:var(--muted);margin-top:2px;line-height:1.4}
+.mod-badge{display:inline-block;background:var(--soft);color:var(--gold-light);
+  border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.mod-badge.ok{color:var(--ok)} .mod-badge.warn{color:var(--warn)} .mod-badge.alert{color:var(--alert)}
+.mod-btn{background:var(--gold);color:#181408;border:none;border-radius:var(--radius-button);
+  padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.mod-btn.ghost{background:var(--raise2);color:var(--ink);border:1.5px solid var(--line)}
+.mod-btn.green{background:var(--forest);color:#fff;border:1.5px solid var(--ok)}
+.mod-btn:disabled{opacity:.45;cursor:default}
+.mod-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mod-actions .mod-btn{flex:1 1 40%}
+.mod-input,.mod-select,.mod-textarea{width:100%;box-sizing:border-box;background:var(--inset);
+  color:var(--ink);border:1.5px solid var(--line);border-radius:var(--radius-input);
+  padding:13px 14px;font:inherit;font-size:16px;margin:6px 0 12px}
+.mod-label{display:block;color:var(--muted);font-size:.88rem;font-weight:700;margin-top:8px}
+.mod-draft{background:var(--inset);border:1px dashed rgba(200,173,108,.45);
+  border-radius:12px;padding:12px;margin-top:10px}
+.mod-draft textarea{width:100%;box-sizing:border-box;background:transparent;color:var(--ink);
+  border:none;font:inherit;font-size:16px;line-height:1.5;resize:vertical;min-height:76px}
+.mod-status{margin-top:10px;color:var(--ok);font-weight:700;line-height:1.45}
+.mod-note{color:var(--faint);font-size:.85rem;line-height:1.5;margin-top:10px}
+.mod-sim{display:inline-block;background:rgba(200,173,108,.14);color:var(--gold-light);
+  border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:800;margin-left:8px;vertical-align:middle}
+.mod-kpis{display:flex;gap:10px;flex-wrap:wrap}
+.mod-kpi{flex:1 1 28%;background:var(--raise2);border:1px solid var(--line);
+  border-radius:12px;padding:12px;text-align:center;min-width:0}
+.mod-kpi b{display:block;font-size:1.25rem;color:var(--gold-light)}
+.mod-kpi span{color:var(--muted);font-size:.8rem;line-height:1.3;display:block}
+.mod-stars{color:var(--gold);letter-spacing:2px}
+.mod-menu-item{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mod-qty{display:flex;align-items:center;gap:8px}
+.mod-qty button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--raise2);color:var(--ink);font-size:1.15rem;cursor:pointer}
+.mod-photo{max-width:100%;border-radius:12px;margin-top:10px}
+.mod-ticket{background:#f5f0e6;color:#181408;border-radius:12px;padding:16px;margin-top:12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6;overflow-wrap:anywhere}
+.mod-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.mod-switch input{width:26px;height:26px;font-size:16px;accent-color:var(--gold);flex:none}
+@media (min-width:700px){
+  .mod-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mod-hub-grid .more-item{margin:0}
+}
