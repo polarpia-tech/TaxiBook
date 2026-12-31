@@ -1,0 +1,32 @@
+/* Alazani v71 theme: forest, charcoal, ivory, muted gold */
+:root{
+ --bg:#121514;--bg2:#171b19;--card:#1a211d;--card2:#212a25;--ink:#f5f0e6;--muted:#bdbdb0;--faint:#959a8e;
+ --line:rgba(245,240,230,.11);--gold:#c8ad6c;--gold-light:#dcc58a;--gold-grad:linear-gradient(#c8ad6c,#c8ad6c);
+ --green-grad:linear-gradient(#2f6148,#2f6148);--forest:#1f3d2f;--amber:#c8ad6c;--terra:#c8ad6c;
+ --ok:#7fbf97;--warn:#dcb66a;--alert:#e88673;--wine:#2f6148;--wine2:#7fbf97;--deep:#1f3d2f;--soft:#27332d;
+ --raise:#1a211d;--raise2:#212a25;--raise3:#29332c;--inset:#0f1211;
+ --radius:14px;--radius-card:14px;--radius-large:18px;--radius-button:10px;--radius-input:10px;--radius-pin:14px;
+ --card-shadow:0 1px 2px rgba(0,0,0,.35);--serif:'Literata',Georgia,serif;
+}
+body{background:var(--bg)!important;color:var(--ink)}
+h1,h2,h3,.shop-name,.today-date{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:0!important}
+.topbar{background:var(--forest)!important;border-bottom:1px solid rgba(200,173,108,.35)!important}
+.res,.booking-row,.next-block,.today-summary,.more-item,.invoice-box{border:1px solid var(--line)!important;box-shadow:var(--card-shadow)!important;border-radius:var(--radius-card)!important}
+.res,.booking-row,.more-item{background:var(--card)!important}
+.next-block{background:var(--forest)!important;border-left:3px solid var(--gold)!important}
+input,select,textarea{border-radius:var(--radius-input)!important;border-color:var(--line)!important}
+.oa-bigbtn,.add-row button{border-radius:var(--radius-button)!important;box-shadow:none!important}
+.oa-bigbtn.main{background:var(--gold)!important;color:#181408!important}
+:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+
+/* bottom navigation */
+.tabbar{display:flex!important;gap:2px;background:#16201b!important;border-top:1px solid rgba(200,173,108,.28)!important;box-shadow:none!important}
+.tabbar .tab{flex:1 1 0;min-width:0;min-height:56px;font-size:clamp(9px,2.6vw,12px)!important;font-weight:700!important;
+ color:#aeb6aa!important;background:none!important;border-radius:0!important;overflow:hidden;padding:4px 1px!important;position:relative}
+.tabbar .tab.on{color:var(--gold-light)!important;box-shadow:inset 0 2px 0 var(--gold)!important}
+.tabbar .tab .tic .lic{width:22px!important;height:22px!important}
+@media(min-width:900px){
+ .tabbar .tab{font-size:13px!important}
+}
+@media(max-width:480px){#appScreenTitle{display:none!important}.topbar .mode-switch{margin-right:auto}}
+.tabbar .tab{white-space:normal!important;overflow-wrap:anywhere;hyphens:auto;line-height:1.15;letter-spacing:-.02em}

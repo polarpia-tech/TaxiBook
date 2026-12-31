@@ -6,7 +6,7 @@
     report:"Αναφορά", notifs:"Ειδοποιήσεις", closeDay:"Κλείσιμο ημερομηνίας", hours:"Ωράριο ημέρας",
     takeover:"Συνομιλία", pause:"Παύση"};
   var PARENT = {bookings:"bookings", manual:"bookings", approvals:"approvals",
-    more:"more", orders:"more", assistant:"bookings", charts:"more", report:"more", notifs:"more",
+    more:"more", orders:"orders", assistant:"bookings", charts:"more", report:"more", notifs:"more",
     closeDay:"more", hours:"more", takeover:"more", pause:"more"};
   var OA_SCREENS = {report:1, closeDay:1, hours:1, takeover:1, pause:1};
   var stack = ["bookings"];
