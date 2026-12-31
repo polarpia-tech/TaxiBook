@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="el" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B120E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ταξί Μέρη">
+<meta name="google" content="notranslate">
+<script>try{var l=localStorage.getItem("taxiplaces-lang");if(["de","el","ru","en"].indexOf(l)>-1)document.documentElement.lang=l;}catch(e){}</script>
+<title>Ταξί Μέρη — Μόναχο</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#0B120E;--card:#142019;--raise:#1B2A20;--gold:#D9A94E;--gold-d:#775A1E;--text:#F5F7F2;--muted:#A9BDB0;--line:rgba(255,255,255,.09);--nav-h:66px;--nav-bottom:calc(12px + env(safe-area-inset-bottom,0px));--clear:calc(var(--nav-h) + var(--nav-bottom) + 26px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0 auto;max-width:520px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+button,input,select{font:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;color:inherit}
+header{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:flex-start;gap:10px}
+header .grow{flex:1;min-width:0}
+h1{margin:0;font-size:1.5rem;line-height:1.1}
+h1 .pin{color:var(--gold)}
+.sub{color:var(--muted);font-size:.92rem;margin-top:3px}
+.lang-sel{background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-weight:700;font-size:16px;outline:none}
+.sticky{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 16px 8px;box-shadow:0 14px 24px -12px rgba(0,0,0,.75)}
+.searchrow{display:flex;gap:8px}
+.searchbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:0 6px 0 14px;min-height:56px}
+.searchbox input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font-size:17px;height:54px}
+.searchbox input::placeholder{color:var(--muted)}
+.clearbtn{width:40px;height:40px;border-radius:999px;color:var(--muted);font-size:1.1rem;display:none;place-items:center}
+.clearbtn.on{display:grid}
+.micbtn{flex:0 0 56px;width:56px;border-radius:16px;background:var(--raise);border:1px solid var(--line);font-size:1.35rem;display:grid;place-items:center}
+.micbtn.live{background:var(--gold);color:#171106}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:.98rem}
+.chip.on{background:var(--gold);color:#171106;border-color:var(--gold)}
+main{padding:6px 16px var(--clear)}
+.sect{margin:20px 2px 10px;font-size:1.02rem;letter-spacing:.02em;color:var(--gold);display:flex;align-items:center;gap:10px}
+.sect:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,169,78,.55),transparent)}
+.place{display:flex;align-items:stretch;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.place .go{flex:1;min-width:0;display:flex;align-items:center;gap:13px;text-align:left;padding:14px 4px 14px 15px;min-height:76px}
+.place .go:active{background:var(--raise)}
+.place .ic{flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:var(--raise);display:grid;place-items:center;font-size:1.35rem}
+.place .nm{flex:1;min-width:0}
+.place .nm b{display:block;font-size:1.14rem;line-height:1.22;overflow-wrap:break-word}
+.place .nm span{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.place .arrow{flex:0 0 44px;width:44px;height:44px;border-radius:999px;background:var(--gold);color:#171106;display:grid;place-items:center;font-size:1.25rem;font-weight:900}
+.side{display:flex;flex-direction:column;justify-content:center;padding-right:6px}
+.star,.dots{width:44px;height:38px;border-radius:12px;color:var(--muted);font-size:1.15rem;display:grid;place-items:center}
+.star.on{color:var(--gold)}
+.dots{font-weight:900;letter-spacing:1px}
+.empty{color:var(--muted);text-align:center;padding:34px 18px;line-height:1.55;font-size:1rem}
+.hint{color:var(--muted);font-size:.92rem;line-height:1.5;margin:4px 2px 0}
+footer{text-align:center;color:rgba(245,247,242,.34);font-size:.8rem;padding:26px 10px 6px}
+.capsule{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--nav-bottom);z-index:30;width:min(496px,calc(100vw - 24px));height:var(--nav-h);background:rgba(20,32,25,.97);border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 38px rgba(0,0,0,.55);display:flex;padding:6px;transition:transform .25s ease,opacity .25s ease}
+.capsule.away{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.capsule button{flex:1;border-radius:999px;color:var(--muted);font-weight:800;font-size:.86rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.capsule button .ci{font-size:1.25rem;line-height:1}
+.capsule button.on{background:var(--gold);color:#171106}
+.win{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+.win.open{display:block}
+.win .inner{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px))}
+.backbtn{min-height:48px;padding:0 18px 0 12px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-weight:800;font-size:1rem}
+.win h2{font-size:1.4rem;margin:18px 0 4px}
+.win .wsub{color:var(--muted);margin:0 0 18px;line-height:1.5}
+label.f{display:block;margin-bottom:16px}
+label.f span{display:block;font-weight:800;margin-bottom:7px}
+label.f small{display:block;color:var(--muted);font-weight:400;margin-top:5px;line-height:1.45}
+label.f input,label.f select{width:100%;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--raise);color:var(--text);padding:0 14px;font-size:17px;outline:none}
+.bigbtn{width:100%;min-height:60px;border-radius:16px;background:var(--gold);color:#171106;font-weight:900;font-size:1.08rem;margin-top:6px}
+.ghostbtn{width:100%;min-height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:800;margin-top:10px}
+.danger{color:#FF9A8A}
+.seg{display:flex;gap:8px;margin-bottom:16px}
+.seg button{flex:1;min-height:56px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.seg button.on{background:var(--gold);color:#171106;border-color:var(--gold)}
+.sheetwrap{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center}
+.sheetwrap.open{display:flex}
+.sheet{width:min(520px,100vw);background:#16241B;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 40px rgba(0,0,0,.5)}
+.sheet h3{margin:2px 4px 14px;font-size:1.2rem;overflow-wrap:break-word}
+.sheet button.row{width:100%;min-height:58px;border-radius:14px;background:var(--raise);border:1px solid var(--line);font-weight:800;text-align:left;padding:0 16px;margin-bottom:9px;font-size:1.02rem}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(var(--clear) + 6px);z-index:70;background:#22352A;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:700px){body{max-width:640px}.capsule{width:min(560px,calc(100vw - 24px))}.win .inner{max-width:640px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="grow">
+    <h1><span class="pin">📍</span> <span id="appTitle">Ταξί Μέρη</span></h1>
+    <div class="sub" id="appSub">Μόναχο · ένα πάτημα → πλοήγηση</div>
+  </div>
+  <select class="lang-sel" id="langSel" aria-label="Language">
+    <option value="el">Ελληνικά</option><option value="de">Deutsch</option>
+    <option value="ru">Русский</option><option value="en">English</option>
+  </select>
+</header>
+
+<div class="sticky">
+  <div class="searchrow">
+    <div class="searchbox">
+      <span aria-hidden="true">🔎</span>
+      <input id="search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Πού πάει ο πελάτης;">
+      <button class="clearbtn" id="clearSearch" aria-label="✕">✕</button>
+    </div>
+    <button class="micbtn" id="micBtn" aria-label="🎤">🎤</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="main"></main>
+
+<nav class="capsule" id="capsule">
+  <button data-tab="fav"><span class="ci">⭐</span><span data-i18n="tabFav">Αγαπημένα</span></button>
+  <button data-tab="places"><span class="ci">📍</span><span data-i18n="tabPlaces">Μέρη</span></button>
+  <button data-tab="add"><span class="ci">＋</span><span data-i18n="tabAdd">Πρόσθεσε</span></button>
+  <button data-tab="other"><span class="ci">•••</span><span data-i18n="tabOther">Άλλα</span></button>
+</nav>
+
+<section class="win" id="formWin" aria-hidden="true"><div class="inner">
+  <button class="backbtn" data-close>‹ <span data-i18n="back">Πίσω</span></button>
+  <h2 id="formTitle">Νέο μέρος</h2>
+  <p class="wsub" data-i18n="formSub">Γράψε το μία φορά. Μετά θα το πατάς με ένα κουμπί.</p>
+  <label class="f"><span data-i18n="fName">Όνομα μέρους</span>
+    <input id="fName" autocomplete="off" placeholder="π.χ. Ταβέρνα Μελίνα"></label>
+  <label class="f"><span data-i18n="fAddr">Διεύθυνση ή τι να ψάξει το Maps</span>
+    <input id="fAddr" autocomplete="off" placeholder="π.χ. Leopoldstraße 100, München">
+    <small data-i18n="fAddrHint">Αν το αφήσεις κενό, θα ψάξει το όνομα στο Μόναχο.</small></label>
+  <label class="f"><span data-i18n="fCat">Κατηγορία</span><select id="fCat"></select></label>
+  <button class="bigbtn" id="savePlace">Αποθήκευση</button>
+  <button class="ghostbtn danger" id="deletePlace" style="display:none">Διαγραφή</button>
+  <button class="ghostbtn" data-close data-i18n="cancel">Άκυρο</button>
+</div></section>
+
+<section class="win" id="setWin" aria-hidden="true"><div class="inner">
+  <button class="backbtn" data-close>‹ <span data-i18n="back">Πίσω</span></button>
+  <h2 data-i18n="settings">Ρυθμίσεις</h2>
+  <p class="wsub" data-i18n="setSub">Πώς ανοίγει η πλοήγηση όταν πατάς ένα μέρος.</p>
+  <label class="f"><span data-i18n="navApp">Εφαρμογή πλοήγησης</span></label>
+  <div class="seg" id="navSeg">
+    <button data-nav="google">Google Maps</button>
+    <button data-nav="waze">Waze</button>
+  </div>
+  <label class="f"><span data-i18n="language">Γλώσσα</span>
+    <select id="langSel2">
+      <option value="el">Ελληνικά</option><option value="de">Deutsch</option>
+      <option value="ru">Русский</option><option value="en">English</option>
+    </select></label>
+  <button class="ghostbtn" id="restoreHidden">Επαναφορά κρυμμένων μερών</button>
+  <button class="ghostbtn danger" id="resetAll">Μηδενισμός όλων</button>
+  <p class="hint" id="installHint"></p>
+</div></section>
+
+<div class="sheetwrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const VERSION="v1";
+const CATS=[
+ {id:"squares",ic:"🏙️"},{id:"hospitals",ic:"🏥"},{id:"hotels",ic:"🏨"},
+ {id:"stations",ic:"🚉"},{id:"events",ic:"🎭"},{id:"sights",ic:"🌳"},{id:"mine",ic:"⭐"}
+];
+const SEED={
+squares:["Marienplatz","Karlsplatz (Stachus)","Odeonsplatz","Sendlinger Tor","Isartor","Goetheplatz","Harras","Rotkreuzplatz","Münchner Freiheit","Max-Weber-Platz","Arabellapark","Neuperlach Zentrum","Fürstenried West","Olympiazentrum","Messestadt Ost","Fröttmaning","Thalkirchen","Solln","Laim","Westend","Lehel","Schwabing","Maxvorstadt","Glockenbachviertel","Haidhausen","Trudering"],
+hospitals:["Klinikum Großhadern","Klinikum rechts der Isar","Klinikum Schwabing","Klinikum Bogenhausen","Klinikum Harlaching","Klinikum Neuperlach","Helios Klinikum Pasing","Rotkreuzklinikum München","Isar Klinikum","Krankenhaus Barmherzige Brüder","Klinikum Dritter Orden","Augustinum Klinik","LMU Klinikum Innenstadt","Dr. von Haunersches Kinderspital","Augenklinik LMU","HNO Klinik LMU","Chirurgische Klinik München Bogenhausen","Schön Klinik München Harlaching","Arabella Klinik","Artemed Klinikum München Süd"],
+hotels:["Bayerischer Hof","Hotel Vier Jahreszeiten Kempinski","Mandarin Oriental Munich","The Charles Hotel","Sofitel Munich Bayerpost","Le Méridien Munich","Hilton Munich Park","Hilton Munich City","Munich Marriott Hotel","The Westin Grand Munich","Sheraton München Arabellapark","Platzl Hotel","Königshof Hotel","Hotel Excelsior","Eden Hotel Wolff","Maritim Hotel München","NH Collection München Bavaria","Novotel München City","Leonardo Royal Hotel Munich","Holiday Inn Munich City Centre","Motel One München-Sendlinger Tor","Ruby Lilly Hotel","Hotel Deutsches Theater","Andaz Munich Schwabinger Tor","Roomers Munich","Pullman Munich"],
+stations:["Hauptbahnhof","Ostbahnhof","Pasing Bahnhof","Donnersbergerbrücke","Hackerbrücke","Trudering Bahnhof","Moosach Bahnhof","Giesing Bahnhof","Flughafen München Terminal 1","Flughafen München Terminal 2","Besucherpark Flughafen","Messe München","ICM München"],
+events:["Allianz Arena","Olympiastadion","Olympiahalle","Gasteig HP8","Deutsches Theater","Backstage München","Muffathalle","Zenith München","TonHalle München","P1 Club","089 Bar","Call Me Drella","Milchbar","Neuraum","Strom Club","Blitz Club","Rote Sonne","Theaterfabrik"],
+sights:["Englischer Garten Chinesischer Turm","Olympiapark","BMW Welt","BMW Museum","Deutsches Museum","Nymphenburg Schloss","Tierpark Hellabrunn","Theresienwiese","Hofbräuhaus","Viktualienmarkt","Frauenkirche","Residenz München","Pinakotheken","Lenbachhaus","Augustiner Keller","Löwenbräukeller","Hirschgarten"]
+};
+const ALIAS={
+"Marienplatz":"μαριενπλατς δημαρχειο κεντρο","Karlsplatz (Stachus)":"σταχους καρλσπλατς",
+"Odeonsplatz":"οντεονσπλατς","Sendlinger Tor":"ζεντλινγκερ τορ","Isartor":"ιζαρτορ",
+"Goetheplatz":"γκετεπλατς γκαιτε","Harras":"χαρας","Rotkreuzplatz":"ροτκροιτσπλατς κοκκινος σταυρος",
+"Münchner Freiheit":"μινχνερ φραιχαιτ ελευθερια","Max-Weber-Platz":"μαξ βεμπερ",
+"Arabellapark":"αραμπελαπαρκ","Neuperlach Zentrum":"νοιπερλαχ","Fürstenried West":"φουρστενριντ",
+"Olympiazentrum":"ολυμπιατσεντρουμ","Messestadt Ost":"μεσεστατ εκθεση","Fröttmaning":"φροτμανινγκ",
+"Thalkirchen":"ταλκιρχεν","Schwabing":"σβαμπινγκ","Haidhausen":"χαιντχαουζεν",
+"Klinikum Großhadern":"γκροσχαντερν γκροσχαντερ μεγαλο νοσοκομειο","Klinikum rechts der Isar":"ρεχτς ντερ ιζαρ",
+"Klinikum Schwabing":"σβαμπινγκ νοσοκομειο","Klinikum Bogenhausen":"μπογκενχαουζεν νοσοκομειο",
+"Klinikum Harlaching":"χαρλαχινγκ νοσοκομειο","Helios Klinikum Pasing":"πασινγκ νοσοκομειο",
+"Rotkreuzklinikum München":"ροτκροιτσ κλινικη ερυθρος σταυρος",
+"Dr. von Haunersches Kinderspital":"παιδων παιδιατρικο χαουνερ","Augenklinik LMU":"οφθαλμολογικη ματια",
+"HNO Klinik LMU":"ωρλ","Bayerischer Hof":"μπαγερισερ χοφ",
+"Hotel Vier Jahreszeiten Kempinski":"φιρ γιαρεστσαιτεν τεσσερις εποχες κεμπινσκι",
+"Mandarin Oriental Munich":"μανταριν οριενταλ","Sofitel Munich Bayerpost":"σοφιτελ μπαγερποστ",
+"Hilton Munich Park":"χιλτον παρκ","Hilton Munich City":"χιλτον σιτι","Platzl Hotel":"πλατσλ",
+"Hauptbahnhof":"χαουπτμπανχοφ κεντρικος σταθμος τραινο","Ostbahnhof":"οστμπανχοφ ανατολικος σταθμος",
+"Pasing Bahnhof":"πασινγκ σταθμος","Flughafen München Terminal 1":"αεροδρομιο τερμιναλ 1",
+"Flughafen München Terminal 2":"αεροδρομιο τερμιναλ 2","Besucherpark Flughafen":"αεροδρομιο επισκεπτες",
+"Messe München":"εκθεση μεσε","ICM München":"εκθεση συνεδριακο",
+"Allianz Arena":"αλιαντς αρενα γηπεδο μπαγερν","Olympiastadion":"ολυμπιακο σταδιο",
+"Olympiahalle":"ολυμπιαχαλε","Deutsches Theater":"γερμανικο θεατρο",
+"Englischer Garten Chinesischer Turm":"αγγλικος κηπος κινεζικος πυργος",
+"Olympiapark":"ολυμπιακο παρκο","BMW Welt":"μπε εμ βε","BMW Museum":"μπε εμ βε μουσειο",
+"Deutsches Museum":"γερμανικο μουσειο","Nymphenburg Schloss":"νιμφενμπουργκ παλατι",
+"Tierpark Hellabrunn":"ζωολογικος κηπος","Theresienwiese":"οκτομπερφεστ θερεζιενβιζε μπυρα",
+"Hofbräuhaus":"χοφμπροιχαους μπυραρια","Viktualienmarkt":"αγορα βικτουαλιενμαρκτ",
+"Frauenkirche":"καθεδρικος εκκλησια","Augustiner Keller":"αουγκουστινερ μπυραρια",
+"Hirschgarten":"χιρσγκαρτεν μπυραρια"
+};
+const CATALIAS={squares:"πλατεια platz square",hospitals:"νοσοκομειο κλινικη krankenhaus klinikum hospital",
+hotels:"ξενοδοχειο hotel",stations:"σταθμος bahnhof αεροδρομιο flughafen station airport",
+events:"κλαμπ club disco συναυλια θεατρο",sights:"αξιοθεατο μουσειο παρκο sightseeing",mine:"δικο μου"};
+const QUICK=["Marienplatz","Hauptbahnhof","Flughafen München Terminal 2","Allianz Arena","Klinikum Großhadern","Bayerischer Hof","Ostbahnhof","Theresienwiese"];
+const I18N={
+el:{title:"Ταξί Μέρη",sub:"Μόναχο · ένα πάτημα → πλοήγηση",search:"Πού πάει ο πελάτης;",tabFav:"Αγαπημένα",tabPlaces:"Μέρη",tabAdd:"Πρόσθεσε",tabOther:"Άλλα",back:"Πίσω",cancel:"Άκυρο",save:"Αποθήκευση",del:"Διαγραφή",newPlace:"Νέο μέρος",editPlace:"Επεξεργασία μέρους",formSub:"Γράψε το μία φορά. Μετά θα το πατάς με ένα κουμπί.",fName:"Όνομα μέρους",fAddr:"Διεύθυνση ή τι να ψάξει το Maps",fAddrHint:"Αν το αφήσεις κενό, θα ψάξει το όνομα στο Μόναχο.",fCat:"Κατηγορία",settings:"Ρυθμίσεις",setSub:"Πώς ανοίγει η πλοήγηση όταν πατάς ένα μέρος.",navApp:"Εφαρμογή πλοήγησης",language:"Γλώσσα",restore:"Επαναφορά κρυμμένων μερών",reset:"Μηδενισμός όλων",install:"Για εικονίδιο στην αρχική οθόνη: μενού Chrome ⋮ → Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη.",all:"Όλα",fav:"Αγαπημένα",recent:"Πρόσφατα",frequent:"Συχνά",quick:"Γρήγορα",results:"Αποτελέσματα",noRes:"Δεν βρέθηκε μέρος. Πάτα «Πρόσθεσε» και γράψε το μία φορά.",favEmpty:"Δεν έχεις αγαπημένα ακόμα. Πάτα το ☆ σε ένα μέρος για να το βάλεις εδώ πρώτα.",addFav:"Βάλε στα αγαπημένα",rmFav:"Βγάλε από αγαπημένα",edit:"Επεξεργασία",hide:"Κρύψε αυτό το μέρος",saved:"Αποθηκεύτηκε",deleted:"Διαγράφηκε",hidden:"Κρύφτηκε",restored:"Επαναφέρθηκαν",resetDone:"Μηδενίστηκε",needName:"Γράψε πρώτα όνομα μέρους",confirmReset:"Σίγουρα μηδενισμός; Θα φύγουν δικά σου μέρη, αγαπημένα και πρόσφατα.",confirmDelete:"Σίγουρα διαγραφή;",listening:"Ακούω… πες το μέρος",cats:{squares:"Πλατείες",hospitals:"Νοσοκομεία",hotels:"Ξενοδοχεία",stations:"Σταθμοί / Αεροδρόμιο",events:"Εκδηλώσεις / Νυχτερινά",sights:"Αξιοθέατα / Άλλα",mine:"Δικά μου"}},
+de:{title:"Taxi Orte",sub:"München · ein Tipp → Navigation",search:"Wohin fährt der Gast?",tabFav:"Favoriten",tabPlaces:"Orte",tabAdd:"Neu",tabOther:"Mehr",back:"Zurück",cancel:"Abbrechen",save:"Speichern",del:"Löschen",newPlace:"Neuer Ort",editPlace:"Ort bearbeiten",formSub:"Einmal eintragen. Danach ein Tipp genügt.",fName:"Name des Ortes",fAddr:"Adresse oder Maps-Suche",fAddrHint:"Leer lassen: Maps sucht den Namen in München.",fCat:"Kategorie",settings:"Einstellungen",setSub:"Welche App die Navigation öffnet.",navApp:"Navigations-App",language:"Sprache",restore:"Versteckte Orte zurückholen",reset:"Alles zurücksetzen",install:"Für ein Symbol auf dem Startbildschirm: Chrome-Menü ⋮ → App installieren.",all:"Alle",fav:"Favoriten",recent:"Zuletzt",frequent:"Häufig",quick:"Schnell",results:"Ergebnisse",noRes:"Kein Ort gefunden. Tippe auf „Neu“ und trage ihn einmal ein.",favEmpty:"Noch keine Favoriten. Tippe auf ☆ bei einem Ort.",addFav:"Zu Favoriten",rmFav:"Aus Favoriten entfernen",edit:"Bearbeiten",hide:"Diesen Ort verstecken",saved:"Gespeichert",deleted:"Gelöscht",hidden:"Versteckt",restored:"Zurückgeholt",resetDone:"Zurückgesetzt",needName:"Bitte zuerst einen Namen eingeben",confirmReset:"Wirklich alles zurücksetzen?",confirmDelete:"Wirklich löschen?",listening:"Ich höre… Ort sagen",cats:{squares:"Plätze",hospitals:"Krankenhäuser",hotels:"Hotels",stations:"Bahnhöfe / Flughafen",events:"Events / Nachtleben",sights:"Sehenswürdigkeiten",mine:"Meine Orte"}},
+ru:{title:"Такси Места",sub:"Мюнхен · одно нажатие → навигация",search:"Куда едет пассажир?",tabFav:"Избранное",tabPlaces:"Места",tabAdd:"Добавить",tabOther:"Ещё",back:"Назад",cancel:"Отмена",save:"Сохранить",del:"Удалить",newPlace:"Новое место",editPlace:"Изменить место",formSub:"Введите один раз. Потом одно нажатие.",fName:"Название места",fAddr:"Адрес или запрос для Maps",fAddrHint:"Если пусто, Maps ищет название в Мюнхене.",fCat:"Категория",settings:"Настройки",setSub:"Какое приложение открывает навигацию.",navApp:"Приложение навигации",language:"Язык",restore:"Вернуть скрытые места",reset:"Сбросить всё",install:"Значок на главном экране: меню Chrome ⋮ → Установить приложение.",all:"Все",fav:"Избранное",recent:"Недавние",frequent:"Частые",quick:"Быстро",results:"Результаты",noRes:"Место не найдено. Нажмите «Добавить».",favEmpty:"Пока нет избранного. Нажмите ☆ у места.",addFav:"В избранное",rmFav:"Убрать из избранного",edit:"Изменить",hide:"Скрыть это место",saved:"Сохранено",deleted:"Удалено",hidden:"Скрыто",restored:"Восстановлено",resetDone:"Сброшено",needName:"Сначала введите название",confirmReset:"Точно сбросить всё?",confirmDelete:"Точно удалить?",listening:"Слушаю… назовите место",cats:{squares:"Площади",hospitals:"Больницы",hotels:"Отели",stations:"Вокзалы / Аэропорт",events:"События / Ночь",sights:"Достопримечательности",mine:"Мои места"}},
+en:{title:"Taxi Places",sub:"Munich · one tap → navigation",search:"Where is the passenger going?",tabFav:"Favorites",tabPlaces:"Places",tabAdd:"Add",tabOther:"More",back:"Back",cancel:"Cancel",save:"Save",del:"Delete",newPlace:"New place",editPlace:"Edit place",formSub:"Type it once. Then one tap is enough.",fName:"Place name",fAddr:"Address or Maps search",fAddrHint:"Leave empty and Maps searches the name in Munich.",fCat:"Category",settings:"Settings",setSub:"Which app opens navigation.",navApp:"Navigation app",language:"Language",restore:"Restore hidden places",reset:"Reset everything",install:"For a home-screen icon: Chrome menu ⋮ → Install app.",all:"All",fav:"Favorites",recent:"Recent",frequent:"Frequent",quick:"Quick",results:"Results",noRes:"No place found. Tap Add and type it once.",favEmpty:"No favorites yet. Tap ☆ on a place.",addFav:"Add to favorites",rmFav:"Remove from favorites",edit:"Edit",hide:"Hide this place",saved:"Saved",deleted:"Deleted",hidden:"Hidden",restored:"Restored",resetDone:"Reset done",needName:"Type a place name first",confirmReset:"Really reset everything?",confirmDelete:"Really delete?",listening:"Listening… say the place",cats:{squares:"Squares",hospitals:"Hospitals",hotels:"Hotels",stations:"Stations / Airport",events:"Events / Nightlife",sights:"Sights / Other",mine:"My places"}}
+};
+const $=s=>document.querySelector(s);
+const store={
+ get(k,d){try{const v=localStorage.getItem("taxiplaces-"+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("taxiplaces-"+k,JSON.stringify(v))}catch(e){}}
+};
+let lang=store.get("lang","el"); if(!I18N[lang])lang="el";
+let navApp=store.get("nav","google");
+let favs=new Set(store.get("favs",[]));
+let hidden=new Set(store.get("hidden",[]));
+let recent=store.get("recent",[]);           // ids, newest first
+let counts=store.get("counts",{});           // id -> taps
+let own=store.get("own",[]);                 // {id,name,addr,cat}
+let tab="fav", chip="all", query="", editingId=null;
+const T=()=>I18N[lang];
+
+function seedPlaces(){
+ const out=[];
+ for(const c of CATS){ if(c.id==="mine")continue;
+  for(const n of SEED[c.id]) out.push({id:"s:"+n,name:n,cat:c.id,seed:true,alias:ALIAS[n]||""});
+ }
+ return out;
+}
+function allPlaces(){
+ return seedPlaces().concat(own.map(o=>({id:o.id,name:o.name,cat:o.cat,addr:o.addr,own:true,alias:""})))
+  .filter(p=>!hidden.has(p.id));
+}
+function byId(id){return allPlaces().find(p=>p.id===id)}
+function destOf(p){
+ if(p.addr) return p.addr;
+ return /münchen|munich/i.test(p.name)?p.name:p.name+", München";
+}
+function navUrls(p){
+ const d=encodeURIComponent(destOf(p));
+ return {
+  googleNative:"google.navigation:q="+d+"&mode=d",
+  googleWeb:"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate",
+  wazeNative:"waze://?q="+d+"&navigate=yes",
+  wazeWeb:"https://waze.com/ul?q="+d+"&navigate=yes"
+ };
+}
+const TEST=new URLSearchParams(location.search).has("test");
+function go(p){
+ counts[p.id]=(counts[p.id]||0)+1; store.set("counts",counts);
+ recent=[p.id].concat(recent.filter(x=>x!==p.id)).slice(0,12); store.set("recent",recent);
+ const u=navUrls(p);
+ const native=navApp==="waze"?u.wazeNative:u.googleNative;
+ const web=navApp==="waze"?u.wazeWeb:u.googleWeb;
+ window.__lastNav={place:p.name,dest:destOf(p),native:native,web:web,app:navApp};
+ if(TEST){toast("🧭 "+p.name);render();return}
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ if(isAndroid){
+  let left=false;
+  const onHide=()=>{left=true};
+  document.addEventListener("visibilitychange",onHide,{once:true});
+  location.href=native;
+  setTimeout(()=>{document.removeEventListener("visibilitychange",onHide);
+   if(!left&&!document.hidden)location.href=web;},1400);
+ }else location.href=web;
+ render();
+}
+/* ---- search normalisation: Greek, German, transliteration, no accents ---- */
+const GR={α:"a",β:"v",γ:"g",δ:"d",ε:"e",ζ:"z",η:"i",θ:"th",ι:"i",κ:"k",λ:"l",μ:"m",ν:"n",ξ:"x",ο:"o",π:"p",ρ:"r",σ:"s",ς:"s",τ:"t",υ:"i",φ:"f",χ:"h",ψ:"ps",ω:"o"};
+function norm(s){
+ s=String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ s=s.replace(/ß/g,"ss").replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"i");
+ s=s.replace(/ου/g,"u").replace(/ει/g,"i").replace(/οι/g,"i").replace(/αι/g,"e")
+    .replace(/μπ/g,"b").replace(/ντ/g,"d").replace(/γκ/g,"g").replace(/τσ/g,"ts").replace(/τζ/g,"tz");
+ s=s.split("").map(c=>GR[c]||c).join("");
+ s=s.replace(/sch/g,"sh").replace(/ch/g,"h").replace(/ph/g,"f").replace(/ck/g,"k")
+    .replace(/ei/g,"i").replace(/ie/g,"i").replace(/eu/g,"oi").replace(/y/g,"i")
+    .replace(/w/g,"v").replace(/z/g,"ts").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ return s;
+}
+function score(p,q){
+ const hay=norm(p.name+" "+(p.alias||"")+" "+(CATALIAS[p.cat]||""));
+ const name=norm(p.name);
+ if(name.startsWith(q))return 100;
+ if(name.split(" ").some(w=>w.startsWith(q)))return 80;
+ if(hay.split(" ").some(w=>w.startsWith(q)))return 60;
+ if(name.includes(q))return 40;
+ if(hay.includes(q))return 20;
+ return 0;
+}
+const CATKEY={"νοσοκομειο":["klinikum","krankenhaus","klinik"],"κλινικη":["klinik","klinikum"],
+ "ξενοδοχειο":["hotel"],"αεροδρομιο":["flughafen"],"σταθμος":["bahnhof"],"πλατεια":["platz"],
+ "κλαμπ":["club"],"μουσειο":["museum"],"krankenhaus":["krankenhaus","klinikum"],
+ "klinikum":["klinikum"],"hotel":["hotel"],"flughafen":["flughafen"],"bahnhof":["bahnhof"]};
+function searchPlaces(q){
+ const nq=norm(q); if(!nq)return [];
+ const keys=Object.keys(CATKEY).filter(k=>norm(k)===nq).flatMap(k=>CATKEY[k]);
+ return allPlaces().map((p,i)=>{
+   let s=score(p,nq);
+   if(s>0&&s<=60&&keys.some(k=>norm(p.name).includes(k)))s+=5;
+   return [s,p,i];
+  }).filter(x=>x[0]>0)
+  .sort((a,b)=>b[0]-a[0]||(counts[b[1].id]||0)-(counts[a[1].id]||0)||a[2]-b[2])
+  .map(x=>x[1]).slice(0,40);
+}
+/* ---- rendering ---- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function catIc(id){const c=CATS.find(x=>x.id===id);return c?c.ic:"📍"}
+function card(p){
+ const fav=favs.has(p.id);
+ return `<div class="place">
+  <button class="go" data-go="${esc(p.id)}" aria-label="${esc(p.name)}">
+   <span class="ic">${catIc(p.cat)}</span>
+   <span class="nm"><b>${esc(p.name)}</b><span>${esc(T().cats[p.cat]||"")}${p.addr?" · "+esc(p.addr):""}</span></span>
+   <span class="arrow">➤</span>
+  </button>
+  <div class="side">
+   <button class="star ${fav?"on":""}" data-star="${esc(p.id)}" aria-label="☆">${fav?"★":"☆"}</button>
+   <button class="dots" data-menu="${esc(p.id)}" aria-label="⋯">⋯</button>
+  </div></div>`;
+}
+function section(title,list){
+ if(!list.length)return "";
+ return `<div class="sect">${esc(title)}</div>`+list.map(card).join("");
+}
+function render(){
+ const t=T(), main=$("#main");
+ document.querySelectorAll("#capsule button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ renderChips();
+ let html="";
+ if(query.trim()){
+  const res=searchPlaces(query);
+  html=section(t.results,res)||`<div class="empty">${esc(t.noRes)}</div>`;
+ }else if(tab==="fav"){
+  const favList=allPlaces().filter(p=>favs.has(p.id))
+    .sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0)||a.name.localeCompare(b.name));
+  const recList=recent.map(byId).filter(Boolean).filter(p=>!favs.has(p.id)).slice(0,6);
+  const freq=allPlaces().filter(p=>(counts[p.id]||0)>=3&&!favs.has(p.id)&&!recent.includes(p.id))
+    .sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0)).slice(0,6);
+  if(!favList.length&&!recList.length){
+   html=`<div class="empty">${esc(t.favEmpty)}</div>`;
+   html+=section(t.quick,QUICK.map(n=>byId("s:"+n)).filter(Boolean));
+  }else{
+   html+=section(t.fav,favList)+section(t.recent,recList)+section(t.frequent,freq);
+   if(!favList.length)html+=section(t.quick,QUICK.map(n=>byId("s:"+n)).filter(Boolean));
+  }
+ }else{
+  let list=allPlaces();
+  if(chip!=="all")list=list.filter(p=>p.cat===chip);
+  list.sort((a,b)=>(favs.has(b.id)-favs.has(a.id))||(counts[b.id]||0)-(counts[a.id]||0)||a.name.localeCompare(b.name));
+  if(chip==="all"){
+   for(const c of CATS)html+=section(t.cats[c.id],list.filter(p=>p.cat===c.id));
+  }else html+=section(t.cats[chip],list);
+  if(!list.length)html=`<div class="empty">${esc(t.noRes)}</div>`;
+ }
+ html+=`<footer>© 2026 Pavlos Michailidis Bacarrat · ${VERSION}</footer>`;
+ main.innerHTML=html;
+}
+function renderChips(){
+ const t=T();
+ const items=[["all","📍 "+t.all]].concat(CATS.map(c=>[c.id,c.ic+" "+t.cats[c.id]]));
+ $("#chips").innerHTML=items.map(([id,label])=>
+  `<button class="chip ${chip===id&&!query?"on":""}" data-chip="${id}">${esc(label)}</button>`).join("");
+}
+function applyLang(){
+ const t=T();
+ document.documentElement.lang=lang;
+ $("#appTitle").textContent=t.title; $("#appSub").textContent=t.sub;
+ document.title=t.title+" — München";
+ $("#search").placeholder=t.search;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t[k])el.textContent=t[k]});
+ $("#savePlace").textContent=t.save; $("#deletePlace").textContent=t.del;
+ $("#restoreHidden").textContent=t.restore; $("#resetAll").textContent=t.reset;
+ $("#installHint").textContent=t.install;
+ $("#langSel").value=lang; $("#langSel2").value=lang;
+ $("#fCat").innerHTML=CATS.map(c=>`<option value="${c.id}">${c.ic} ${esc(t.cats[c.id])}</option>`).join("");
+ render();
+}
+let toastTimer=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2200)}
+/* ---- windows + Android back ---- */
+let openWin=null;
+function showWin(id){
+ openWin=id;const w=$(id);w.classList.add("open");w.setAttribute("aria-hidden","false");w.scrollTop=0;
+ history.pushState({win:id},"");
+}
+function hideWin(fromPop){
+ if(!openWin)return;
+ const w=$(openWin);w.classList.remove("open");w.setAttribute("aria-hidden","true");openWin=null;
+ if(!fromPop&&history.state&&history.state.win)history.back();
+}
+function openSheet(html){
+ $("#sheet").innerHTML=html;$("#sheetWrap").classList.add("open");
+ history.pushState({sheet:true},"");
+}
+function closeSheet(fromPop){
+ if(!$("#sheetWrap").classList.contains("open"))return;
+ $("#sheetWrap").classList.remove("open");
+ if(!fromPop&&history.state&&history.state.sheet)history.back();
+}
+window.addEventListener("popstate",()=>{
+ if($("#sheetWrap").classList.contains("open")){closeSheet(true);return}
+ if(openWin)hideWin(true);
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){closeSheet();hideWin()}
+});
+/* ---- actions ---- */
+let pressTimer=null,suppressClick=false;
+document.addEventListener("click",e=>{
+ if(suppressClick){suppressClick=false;return}
+ const goBtn=e.target.closest("[data-go]");
+ if(goBtn){const p=byId(goBtn.dataset.go);if(p)go(p);return}
+ const star=e.target.closest("[data-star]");
+ if(star){const id=star.dataset.star;
+  favs.has(id)?favs.delete(id):favs.add(id);
+  store.set("favs",[...favs]);render();return}
+ const menu=e.target.closest("[data-menu]");
+ if(menu){placeMenu(menu.dataset.menu);return}
+ const chipBtn=e.target.closest("[data-chip]");
+ if(chipBtn){chip=chipBtn.dataset.chip;tab="places";query="";$("#search").value="";syncClear();render();window.scrollTo({top:0});return}
+ const tabBtn=e.target.closest("#capsule button");
+ if(tabBtn){
+  const tb=tabBtn.dataset.tab;
+  if(tb==="add")openForm(null);
+  else if(tb==="other")openSettings();
+  else{tab=tb;query="";$("#search").value="";syncClear();render();window.scrollTo({top:0})}
+  return}
+ if(e.target.closest("[data-close]")){hideWin();return}
+});
+document.addEventListener("pointerdown",e=>{
+ const goBtn=e.target.closest("[data-go]");if(!goBtn)return;
+ pressTimer=setTimeout(()=>{suppressClick=true;placeMenu(goBtn.dataset.go)},550);
+});
+["pointerup","pointercancel","pointermove"].forEach(ev=>
+ document.addEventListener(ev,()=>clearTimeout(pressTimer),{passive:true}));
+function placeMenu(id){
+ const p=byId(id);if(!p)return;const t=T();
+ let html=`<h3>${esc(p.name)}</h3>`;
+ html+=`<button class="row" data-act="fav">${favs.has(id)?"★ "+esc(t.rmFav):"☆ "+esc(t.addFav)}</button>`;
+ if(p.own){
+  html+=`<button class="row" data-act="edit">✏️ ${esc(t.edit)}</button>`;
+  html+=`<button class="row danger" data-act="del">🗑️ ${esc(t.del)}</button>`;
+ }else html+=`<button class="row" data-act="hide">🙈 ${esc(t.hide)}</button>`;
+ html+=`<button class="row" data-act="close">✕ ${esc(t.cancel)}</button>`;
+ openSheet(html);
+ $("#sheet").querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+  const act=b.dataset.act;closeSheet();
+  if(act==="fav"){favs.has(id)?favs.delete(id):favs.add(id);store.set("favs",[...favs]);render()}
+  else if(act==="edit")setTimeout(()=>openForm(p),60);
+  else if(act==="del"){if(confirm(t.confirmDelete)){own=own.filter(o=>o.id!==id);store.set("own",own);favs.delete(id);store.set("favs",[...favs]);render();toast(t.deleted)}}
+  else if(act==="hide"){hidden.add(id);store.set("hidden",[...hidden]);render();toast(t.hidden)}
+ });
+}
+$("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet()});
+/* ---- form ---- */
+function openForm(p){
+ editingId=p?p.id:null;
+ $("#formTitle").textContent=p?T().editPlace:T().newPlace;
+ $("#fName").value=p?p.name:"";
+ $("#fAddr").value=p?(p.addr||""):"";
+ $("#fCat").value=p?p.cat:"mine";
+ $("#deletePlace").style.display=p?"block":"none";
+ showWin("#formWin");
+}
+$("#savePlace").onclick=()=>{
+ const name=$("#fName").value.trim(),addr=$("#fAddr").value.trim(),cat=$("#fCat").value;
+ if(!name){toast(T().needName);$("#fName").focus();return}
+ if(editingId){
+  const o=own.find(x=>x.id===editingId);
+  if(o){o.name=name;o.addr=addr;o.cat=cat}
+ }else own.push({id:"o:"+Date.now(),name:name,addr:addr,cat:cat});
+ store.set("own",own);hideWin();tab="places";chip=cat;render();toast(T().saved);
+};
+$("#deletePlace").onclick=()=>{
+ if(!editingId||!confirm(T().confirmDelete))return;
+ own=own.filter(o=>o.id!==editingId);store.set("own",own);
+ favs.delete(editingId);store.set("favs",[...favs]);
+ hideWin();render();toast(T().deleted);
+};
+/* ---- settings ---- */
+function openSettings(){
+ document.querySelectorAll("#navSeg button").forEach(b=>b.classList.toggle("on",b.dataset.nav===navApp));
+ showWin("#setWin");
+}
+document.querySelectorAll("#navSeg button").forEach(b=>b.onclick=()=>{
+ navApp=b.dataset.nav;store.set("nav",navApp);openSettingsRefresh();
+});
+function openSettingsRefresh(){
+ document.querySelectorAll("#navSeg button").forEach(b=>b.classList.toggle("on",b.dataset.nav===navApp));
+}
+$("#restoreHidden").onclick=()=>{hidden.clear();store.set("hidden",[]);render();toast(T().restored)};
+$("#resetAll").onclick=()=>{
+ if(!confirm(T().confirmReset))return;
+ favs.clear();hidden.clear();recent=[];counts={};own=[];
+ ["favs","hidden","recent","counts","own"].forEach(k=>store.set(k,k==="counts"?{}:[]));
+ hideWin();tab="fav";chip="all";render();toast(T().resetDone);
+};
+function setLang(l){lang=l;store.set("lang",l);applyLang()}
+$("#langSel").onchange=e=>setLang(e.target.value);
+$("#langSel2").onchange=e=>setLang(e.target.value);
+/* ---- search + voice ---- */
+function syncClear(){$("#clearSearch").classList.toggle("on",!!$("#search").value)}
+$("#search").addEventListener("input",e=>{query=e.target.value;syncClear();render()});
+$("#clearSearch").onclick=()=>{query="";$("#search").value="";syncClear();render();$("#search").focus()};
+$("#micBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("#search").focus();return}
+ const r=new SR();
+ r.lang=lang==="el"?"el-GR":lang==="de"?"de-DE":lang==="ru"?"ru-RU":"en-GB";
+ r.interimResults=false;
+ $("#micBtn").classList.add("live");toast(T().listening);
+ r.onresult=e=>{
+  const txt=e.results[0][0].transcript;
+  query=txt;$("#search").value=txt;syncClear();render();
+ };
+ r.onend=r.onerror=()=>$("#micBtn").classList.remove("live");
+ try{r.start()}catch(e){$("#micBtn").classList.remove("live")}
+};
+/* capsule hides while keyboard open */
+if(window.visualViewport){
+ const base=window.visualViewport.height;
+ window.visualViewport.addEventListener("resize",()=>{
+  $("#capsule").classList.toggle("away",window.visualViewport.height<base-150);
+ });
+}
+window.__taxiPlaces={navUrls,destOf,searchPlaces,allPlaces,go,VERSION};
+applyLang();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
