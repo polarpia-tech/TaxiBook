@@ -1,4 +1,4 @@
-const C = "mantra-v39";
+const C = "mantra-v40";
 const PREFIX = "mantra-";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 

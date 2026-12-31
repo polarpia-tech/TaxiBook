@@ -1,13 +1,13 @@
-# Bavarian Auto — Mantra demo v39
+# Bavarian Auto — Mantra demo v40
 
-- **Version:** v39
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=39
+- **Version:** v40
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=40
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Languages:** Greek, German, Russian and English
-- **Service-worker cache:** `mantra-v39`
+- **Service-worker cache:** `mantra-v40`
 
-## v39 change
+## v40 change
 
-The duplicate lot filter chips («Μάντρα Moosach» / «Μάντρα Trudering») were removed from the horizontal chip row inside the search panel, because the Moosach/Trudering lot cards directly below already filter when tapped. The chip row now keeps only Όλες · Έξω plus the status filters. The active lot card is highlighted with a gold outline, Όλες is not shown selected while a lot filter is active, tapping the active lot card again or Όλες returns to all cars (Όλες also clears the status filter), and search Enter still clears hiding filters and goes to the match.
+The «BLE: αλλαγή σειράς» button was removed completely from the car card/detail, with no row simulation added elsewhere: the row changes automatically via BLE, so only the indication remains («Μάντρα … · Σειρά X» plus the BLE confirmation). The large cycling «Κατάσταση: … ↻» button was also removed. Status is now a clearly visible label/badge on the card (icon + name + ⌄, at least as readable as the location/tag badges); tapping it (owner/employee; seller is read-only and gets no sheet) opens a bottom sheet «Κατάσταση» with Διαθέσιμο · Κρατημένο · Συνεργείο · Δοκιμή, the current one marked ✓. Tapping an option selects it directly and updates the card, list, filters and history (with actor); tapping outside, Android back or Escape closes the sheet with no change. The remaining actions «Έξοδος για δοκιμή» and «Πουλήθηκε» sit side by side, equal width, under the gold «Μετακίνηση» button. Label and sheet are fully translated DE/EL/RU/EN.
 
-All other Mantra functions, languages, PIN/fingerprint flow, Android back behaviour, floating bottom capsule, scrolling version footer, shadow/no-border sticky search panel and search behaviour (stable input while typing, Enter closes the keyboard and scrolls to the first match) remain unchanged.
+All other Mantra functions, languages, PIN/fingerprint flow, Android back behaviour, floating bottom capsule, scrolling version footer, shadow/no-border sticky search panel, filter chips (Όλες · Έξω + status), lot cards and search behaviour remain unchanged.
