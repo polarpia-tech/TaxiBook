@@ -1,10 +1,14 @@
-# Bavarian Auto — Mantra demo v41
+# Bavarian Auto — Mantra demo v42
 
-- **Version:** v41
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=41
+- **Version:** v42
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/mantra/?v=42
 - **Type:** static, phone-first Progressive Web App (PWA), tablet-responsive
 - **Languages:** Greek, German, Russian and English
-- **Service-worker cache:** `mantra-v41`
+- **Service-worker cache:** `mantra-v42`
+
+## v42 change
+
+Urgent scroll fix: on Pavlos's phone every tap/button/input worked but vertical finger-swipe scrolling did not move the page on any screen. Root cause: `main` was styled `overflow-y:auto` with `overscroll-behavior:contain`, yet it grows to the full content height (body is only `min-height:100dvh`), so every touch swipe was trapped inside a non-scrolling `main` and never chained to the page. `main` is no longer a scroll container — the page itself scrolls on all screens (cars, lots, alerts, more/packages/settings, forms), the filter chips still scroll horizontally, the sticky search panel and floating capsule stay, and the footer at the end is reachable. Car-detail/status sheets keep their own internal scroll with overscroll containment. JS scroll save/restore now uses the window scroll position (tab changes go to top, back within the same tab keeps position). Verified with real CDP touch-swipe emulation at phone and tablet sizes.
 
 ## v41 change
 
