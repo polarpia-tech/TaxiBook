@@ -1,9 +1,9 @@
-# Alazani AI Secretary — complete demo code v77
+# Alazani AI Secretary — complete demo code v78
 
 This archive contains the complete current source of the Alazani restaurant AI-secretary demo, prepared for review in ChatGPT.
 
-- **Version:** v77
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=77
+- **Version:** v78
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=78
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Technologies:** HTML, CSS and vanilla JavaScript; no build step and no package installation
 - **Languages in the demo:** Greek, German, English and Russian
@@ -31,7 +31,7 @@ Then open `http://localhost:8000/`.
 - `i18n.js` — Greek/German/English/Russian translation data and language handling
 - `feast.js` — embedded feast/image asset used by the demo
 - `manifest.webmanifest` — PWA installation metadata
-- `sw.js` — service worker and offline cache (`alazani-v77`)
+- `sw.js` — service worker and offline cache (`alazani-v78`)
 - `icon.svg` — application icon
 - `README.md` — this file
 
@@ -70,3 +70,5 @@ No API keys, access tokens, passwords, private keys or other credentials are inc
 - v76: all 16 owner modules in one version under Άλλα → Όλες οι ενότητες (Φέρνει πελάτες / Γλιτώνει λεφτά / Γλιτώνει χρόνο), small home summary strip, DE/EL/RU/EN, localStorage demo state, nothing really sent or paid.
 
 - v77: simulation bar only on Reservations/Approvals, details expand in flow (never covering a reservation card) with a light outline and no glow underneath; login keypad keys have a visible shadow and press feedback is shadow/sink only with no colour change; login copyright dimmer.
+
+- v78: simulation field/panel/bar has no green fill on Reservations or Approvals (page background, light outline kept); approvals gold divider sits below the information card(s); login keys are flat with no shadow and press dark gold; new/edit supplier opens as a brand-new full window with visible back, Android back/Escape close, and save/cancel return to the suppliers list.

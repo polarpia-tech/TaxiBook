@@ -214,6 +214,7 @@
     window.addEventListener("popstate",function(){
       var sheet=document.getElementById("installSheet");
       if(sheet&&!sheet.hidden){history.pushState({alazani:1},"",location.href);sheet.hidden=true;return;}
+      if(window.supplierSheetOpen&&window.supplierSheetOpen()){history.pushState({alazani:1},"",location.href);window.closeSupplierForm();return;}
       if(window.allReservationsSheetOpen&&window.allReservationsSheetOpen()){history.pushState({alazani:1},"",location.href);window.closeAllReservations();return;}
       if(window.livebarOpen&&window.livebarOpen()){history.pushState({alazani:1},"",location.href);window.closeLivebar();return;}
       if(document.body.getAttribute("data-mode")==="owner"&&window.ownerUnlocked&&window.ownerCanGoBack&&window.ownerCanGoBack()){history.pushState({alazani:1},"",location.href);window.ownerGoBack();return;}

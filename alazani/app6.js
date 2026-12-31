@@ -210,11 +210,37 @@
   el("supplierForm").appendChild(supplierDeleteBtn);
   supplierDeleteBtn.addEventListener("click",function(){
     if(!editingId)return;
-    if(deleteSupplier(editingId)){editingId=null;el("supplierForm").hidden=true;supplierDeleteBtn.hidden=true;}
+    if(deleteSupplier(editingId)){closeSupplierForm();}
   });
+  var supplierSheetReturnScroll=0,supplierSheetReturnFocus=null,supplierSheetCloseTimer=null;
+  function closeSupplierForm(){
+    var sheet=el("supplierSheet");if(!sheet||sheet.hidden)return;
+    editingId=null;supplierDeleteBtn.hidden=true;
+    sheet.classList.remove("open");
+    document.body.classList.remove("supplier-sheet-open");
+    var finish=function(){
+      supplierSheetCloseTimer=null;
+      sheet.hidden=true;el("supplierForm").hidden=true;
+      window.scrollTo(0,supplierSheetReturnScroll);
+      var target=supplierSheetReturnFocus&&document.contains(supplierSheetReturnFocus)
+        ?supplierSheetReturnFocus:el("supplierAddBtn");
+      if(target&&!target.hidden)target.focus({preventScroll:true});
+    };
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)finish();
+    else{clearTimeout(supplierSheetCloseTimer);supplierSheetCloseTimer=setTimeout(finish,270);}
+  }
+  window.closeSupplierForm=closeSupplierForm;
+  window.supplierSheetOpen=function(){var sheet=el("supplierSheet");return !!(sheet&&!sheet.hidden);};
   function openSupplierForm(id){
     var s=id?suppliers.filter(function(x){return x.id===id;})[0]:null;editingId=s?s.id:null;
+    var sheet=el("supplierSheet");
+    if(sheet&&sheet.hidden){
+      supplierSheetReturnScroll=window.scrollY||document.documentElement.scrollTop||0;
+      supplierSheetReturnFocus=document.activeElement;
+    }
+    clearTimeout(supplierSheetCloseTimer);supplierSheetCloseTimer=null;
     el("supplierFormTitle").textContent=s?"Επεξεργασία προμηθευτή":"Νέος προμηθευτής";
+    el("supplierSheetTitle").textContent=s?"Επεξεργασία προμηθευτή":"Νέος προμηθευτής";
     el("supplierName").value=s?s.name:"";el("supplierCategory").value=s?(s.category||""):"";
     var chan=s?channelLabel(s.channel):"WhatsApp",sel=el("supplierChannel");
     if(!Array.prototype.some.call(sel.options,function(o){return o.value===chan||o.textContent===chan;})){
@@ -224,11 +250,21 @@
     if(s&&!isKnownChannel(chan)){el("supplierFormError").textContent=contactError(chan);el("supplierFormError").hidden=false;}
     el("supplierDays").value=s?(s.days||""):"";
     supplierDeleteBtn.hidden=!s;
-    el("supplierForm").hidden=false;el("supplierName").focus();
+    el("supplierForm").hidden=false;
+    if(sheet){
+      sheet.hidden=false;sheet.scrollTop=0;
+      document.body.classList.add("supplier-sheet-open");
+      requestAnimationFrame(function(){sheet.classList.add("open");});
+    }
+    el("supplierName").focus({preventScroll:true});
   }
   el("supplierChannel").addEventListener("change",updateContactField);
   el("supplierAddBtn").addEventListener("click",function(){showNewOrderFlow();openSupplierForm(null);});
-  el("supplierCancel").addEventListener("click",function(){el("supplierForm").hidden=true;supplierDeleteBtn.hidden=true;editingId=null;});
+  el("supplierCancel").addEventListener("click",closeSupplierForm);
+  el("supplierSheetBack").addEventListener("click",closeSupplierForm);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&window.supplierSheetOpen())closeSupplierForm();
+  });
   el("supplierForm").addEventListener("submit",function(e){
     e.preventDefault();
     var data={id:editingId||("s"+Date.now()),name:el("supplierName").value.trim(),category:el("supplierCategory").value.trim(),channel:channelLabel(el("supplierChannel").value),contact:el("supplierContact").value.trim(),days:el("supplierDays").value.trim(),example:"γράψε την παραγγελία"};
@@ -244,7 +280,7 @@
     selected=suppliers.filter(function(s){return s.id===data.id;})[0]
       ||suppliers.filter(function(s){return normKey(s.name)===normKey(data.name)&&normKey(s.contact)===normKey(data.contact);})[0]
       ||selected;
-    save("alazaniDemoSuppliers",suppliers);el("supplierForm").hidden=true;supplierDeleteBtn.hidden=true;renderSuppliers();
+    save("alazaniDemoSuppliers",suppliers);renderSuppliers();closeSupplierForm();
     if(draft&&draft.supplier&&draft.supplier.id===data.id){
       /* preview was built from the old supplier record: refresh destination/message
          from the edited record and cancel any secretary Yes that quoted the old text */

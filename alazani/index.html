@@ -58,7 +58,7 @@
     </div>
   </div>
   <footer class="pin-footer">
-    <div>AI Γραμματέας · Έκδοση demo v77</div>
+    <div>AI Γραμματέας · Έκδοση demo v78</div>
     <div>© 2026 Pavlos Michailidis Bacarrat. Με επιφύλαξη παντός δικαιώματος.</div>
     <div>Demo παρουσίασης — δεν είναι πραγματική σύνδεση με κανάλια.</div>
   </footer>
@@ -130,8 +130,8 @@
           <div class="manual-done" id="manualDone" role="status" aria-live="polite" hidden></div>
 </section>
         <section class="app-panel" data-panel="approvals" aria-label="Εγκρίσεις" hidden>
-          <div class="gold-divider gold-divider-top" aria-hidden="true"></div>
           <div class="reslist" id="approvalsList"></div>
+          <div class="gold-divider approvals-divider" aria-hidden="true"></div>
         </section>
         <section class="app-panel" data-panel="more" aria-label="Περισσότερα" hidden>
           <div class="more-list">
@@ -181,17 +181,6 @@
             <div id="newOrderFlow">
             <div class="orders-head"><span class="oa-label">Προμηθευτές — πάτα έναν για παραγγελία</span><button type="button" class="mini-action" id="supplierAddBtn">+ Νέος προμηθευτής</button></div>
             <div class="supplier-grid" id="supplierGrid" role="radiogroup" aria-label="Επιλογή προμηθευτή"></div>
-            <form class="supplier-form" id="supplierForm" hidden>
-              <b id="supplierFormTitle">Προμηθευτής</b>
-              <label>Όνομα<input class="oa-input" id="supplierName" required placeholder="π.χ. Όνομα εταιρείας / προμηθευτή"></label>
-              <label>Τι αγοράζεις από αυτόν<input class="oa-input" id="supplierCategory" placeholder="π.χ. λαχανικά, φρούτα"></label>
-              <label>Κανάλι παραγγελίας<select class="oa-select" id="supplierChannel"><option>WhatsApp</option><option>Email</option><option>SMS</option><option>Τηλέφωνο/τηλεφωνητής</option><option>Portal (με πρόσβαση προμηθευτή)</option></select></label>
-              <p class="orders-note">Τηλέφωνο/portal δεν γίνονται «αυτόματα» χωρίς συμφωνημένο τρόπο: κλήση/τηλεφωνητής ή πρόσβαση στο portal του προμηθευτή.</p>
-              <label><span id="supplierContactLabel">Αριθμός WhatsApp</span><input class="oa-input" id="supplierContact" inputmode="tel" placeholder="π.χ. 0176 1234567"></label>
-              <p class="supplier-form-error" id="supplierFormError" role="alert" hidden></p>
-              <label>Ημέρες παράδοσης<input class="oa-input" id="supplierDays" placeholder="π.χ. Δευ–Σαβ πρωί"></label>
-              <div class="order-actions"><button type="button" class="oa-bigbtn ghost" id="supplierCancel">Άκυρο</button><button type="submit" class="oa-bigbtn main">Αποθήκευση</button></div>
-            </form>
             <label class="oa-label" for="orderText">Παραγγελία — μίλα ή γράψε</label>
             <textarea class="oa-input order-text" id="orderText" rows="4" placeholder="π.χ. 10 κιλά ντομάτες, 5 κιλά αγγούρια, παράδοση αύριο πρωί"></textarea>
             <div class="order-actions">
@@ -311,6 +300,24 @@
         </label>
         <div class="booking-day-chips all-reservations-days" id="allReservationsDays" role="tablist" aria-label="Ημέρα κρατήσεων"></div>
         <div class="reslist all-reservations-list" id="allReservationsList"></div>
+      </section>
+<section class="supplier-sheet" id="supplierSheet" role="dialog" aria-modal="true" aria-labelledby="supplierSheetTitle" hidden>
+        <div class="supplier-sheet-head">
+          <button type="button" class="supplier-sheet-back" id="supplierSheetBack">‹ Πίσω</button>
+          <h2 id="supplierSheetTitle">Νέος προμηθευτής</h2>
+          <span aria-hidden="true"></span>
+        </div>
+            <form class="supplier-form" id="supplierForm" hidden>
+              <b id="supplierFormTitle">Προμηθευτής</b>
+              <label>Όνομα<input class="oa-input" id="supplierName" required placeholder="π.χ. Όνομα εταιρείας / προμηθευτή"></label>
+              <label>Τι αγοράζεις από αυτόν<input class="oa-input" id="supplierCategory" placeholder="π.χ. λαχανικά, φρούτα"></label>
+              <label>Κανάλι παραγγελίας<select class="oa-select" id="supplierChannel"><option>WhatsApp</option><option>Email</option><option>SMS</option><option>Τηλέφωνο/τηλεφωνητής</option><option>Portal (με πρόσβαση προμηθευτή)</option></select></label>
+              <p class="orders-note">Τηλέφωνο/portal δεν γίνονται «αυτόματα» χωρίς συμφωνημένο τρόπο: κλήση/τηλεφωνητής ή πρόσβαση στο portal του προμηθευτή.</p>
+              <label><span id="supplierContactLabel">Αριθμός WhatsApp</span><input class="oa-input" id="supplierContact" inputmode="tel" placeholder="π.χ. 0176 1234567"></label>
+              <p class="supplier-form-error" id="supplierFormError" role="alert" hidden></p>
+              <label>Ημέρες παράδοσης<input class="oa-input" id="supplierDays" placeholder="π.χ. Δευ–Σαβ πρωί"></label>
+              <div class="order-actions"><button type="button" class="oa-bigbtn ghost" id="supplierCancel">Άκυρο</button><button type="submit" class="oa-bigbtn main">Αποθήκευση</button></div>
+            </form>
       </section>
 <div class="livebar" id="livebar">
   <div class="lb-details" id="lbDetails">
