@@ -1,9 +1,9 @@
-# Alazani AI Secretary — complete demo code v71
+# Alazani AI Secretary — complete demo code v72
 
 This archive contains the complete current source of the Alazani restaurant AI-secretary demo, prepared for review in ChatGPT.
 
-- **Version:** v71
-- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=71
+- **Version:** v72
+- **Live demo:** https://polarpia-tech.github.io/TaxiBook/alazani/?v=72
 - **Type:** static, phone-first Progressive Web App (PWA)
 - **Technologies:** HTML, CSS and vanilla JavaScript; no build step and no package installation
 - **Languages in the demo:** Greek, German, English and Russian
@@ -25,12 +25,12 @@ Then open `http://localhost:8000/`.
 
 - `index.html` — application markup and screens
 - `style1.css`, `style2.css` — application styling
-- `theme.css` — v71 forest/charcoal/ivory/muted-gold theme overlay
+- `theme.css` — v72 forest/charcoal/ivory/muted-gold theme overlay
 - `app0.js` through `app9.js` — application logic, split across sequentially loaded scripts
 - `i18n.js` — Greek/German/English/Russian translation data and language handling
 - `feast.js` — embedded feast/image asset used by the demo
 - `manifest.webmanifest` — PWA installation metadata
-- `sw.js` — service worker and offline cache (`alazani-v71`)
+- `sw.js` — service worker and offline cache (`alazani-v72`)
 - `icon.svg` — application icon
 - `README.md` — this file
 
@@ -39,7 +39,8 @@ The page also loads the Manrope and Literata fonts from Google Fonts when online
 ## What the demo includes
 
 - Owner flow opening directly on today's reservations, with pending approvals first and a small occupancy summary
-- Four owner bottom tabs: Reservations · Approvals · Orders · More; the secretary remains available from the Reservations screen
+- Four owner bottom tabs in a floating capsule: Reservations · Approvals · Orders · More; the secretary remains available from the Reservations screen
+- Owner header and screen top content scroll away together; live status floats above the tab capsule, with bottom clearance for the last content and forms
 - Reservation day views and reservation actions
 - Customer-side simulated WhatsApp, call, SMS and email flows
 - Supplier orders, order history and simulated invoice checking
