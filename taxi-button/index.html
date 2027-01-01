@@ -39,7 +39,7 @@ function renderLangs(){document.getElementById('langs').innerHTML=['de','el','ru
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('tb_lang',lang);renderLangs();render();});
 document.getElementById('liveTxt').textContent=t().live;}
 async function publish(topic,obj){
-  const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic,...obj})});
+  const r=await fetch('https://notify.utilibre.org/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic,...obj})});
   if(!r.ok) throw new Error('ntfy '+r.status);
   return r.json().catch(()=>({}));
 }
@@ -101,7 +101,7 @@ function saveCfg(){shopName=document.getElementById('shopName').value;shopAddr=d
 // Shop listens for driver status; driver listens for cancel
 function listen(){
  const topic=ROLE==='shop'?ST:DT; if(!topic)return;
- try{const es=new EventSource('https://ntfy.sh/'+encodeURIComponent(topic)+'/sse');
+ try{const es=new EventSource('https://notify.utilibre.org/'+encodeURIComponent(topic)+'/sse');
   es.onmessage=e=>{try{const m=JSON.parse(e.data);const p=JSON.parse(m.message);
    if(p.type==='status'&&current&&p.id===current.id){current.status=p.status;if(p.eta)current.eta=p.eta;render();}
   }catch(_){}};}catch(e){}
