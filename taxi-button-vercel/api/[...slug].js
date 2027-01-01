@@ -98,6 +98,7 @@ async function writeConfig(cfg) {
 
 async function readSubs(role) {
   const blobs = await blobList(`tb2/subs/${role}/`);
+  blobs.sort((a, b) => a.pathname.localeCompare(b.pathname)); // versioned paths: latest wins
   const byEndpoint = new Map();
   for (const b of blobs) {
     const rec = await blobRead(b.pathname);
@@ -113,11 +114,11 @@ async function readSubs(role) {
 }
 async function writeSub(role, rec) {
   const h = await sha(rec.sub.endpoint);
-  await blobWrite(`tb2/subs/${role}/${h}.json`, rec, { overwrite: true });
+  await blobWrite(`tb2/subs/${role}/${h}/${pad(now())}-${uid()}.json`, rec);
 }
 async function deleteSub(role, endpoint) {
   const h = await sha(endpoint);
-  await blobWrite(`tb2/subs/${role}/${h}.json`, { sub: { endpoint }, deleted: true, updatedAt: now() }, { overwrite: true });
+  await blobWrite(`tb2/subs/${role}/${h}/${pad(now())}-${uid()}.json`, { sub: { endpoint }, deleted: true, updatedAt: now() });
 }
 
 async function readRequests() {
