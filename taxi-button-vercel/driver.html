@@ -30,11 +30,21 @@ a.call{display:block;text-align:center;text-decoration:none}
 .actionZone .acceptRow button{padding:18px 2px}
 @media(max-height:720px){#app{min-height:calc(100dvh - 150px)}.breathTop{height:20px}.breathMid{height:26px;min-height:26px}.breathBot{height:26px}.big{padding:22px 10px}}
 @media(max-height:600px){#app{min-height:calc(100dvh - 132px)}.breathTop{height:10px}.breathMid{height:14px;min-height:14px}.breathBot{height:14px}.big{padding:18px 10px;font-size:28px}input,textarea{padding:11px 12px;margin:4px 0}.opts button{padding:10px 2px}details.settings summary{padding:12px 16px}}
+
+@keyframes alarmFlash{0%,49%{background:#00e676;color:#000}50%,100%{background:#000;color:#fff}}
+html.alarm,body.alarm{animation:alarmFlash 1s infinite}
+body.alarm .card{background:transparent;border-color:transparent}
+body.alarm .small,body.alarm label,body.alarm .muted,body.alarm .hist{color:inherit;opacity:.85}
+.alarmTitle{font-size:42px;font-weight:900;text-transform:uppercase;line-height:1.15;padding:6px 2px}
+.silenceBtn{width:100%;padding:16px;font-size:20px;font-weight:800;border:3px solid #000;border-radius:18px;background:#ffd60a;color:#000;cursor:pointer;margin-bottom:10px}
+.sndGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sndGrid button{padding:13px 4px}
+input[type=range]{padding:0;height:36px;accent-color:#2ecc71}
 </style></head><body>
 <div class="topbar"><h1 id="roleTxt">🚖 Taxi Button</h1><span class="live" id="liveBox"><span class="dot"></span><span id="liveTxt">Ζωντανά</span></span><span class="sp"></span><div class="langs" id="langs"></div></div>
 <div id="banner"></div><div id="toast"></div>
 <div id="app"></div>
-<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v5</div>
+<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v6</div>
 <script>
 const driver="driver";
 const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_'+driver)||'';
@@ -44,6 +54,12 @@ el:{live:'Ζωντανά',offline:'Χωρίς σύνδεση',driver:'Οδηγό
 de:{live:'Live',offline:'Offline',driver:'Fahrer',shopRole:'Geschäft',want:'Taxi bitte',pass:'Personen',lug:'Gepäck',dest:'Ziel (optional)',note:'Notiz (optional)',sent:'Gesendet! Warten auf Fahrer…',seen:'Fahrer hat es gesehen ✓',accepted:'Fahrer kommt in',min:'Min.',etaIn:'Ankunft in ca.',declined:'Fahrer kann gerade nicht.',arrived:'Fahrer ist da!',expired:'Ruf ohne Antwort abgelaufen.',cancel:'Abbrechen',cancelled:'Abgebrochen',enable:'Benachrichtigungen aktivieren',test:'Test-Benachrichtigung',shop:'Name des Geschäfts',addr:'Adresse',addrPh:'Straße Nr, PLZ München',save:'Speichern',avail:'Verfügbar',notAvail:'Nicht verfügbar',accept:'Annehmen',decline:'Kann nicht',arr:'Bin da',done:'Fertig',doneTxt:'Erledigt ✓',newReq:'Neuer Taxi-Ruf!',none:'Kein aktiver Ruf',hist:'Verlauf',settings:'Mehr / Einstellungen',maps:'Google Maps öffnen',notifOn:'Benachrichtigungen aktiv ✓',call:'📞 Fahrer anrufen',install:'Installation: Android Chrome ⋮ → App installieren. iPhone Safari → Teilen → Zum Home-Bildschirm, dann vom Symbol öffnen und Benachrichtigungen aktivieren.',noToken:'Geheimer Link fehlt. Öffne den gesendeten Link erneut.',err:'Etwas ist schiefgelaufen. Bitte erneut versuchen.',saved:'Gespeichert ✓',sentOk:'Ruf gesendet ✓',permDenied:'Benachrichtigungen nicht erlaubt.',notSupported:'Dieser Browser unterstützt keine Benachrichtigungen.',testOk:'Test gesendet ✓',testFail:'Kein Gerät für Benachrichtigung gefunden.',unavail:'Fahrer ist gerade nicht verfügbar.',wait:'Bitte kurz warten und erneut versuchen.',pending:'Wartend',acceptedS:'Angenommen',arrivedS:'Da',declinedS:'Abgelehnt',cancelledS:'Abgebrochen',doneS:'Fertig',expiredS:'Abgelaufen'},
 en:{live:'Live',offline:'Offline',driver:'Driver',shopRole:'Shop',want:'I need a taxi',pass:'Passengers',lug:'Luggage',dest:'Destination (optional)',note:'Note (optional)',sent:'Sent! Waiting for driver…',seen:'Driver saw it ✓',accepted:'Driver arriving in',min:'min',etaIn:'Arriving in about',declined:'Driver cannot now.',arrived:'Driver arrived!',expired:'Request expired without answer.',cancel:'Cancel',cancelled:'Cancelled',enable:'Enable notifications',test:'Test notification',shop:'Shop name',addr:'Shop address',addrPh:'Street no, postcode Munich',save:'Save',avail:'Available',notAvail:'Unavailable',accept:'Accept',decline:'Cannot',arr:'Arrived',done:'Done',doneTxt:'Completed ✓',newReq:'New taxi request!',none:'No active request',hist:'History',settings:'More / Settings',maps:'Open Google Maps',notifOn:'Notifications on ✓',call:'📞 Call driver',install:'Install: Android Chrome ⋮ → Install app. iPhone Safari → Share → Add to Home Screen, then open from the icon and enable notifications.',noToken:'Secret link missing. Open the link you were sent again.',err:'Something went wrong. Try again.',saved:'Saved ✓',sentOk:'Request sent ✓',permDenied:'Notifications were not allowed.',notSupported:'This browser does not support notifications.',testOk:'Test sent ✓',testFail:'No device found for notifications.',unavail:'Driver is not available now.',wait:'Wait a little and try again.',pending:'Pending',acceptedS:'Accepted',arrivedS:'Arrived',declinedS:'Declined',cancelledS:'Cancelled',doneS:'Done',expiredS:'Expired'},
 ru:{live:'Онлайн',offline:'Нет связи',driver:'Водитель',shopRole:'Магазин',want:'Нужно такси',pass:'Пассажиры',lug:'Багаж',dest:'Куда (необязательно)',note:'Заметка (необязательно)',sent:'Отправлено! Ждём водителя…',seen:'Водитель увидел ✓',accepted:'Водитель приедет через',min:'мин',etaIn:'Прибытие примерно через',declined:'Водитель не может сейчас.',arrived:'Водитель приехал!',expired:'Вызов истёк без ответа.',cancel:'Отмена',cancelled:'Отменено',enable:'Включить уведомления',test:'Тест уведомления',shop:'Название магазина',addr:'Адрес',addrPh:'Улица дом, индекс Мюнхен',save:'Сохранить',avail:'Доступен',notAvail:'Недоступен',accept:'Принять',decline:'Не могу',arr:'Приехал',done:'Готово',doneTxt:'Завершено ✓',newReq:'Новый вызов такси!',none:'Нет активного вызова',hist:'История',settings:'Ещё / Настройки',maps:'Открыть Google Maps',notifOn:'Уведомления включены ✓',call:'📞 Позвонить водителю',install:'Установка: Android Chrome ⋮ → Установить приложение. iPhone Safari → Поделиться → На экран «Домой», затем открыть с иконки и включить уведомления.',noToken:'Нет секретной ссылки. Откройте присланную ссылку ещё раз.',err:'Что-то пошло не так. Попробуйте ещё раз.',saved:'Сохранено ✓',sentOk:'Вызов отправлен ✓',permDenied:'Уведомления не разрешены.',notSupported:'Этот браузер не поддерживает уведомления.',testOk:'Тест отправлен ✓',testFail:'Устройство для уведомлений не найдено.',unavail:'Водитель сейчас недоступен.',wait:'Подождите немного и попробуйте ещё раз.',pending:'Ожидание',acceptedS:'Принят',arrivedS:'Приехал',declinedS:'Отклонён',cancelledS:'Отменён',doneS:'Готово',expiredS:'Истёк'}};
+
+Object.assign(T.el,{soundMenu:'Ήχος κλήσης',siren:'Σειρήνα',bell:'Καμπάνα',horn:'Κόρνα',ring:'Κουδούνι',volume:'Ένταση',duration:'Διάρκεια',untilAnswer:'Μέχρι απάντηση',flash:'Φλας οθόνης',vibration:'Δόνηση',soundTest:'Δοκιμή ήχου',silence:'Σίγαση',on:'Ναι',off:'Όχι',soundNote:'Με κλειστή εφαρμογή τον ήχο τον ελέγχει το Android (αθόρυβο/μην ενοχλείτε δεν ξεπερνιέται). Ανοιχτή εφαρμογή: δυνατός ήχος + φλας.'});
+Object.assign(T.de,{soundMenu:'Rufton',siren:'Sirene',bell:'Glocke',horn:'Hupe',ring:'Klingel',volume:'Lautstärke',duration:'Dauer',untilAnswer:'Bis Antwort',flash:'Bildschirm-Blitz',vibration:'Vibration',soundTest:'Ton testen',silence:'Stumm',on:'Ja',off:'Nein',soundNote:'Bei geschlossener App steuert Android den Ton (Stumm/Nicht stören gilt). Offene App: lauter Ton + Blitz.'});
+Object.assign(T.en,{soundMenu:'Call sound',siren:'Siren',bell:'Bell',horn:'Horn',ring:'Ring',volume:'Volume',duration:'Duration',untilAnswer:'Until answer',flash:'Screen flash',vibration:'Vibration',soundTest:'Test sound',silence:'Silence',on:'Yes',off:'No',soundNote:'With the app closed Android controls the sound (silent/do-not-disturb still applies). App open: loud sound + flash.'});
+Object.assign(T.ru,{soundMenu:'Звук вызова',siren:'Сирена',bell:'Колокол',horn:'Клаксон',ring:'Звонок',volume:'Громкость',duration:'Длительность',untilAnswer:'До ответа',flash:'Вспышка экрана',vibration:'Вибрация',soundTest:'Проверка звука',silence:'Тишина',on:'Да',off:'Нет',soundNote:'При закрытом приложении звук контролирует Android (беззвучный режим действует). Открытое приложение: громкий звук + вспышка.'});
+
 let lang=localStorage.getItem('tb_lang')||'el'; if(!T[lang])lang='el'; const t=()=>T[lang];
 let state={cfg:{},request:null,active:null,history:[]}, pass=1, passPlus=false, lug=false, busy=false, online=true, lastSig='', pollSeq=0, seenSentFor='';
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -57,7 +73,7 @@ function renderLangs(){document.getElementById('langs').innerHTML=['de','el','ru
 async function api(p,opts={}){const r=await fetch(p,{...opts,headers:{'content-type':'application/json','x-token':token,...(opts.headers||{})}});
  const d=await r.json().catch(()=>({})); if(!r.ok){const e=new Error(d.error||('http '+r.status));e.data=d;e.status=r.status;throw e;} return d;}
 async function refresh(){const seq=++pollSeq;try{const d=await api('/api/status');if(seq<pollSeq)return;
-  online=true;banner('');state=d;render();
+  online=true;banner('');const prevSt=state;state=d;evaluateAlarm(prevSt);render();
   if(driver==='driver'&&state.active&&state.active.status==='pending'&&!state.active.seenAt&&seenSentFor!==state.active.id){seenSentFor=state.active.id;act('seen',null,true);}
  }catch(e){if(seq<pollSeq)return;online=false;setLive();banner(t().err);}
  finally{schedulePoll();}}
@@ -82,8 +98,8 @@ function notifWarn(){const granted=('Notification' in window)&&Notification.perm
 let settingsOpen=false;
 function settingsCard(inner){return '<details class="card settings" '+(settingsOpen?'open':'')+' ontoggle="settingsOpen=this.open"><summary>⚙ '+t().settings+' ⌄</summary><div class="inner">'+inner+'</div></details>';}
 function render(){
- setLive();
- const sig=JSON.stringify([state,pass,passPlus,lug,busy,lang,driver,token?1:0]);
+ setLive();applyFlash();
+ const sig=JSON.stringify([state,pass,passPlus,lug,busy,lang,driver,token?1:0,alarm.active,alarm.key,sndCfg]);
  if(sig===lastSig){updateEta();return;} lastSig=sig;
  // preserve form values + focus/caret across re-render
  const saved={};let focusId=null,caret=null;
@@ -99,33 +115,33 @@ function render(){
    +'<button class="btn '+(lug?'on':'')+'" title="'+t().lug+'" aria-label="'+t().lug+'" '+(active?'disabled':'')+' onclick="lug=!lug;lastSig=\'\';render()">🧳</button></div>'
   +'<input id="dest" placeholder="'+t().dest+'" '+(active?'disabled':'')+'><input id="note" placeholder="'+t().note+'" '+(active?'disabled':'')+'>'
   +'<div class="breathMid"'+((active||r)?' style="min-height:14px"':'')+'></div>'
-  +'<div class="actionZone" id="actionZone">'
+  +'<div class="actionZone" id="actionZone">'+silenceBtn()
   +(active?'<div class="status">'+statusText(active)+'</div>'
      +(active.status==='arrived'?'':'<button class="btn cancelBtn" '+(busy?'disabled':'')+' onclick="act(\'cancel\')">'+t().cancel+'</button>')
     :(r?'<div class="status">'+statusText(r)+'</div>'
       +(['declined','expired'].includes(r.status)?'<a class="btn call" style="margin-bottom:10px" href="tel:+4917639279575">'+t().call+'</a>':''):''))
   +'<button class="big" id="mainBtn" '+((busy||active)?'disabled':'')+' onclick="sendReq()">🚖 '+t().want+'</button></div>'
   +'<div class="breathBot"></div>'
-  +settingsCard(notifCard()+historyCard());
+  +settingsCard(notifCard()+soundCard()+historyCard());
  } else {
   const active=state.active;
   const warn=notifWarn();
   app.innerHTML=warn+'<div class="breathTop"'+(warn?' style="height:14px"':'')+'></div>'
-  +(active?'<div class="card" style="margin:0"><div class="status">🚖 '+t().newReq+'</div><p><b>'+esc(active.shopName)+'</b><br>'+esc(active.shopAddress)+'<br>'+(active.passengersPlus?'4+':active.passengers)+' 👥 '+(active.luggage?'🧳':'')+(active.destination?'<br>→ '+esc(active.destination):'')+(active.note?'<br>'+esc(active.note):'')+'</p>'
+  +(active?'<div class="card" style="margin:0"><div class="'+(active.status==='pending'?'alarmTitle':'status')+'">🚖 '+t().newReq+'</div><p><b>'+esc(active.shopName)+'</b><br>'+esc(active.shopAddress)+'<br>'+(active.passengersPlus?'4+':active.passengers)+' 👥 '+(active.luggage?'🧳':'')+(active.destination?'<br>→ '+esc(active.destination):'')+(active.note?'<br>'+esc(active.note):'')+'</p>'
     +(active.shopAddress?'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(active.shopAddress)+'" target="_blank" rel="noopener"><button class="btn" style="width:100%">🗺 '+t().maps+'</button></a><div style="height:10px"></div>':'')
     +(active.status==='accepted'?'<div class="status">'+statusText(active)+'</div>'
       :active.status==='arrived'?'<div class="status">'+t().arrived+'</div>':'')
     +'</div>'
    :'<div class="card" style="margin:0"><div class="status">'+t().none+'</div>'+(r?'<p style="text-align:center">'+statusText(r)+'</p>':'')+'</div>')
   +'<div class="breathMid"></div>'
-  +(active?'<div class="actionZone" id="actionZone">'
+  +(active?'<div class="actionZone" id="actionZone">'+silenceBtn()
     +(active.status==='pending'?'<div class="acceptRow">'+[5,10,15].map(m=>'<button class="btn" '+(busy?'disabled':'')+' onclick="act(\'accept\','+m+')">'+t().accept+' '+m+'\'</button>').join('')+'</div><div style="height:10px"></div><button class="btn cancelBtn" style="margin:0" '+(busy?'disabled':'')+' onclick="act(\'decline\')">'+t().decline+'</button>'
       :active.status==='accepted'?'<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'arrived\')">'+t().arr+'</button>'
       :'<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'done\')">'+t().done+'</button>')
     +'</div>':'')
   +'<div class="breathBot"></div>'
   +settingsCard('<button class="btn '+(state.cfg.driverAvailable!==false?'on':'')+'" style="width:100%" '+(busy?'disabled':'')+' onclick="toggleAvail()">'+(state.cfg.driverAvailable!==false?'🟢 '+t().avail:'🔴 '+t().notAvail)+'</button><div style="height:14px"></div>'
-  +notifCard()
+  +notifCard()+soundCard()
   +'<div style="margin-top:14px"><label>'+t().shop+'</label><input id="shopName" value="'+esc(state.cfg.shopName||'')+'">'
   +'<label>'+t().addr+'</label><input id="shopAddress" value="'+esc(state.cfg.shopAddress||'')+'" placeholder="'+t().addrPh+'">'
   +'<button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="saveCfg()">'+t().save+'</button></div>'
@@ -174,5 +190,67 @@ window.addEventListener('online',()=>{online=true;setLive();refresh();});
 window.addEventListener('offline',()=>{online=false;setLive();banner(t().offline);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+// ---- v6 alarm: green/black flash + loud repeating sound + vibration ----
+const ROLE=(typeof driver!=='undefined')?'driver':'shop';
+let sndCfg={sound:'siren',volume:100,duration:0,flash:true,vibration:true};
+try{Object.assign(sndCfg,JSON.parse(localStorage.getItem('tb_sound')||'{}'));}catch(e){}
+let alarm={active:false,key:''}, silencedKey='', doneKey='', alarmTimer=null, alarmInt=null, vibInt=null, AC=null, testFlashTimer=null;
+function setSnd(k,v){sndCfg[k]=v;try{localStorage.setItem('tb_sound',JSON.stringify(sndCfg));}catch(e){}lastSig='';render();}
+function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio);document.addEventListener('keydown',unlockAudio);
+function beep(f1,f2,type,dur,delay,volMul){if(!AC)return;const t0=AC.currentTime+(delay||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);
+ if(f2&&f2!==f1)o.frequency.linearRampToValueAtTime(f2,t0+dur);
+ const v=Math.max(0.001,(sndCfg.volume/100)*0.85*(volMul||1));
+ g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.02);
+ g.gain.setValueAtTime(v,t0+Math.max(0.03,dur-0.05));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+ o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+0.05);}
+function playPattern(){unlockAudio();if(!AC)return;const s=sndCfg.sound;
+ if(s==='bell'){[0,0.55,1.1].forEach(d=>{beep(1568,1568,'sine',0.5,d,1);beep(2093,2093,'sine',0.35,d,0.4);});return 1.7;}
+ if(s==='horn'){[0,0.85].forEach(d=>{beep(370,370,'sawtooth',0.65,d,0.6);beep(466,466,'sawtooth',0.65,d,0.6);});return 1.7;}
+ if(s==='ring'){[0,0.22,0.44,0.66,0.95,1.17,1.39,1.61].forEach(d=>beep(1175,1175,'square',0.14,d,0.55));return 1.9;}
+ beep(650,1400,'triangle',0.5,0,1);beep(1400,650,'triangle',0.5,0.5,1);beep(650,1400,'triangle',0.5,1.0,1);beep(1400,650,'triangle',0.5,1.5,1);return 2.05;}
+function startSound(){stopSound();const len=playPattern();alarmInt=setInterval(playPattern,Math.round(len*1000));}
+function stopSound(){if(alarmInt){clearInterval(alarmInt);alarmInt=null;}}
+function startVib(){stopVib();if(!sndCfg.vibration||!navigator.vibrate)return;
+ const pat=[500,150,500,150,900];navigator.vibrate(pat);vibInt=setInterval(()=>navigator.vibrate(pat),2300);}
+function stopVib(){if(vibInt){clearInterval(vibInt);vibInt=null;}if(navigator.vibrate)navigator.vibrate(0);}
+function applyFlash(){const on=alarm.active&&sndCfg.flash;
+ document.body.classList.toggle('alarm',!!on);document.documentElement.classList.toggle('alarm',!!on);}
+function startAlarm(key,seconds){if(alarm.active&&alarm.key===key)return;stopAlarm(true);
+ alarm={active:true,key:key};startSound();startVib();applyFlash();
+ if(seconds>0)alarmTimer=setTimeout(()=>{doneKey=key;stopAlarm();lastSig='';render();},seconds*1000);}
+function stopAlarm(keep){if(alarmTimer){clearTimeout(alarmTimer);alarmTimer=null;}
+ alarm.active=false;if(!keep)alarm.key='';stopSound();stopVib();applyFlash();}
+function silenceAlarm(){silencedKey=alarm.key;stopAlarm();lastSig='';render();}
+function evaluateAlarm(prev){
+ if(ROLE==='driver'){const a=state.active;
+  if(a&&a.status==='pending'){if(alarm.key!==a.id&&silencedKey!==a.id&&doneKey!==a.id)startAlarm(a.id,sndCfg.duration);}
+  else if(alarm.active)stopAlarm();
+ }else{const cur=state.active||state.request,pr=prev.active||prev.request;
+  if(cur&&['accepted','arrived','declined'].includes(cur.status)){
+   const key=cur.id+cur.status,was=pr&&pr.id===cur.id&&pr.status===cur.status;
+   if(!was&&alarm.key!==key&&silencedKey!==key&&doneKey!==key)
+    startAlarm(key,Math.min(sndCfg.duration||15,15));
+  }else if(cur&&cur.status==='pending'&&alarm.active)stopAlarm();
+ }}
+function testSound(){unlockAudio();playPattern();
+ if(sndCfg.vibration&&navigator.vibrate)navigator.vibrate([500,150,500,150,900]);
+ if(sndCfg.flash&&!alarm.active){document.body.classList.add('alarm');document.documentElement.classList.add('alarm');
+  clearTimeout(testFlashTimer);testFlashTimer=setTimeout(()=>{if(!alarm.active){document.body.classList.remove('alarm');document.documentElement.classList.remove('alarm');}},2600);}}
+function silenceBtn(){return alarm.active?'<button class="silenceBtn" onclick="silenceAlarm()">🔇 '+t().silence+'</button>':'';}
+function soundCard(){const s=sndCfg;
+ const sb=(k,label)=>'<button class="btn '+(s.sound===k?'on':'')+'" onclick="setSnd(\'sound\',\''+k+'\')">'+label+'</button>';
+ const db=(v,label)=>'<button class="btn '+(s.duration===v?'on':'')+'" onclick="setSnd(\'duration\','+v+')">'+label+'</button>';
+ return '<div style="margin-top:16px"><b>🔊 '+t().soundMenu+'</b>'
+ +'<div class="sndGrid">'+sb('siren','🚨 '+t().siren)+sb('bell','🔔 '+t().bell)+sb('horn','📯 '+t().horn)+sb('ring','☎ '+t().ring)+'</div>'
+ +'<label>'+t().volume+' '+s.volume+'%</label><input id="sndVol" type="range" min="0" max="100" step="5" value="'+s.volume+'" onchange="setSnd(\'volume\',+this.value)">'
+ +'<label>'+t().duration+'</label><div class="sndGrid" style="grid-template-columns:repeat(4,1fr)">'+db(10,'10″')+db(30,'30″')+db(60,'60″')+db(0,t().untilAnswer)+'</div>'
+ +'<div class="sndGrid"><button class="btn '+(s.flash?'on':'')+'" onclick="setSnd(\'flash\',!sndCfg.flash)">⚡ '+t().flash+': '+(s.flash?t().on:t().off)+'</button>'
+ +'<button class="btn '+(s.vibration?'on':'')+'" onclick="setSnd(\'vibration\',!sndCfg.vibration)">📳 '+t().vibration+': '+(s.vibration?t().on:t().off)+'</button></div>'
+ +'<button class="btn" style="width:100%" onclick="testSound()">▶ '+t().soundTest+'</button>'
+ +'<p class="small">'+t().soundNote+'</p></div>';}
+
 renderLangs();refresh();
 </script></body></html>
