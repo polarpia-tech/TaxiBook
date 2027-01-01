@@ -38,15 +38,19 @@ body.alarm::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);rig
 .sndGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .sndGrid button{padding:13px 4px}
 input[type=range]{padding:0;height:36px;accent-color:#2ecc71}
+.typeGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.typeGrid button{padding:18px 6px;font-size:18px}
+.cust{border-top:1px solid #2a2a2a;padding:13px 0}.cust .row button{padding:10px 6px;font-size:14px}
+.gpsCard{text-align:center}.gpsPoint{background:#10251a;border:2px solid #1e7d46;border-radius:16px;padding:16px;margin:14px 0;word-break:break-word}
+.queueCard{margin:0 0 12px}.queueCard .actionZone{margin-top:12px}
 </style></head><body>
 <div class="topbar"><h1 id="roleTxt">🚖 Taxi Button</h1><span class="live" id="liveBox"><span class="dot"></span><span id="liveTxt">Ζωντανά</span></span><span class="sp"></span><div class="langs" id="langs"></div></div>
 <div id="banner"></div><div id="toast"></div>
 <div id="app"></div>
-<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v7</div>
+<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v8</div>
 <script>
-const shop="shop";
-const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_'+shop)||'';
-if(token)localStorage.setItem('tb_'+shop,token);
+const ROLE="customer";
+const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_customer')||localStorage.getItem('tb_shop')||'';
+if(token){localStorage.setItem('tb_customer',token);localStorage.removeItem('tb_shop');}
 const T={
 el:{live:'Ζωντανά',offline:'Χωρίς σύνδεση',driver:'Οδηγός',shopRole:'Μαγαζί',want:'Θέλω ταξί',pass:'Άτομα',lug:'Βαλίτσες',dest:'Προορισμός (προαιρετικά)',note:'Σημείωση (προαιρετικά)',sent:'Στάλθηκε! Περιμένουμε απάντηση οδηγού…',seen:'Ο οδηγός το είδε ✓',accepted:'Ο οδηγός έρχεται σε',min:'λεπτά',etaIn:'Άφιξη περίπου σε',declined:'Ο οδηγός δεν μπορεί τώρα.',arrived:'Ο οδηγός έφτασε!',expired:'Η κλήση έληξε χωρίς απάντηση.',cancel:'Ακύρωση',cancelled:'Ακυρώθηκε',enable:'Ενεργοποίηση ειδοποιήσεων',test:'Δοκιμή ειδοποίησης',shop:'Όνομα μαγαζιού',addr:'Διεύθυνση μαγαζιού',addrPh:'Οδός αριθμός, ΤΚ Μόναχο',save:'Αποθήκευση',avail:'Διαθέσιμος',notAvail:'Μη διαθέσιμος',accept:'Αποδοχή',decline:'Δεν μπορώ',arr:'Έφτασα',done:'Τέλος',doneTxt:'Ολοκληρώθηκε ✓',newReq:'Νέα κλήση ταξί!',none:'Καμία ενεργή κλήση',hist:'Ιστορικό',settings:'Άλλα / Ρυθμίσεις',maps:'Άνοιγμα Google Maps',notifOn:'Ειδοποιήσεις ενεργές ✓',call:'📞 Τηλέφωνο οδηγού',install:'Εγκατάσταση: Android Chrome ⋮ → Εγκατάσταση εφαρμογής. iPhone Safari → Κοινή χρήση → Προσθήκη στην αρχική οθόνη, μετά άνοιξε από εικονίδιο και ενεργοποίησε ειδοποιήσεις.',noToken:'Λείπει ο μυστικός σύνδεσμος. Άνοιξε ξανά τον σύνδεσμο που σου έστειλαν.',err:'Κάτι πήγε λάθος. Δοκίμασε ξανά.',saved:'Αποθηκεύτηκε ✓',sentOk:'Η κλήση στάλθηκε ✓',permDenied:'Οι ειδοποιήσεις δεν επιτράπηκαν.',notSupported:'Αυτό το πρόγραμμα δεν υποστηρίζει ειδοποιήσεις.',testOk:'Η δοκιμή στάλθηκε ✓',testFail:'Δεν βρέθηκε συσκευή για ειδοποίηση.',unavail:'Ο οδηγός δεν είναι διαθέσιμος τώρα.',wait:'Περίμενε λίγο και ξαναδοκίμασε.',pending:'Σε αναμονή',acceptedS:'Αποδεκτή',arrivedS:'Έφτασε',declinedS:'Απορρίφθηκε',cancelledS:'Ακυρώθηκε',doneS:'Τέλος',expiredS:'Έληξε'},
 de:{live:'Live',offline:'Offline',driver:'Fahrer',shopRole:'Geschäft',want:'Taxi bitte',pass:'Personen',lug:'Gepäck',dest:'Ziel (optional)',note:'Notiz (optional)',sent:'Gesendet! Warten auf Fahrer…',seen:'Fahrer hat es gesehen ✓',accepted:'Fahrer kommt in',min:'Min.',etaIn:'Ankunft in ca.',declined:'Fahrer kann gerade nicht.',arrived:'Fahrer ist da!',expired:'Ruf ohne Antwort abgelaufen.',cancel:'Abbrechen',cancelled:'Abgebrochen',enable:'Benachrichtigungen aktivieren',test:'Test-Benachrichtigung',shop:'Name des Geschäfts',addr:'Adresse',addrPh:'Straße Nr, PLZ München',save:'Speichern',avail:'Verfügbar',notAvail:'Nicht verfügbar',accept:'Annehmen',decline:'Kann nicht',arr:'Bin da',done:'Fertig',doneTxt:'Erledigt ✓',newReq:'Neuer Taxi-Ruf!',none:'Kein aktiver Ruf',hist:'Verlauf',settings:'Mehr / Einstellungen',maps:'Google Maps öffnen',notifOn:'Benachrichtigungen aktiv ✓',call:'📞 Fahrer anrufen',install:'Installation: Android Chrome ⋮ → App installieren. iPhone Safari → Teilen → Zum Home-Bildschirm, dann vom Symbol öffnen und Benachrichtigungen aktivieren.',noToken:'Geheimer Link fehlt. Öffne den gesendeten Link erneut.',err:'Etwas ist schiefgelaufen. Bitte erneut versuchen.',saved:'Gespeichert ✓',sentOk:'Ruf gesendet ✓',permDenied:'Benachrichtigungen nicht erlaubt.',notSupported:'Dieser Browser unterstützt keine Benachrichtigungen.',testOk:'Test gesendet ✓',testFail:'Kein Gerät für Benachrichtigung gefunden.',unavail:'Fahrer ist gerade nicht verfügbar.',wait:'Bitte kurz warten und erneut versuchen.',pending:'Wartend',acceptedS:'Angenommen',arrivedS:'Da',declinedS:'Abgelehnt',cancelledS:'Abgebrochen',doneS:'Fertig',expiredS:'Abgelaufen'},
@@ -58,13 +62,19 @@ Object.assign(T.de,{soundMenu:'Rufton',siren:'Sirene',bell:'Glocke',horn:'Hupe',
 Object.assign(T.en,{soundMenu:'Call sound',siren:'Siren',bell:'Bell',horn:'Horn',ring:'Ring',volume:'Volume',duration:'Duration',untilAnswer:'Until answer',flash:'Frame flash',vibration:'Vibration',soundTest:'Test sound',silence:'Silence',on:'Yes',off:'No',soundNote:'With the app closed Android controls the sound (silent/do-not-disturb still applies). App open: loud sound + green frame.'});
 Object.assign(T.ru,{soundMenu:'Звук вызова',siren:'Сирена',bell:'Колокол',horn:'Клаксон',ring:'Звонок',volume:'Громкость',duration:'Длительность',untilAnswer:'До ответа',flash:'Вспышка рамки',vibration:'Вибрация',soundTest:'Проверка звука',silence:'Тишина',on:'Да',off:'Нет',soundNote:'При закрытом приложении звук контролирует Android (беззвучный режим действует). Открытое приложение: громкий звук + зелёная рамка.'});
 
+Object.assign(T.el,{private:'Ιδιώτης',setupTitle:'Ρύθμιση προφίλ',setupIntro:'Βάλε τα στοιχεία σου μία φορά. Ο οδηγός θα βλέπει ποιος καλεί.',businessName:'Επωνυμία μαγαζιού',yourName:'Το όνομά σου',phone:'Τηλέφωνο',entrance:'Είσοδος / σημείωση παραλαβής (προαιρετικά)',home:'Σπίτι (προαιρετικά)',work:'Δουλειά (προαιρετικά)',profile:'Το προφίλ μου',saveProfile:'Αποθήκευση προφίλ',disabled:'Η πρόσβασή σου έχει απενεργοποιηθεί. Μίλα με τον οδηγό.',customers:'Πελάτες / προσκλήσεις',createInvite:'Δημιουργία πρόσκλησης',anyType:'Να διαλέξει ο πελάτης',copyLink:'Αντιγραφή συνδέσμου',shareLink:'Κοινοποίηση',copied:'Ο σύνδεσμος αντιγράφηκε ✓',disable:'Απενεργοποίηση',enableCust:'Ενεργοποίηση',regenerate:'Νέος σύνδεσμος',revoke:'Ανάκληση',confirmRegen:'Να δημιουργηθεί νέος σύνδεσμος; Ο παλιός θα σταματήσει.',confirmRevoke:'Να ανακληθεί οριστικά η πρόσβαση;',lastCall:'Τελευταία κλήση',never:'Ποτέ',statusActive:'Ενεργός',statusDisabled:'Ανενεργός',statusRevoked:'Ανακλημένος',waitingSetup:'Περιμένει ρύθμιση',inviteReady:'Έτοιμος σύνδεσμος πρόσκλησης',inviteNote:'Στείλε τον μόνο στον συγκεκριμένο πελάτη. Για ασφάλεια δεν ξαναφαίνεται· αν χαθεί, πάτα «Νέος σύνδεσμος».',queue:'Ουρά κλήσεων',callCustomer:'Κλήση πελάτη',pickup:'Παραλαβή',areYouHere:'Είσαι εδώ;',accuracy:'Ακρίβεια περίπου',meters:'μέτρα',yesTaxi:'Ναι, θέλω ταξί',changePoint:'Αλλαγή σημείου',manualAddress:'Διεύθυνση παραλαβής',useManual:'Χρήση αυτής της διεύθυνσης',useHome:'Σπίτι',useWork:'Δουλειά',retryGps:'Ξανά GPS',back:'Πίσω',gpsWait:'Βρίσκω την τοποθεσία σου…',gpsDenied:'Δεν επιτράπηκε η τοποθεσία. Γράψε διεύθυνση ή διάλεξε αποθηκευμένο σημείο.',gpsTimeout:'Το GPS άργησε. Γράψε διεύθυνση ή δοκίμασε ξανά.',gpsUnsupported:'Αυτή η συσκευή δεν δίνει GPS. Γράψε διεύθυνση.',locationPrivacy:'Η τοποθεσία στέλνεται μόνο για αυτή την κλήση, αφού την επιβεβαιώσεις. Για εύρεση διεύθυνσης οι συντεταγμένες ελέγχονται στο OpenStreetMap.',coords:'Συντεταγμένες',openMapPoint:'Άνοιγμα σημείου στον χάρτη',fixedPickup:'Σταθερό σημείο μαγαζιού',currentLocation:'Τρέχουσα τοποθεσία',invalidProfile:'Έλεγξε όνομα, τηλέφωνο και διεύθυνση.',invalidPickup:'Έλεγξε το σημείο παραλαβής.'});
+Object.assign(T.de,{private:'Privatperson',setupTitle:'Profil einrichten',setupIntro:'Gib deine Daten einmal ein. Der Fahrer sieht, wer ruft.',businessName:'Name des Geschäfts',yourName:'Dein Name',phone:'Telefon',entrance:'Eingang / Abholnotiz (optional)',home:'Zuhause (optional)',work:'Arbeit (optional)',profile:'Mein Profil',saveProfile:'Profil speichern',disabled:'Dein Zugang ist deaktiviert. Sprich mit dem Fahrer.',customers:'Kunden / Einladungen',createInvite:'Einladung erstellen',anyType:'Kunde wählt selbst',copyLink:'Link kopieren',shareLink:'Teilen',copied:'Link kopiert ✓',disable:'Deaktivieren',enableCust:'Aktivieren',regenerate:'Neuer Link',revoke:'Widerrufen',confirmRegen:'Neuen Link erstellen? Der alte funktioniert dann nicht mehr.',confirmRevoke:'Zugang endgültig widerrufen?',lastCall:'Letzter Ruf',never:'Nie',statusActive:'Aktiv',statusDisabled:'Inaktiv',statusRevoked:'Widerrufen',waitingSetup:'Wartet auf Einrichtung',inviteReady:'Einladungslink bereit',inviteNote:'Sende ihn nur an diesen Kunden. Aus Sicherheit wird er nicht erneut gezeigt; bei Verlust „Neuer Link“ tippen.',queue:'Ruf-Warteschlange',callCustomer:'Kunde anrufen',pickup:'Abholung',areYouHere:'Bist du hier?',accuracy:'Genauigkeit ca.',meters:'Meter',yesTaxi:'Ja, Taxi bitte',changePoint:'Punkt ändern',manualAddress:'Abholadresse',useManual:'Diese Adresse verwenden',useHome:'Zuhause',useWork:'Arbeit',retryGps:'GPS erneut',back:'Zurück',gpsWait:'Standort wird gesucht…',gpsDenied:'Standort nicht erlaubt. Adresse eingeben oder gespeicherten Punkt wählen.',gpsTimeout:'GPS war zu langsam. Adresse eingeben oder erneut versuchen.',gpsUnsupported:'Dieses Gerät liefert kein GPS. Adresse eingeben.',locationPrivacy:'Der Standort wird nur für diesen Ruf gesendet, nachdem du ihn bestätigt hast. Zur Adressfindung werden Koordinaten bei OpenStreetMap geprüft.',coords:'Koordinaten',openMapPoint:'Punkt auf Karte öffnen',fixedPickup:'Fester Geschäftspunkt',currentLocation:'Aktueller Standort',invalidProfile:'Name, Telefon und Adresse prüfen.',invalidPickup:'Abholpunkt prüfen.'});
+Object.assign(T.en,{private:'Private person',setupTitle:'Set up profile',setupIntro:'Enter your details once. The driver will see who is calling.',businessName:'Business name',yourName:'Your name',phone:'Phone',entrance:'Entrance / pickup note (optional)',home:'Home (optional)',work:'Work (optional)',profile:'My profile',saveProfile:'Save profile',disabled:'Your access has been disabled. Talk to the driver.',customers:'Customers / invites',createInvite:'Create invite',anyType:'Customer chooses',copyLink:'Copy link',shareLink:'Share',copied:'Link copied ✓',disable:'Disable',enableCust:'Enable',regenerate:'New link',revoke:'Revoke',confirmRegen:'Create a new link? The old one will stop working.',confirmRevoke:'Permanently revoke access?',lastCall:'Last call',never:'Never',statusActive:'Active',statusDisabled:'Disabled',statusRevoked:'Revoked',waitingSetup:'Waiting for setup',inviteReady:'Invite link ready',inviteNote:'Send it only to this customer. For security it is not shown again; if lost, tap “New link”.',queue:'Request queue',callCustomer:'Call customer',pickup:'Pickup',areYouHere:'Are you here?',accuracy:'Accuracy about',meters:'metres',yesTaxi:'Yes, I need a taxi',changePoint:'Change point',manualAddress:'Pickup address',useManual:'Use this address',useHome:'Home',useWork:'Work',retryGps:'Retry GPS',back:'Back',gpsWait:'Finding your location…',gpsDenied:'Location was not allowed. Enter an address or choose a saved point.',gpsTimeout:'GPS timed out. Enter an address or try again.',gpsUnsupported:'This device does not provide GPS. Enter an address.',locationPrivacy:'Location is sent only for this request after you confirm it. Coordinates are checked with OpenStreetMap to find the address.',coords:'Coordinates',openMapPoint:'Open point on map',fixedPickup:'Fixed shop pickup',currentLocation:'Current location',invalidProfile:'Check name, phone and address.',invalidPickup:'Check the pickup point.'});
+Object.assign(T.ru,{private:'Частное лицо',setupTitle:'Настройка профиля',setupIntro:'Введите данные один раз. Водитель увидит, кто вызывает.',businessName:'Название бизнеса',yourName:'Ваше имя',phone:'Телефон',entrance:'Вход / заметка о посадке (необязательно)',home:'Дом (необязательно)',work:'Работа (необязательно)',profile:'Мой профиль',saveProfile:'Сохранить профиль',disabled:'Ваш доступ отключён. Свяжитесь с водителем.',customers:'Клиенты / приглашения',createInvite:'Создать приглашение',anyType:'Клиент выберет сам',copyLink:'Копировать ссылку',shareLink:'Поделиться',copied:'Ссылка скопирована ✓',disable:'Отключить',enableCust:'Включить',regenerate:'Новая ссылка',revoke:'Отозвать',confirmRegen:'Создать новую ссылку? Старая перестанет работать.',confirmRevoke:'Окончательно отозвать доступ?',lastCall:'Последний вызов',never:'Никогда',statusActive:'Активен',statusDisabled:'Отключён',statusRevoked:'Отозван',waitingSetup:'Ожидает настройки',inviteReady:'Ссылка приглашения готова',inviteNote:'Отправьте её только этому клиенту. Из безопасности она не показывается снова; если потеряна, нажмите «Новая ссылка».',queue:'Очередь вызовов',callCustomer:'Позвонить клиенту',pickup:'Посадка',areYouHere:'Вы здесь?',accuracy:'Точность около',meters:'метров',yesTaxi:'Да, нужно такси',changePoint:'Изменить точку',manualAddress:'Адрес посадки',useManual:'Использовать этот адрес',useHome:'Дом',useWork:'Работа',retryGps:'Повторить GPS',back:'Назад',gpsWait:'Определяю местоположение…',gpsDenied:'Местоположение не разрешено. Введите адрес или выберите сохранённую точку.',gpsTimeout:'GPS не успел. Введите адрес или попробуйте снова.',gpsUnsupported:'Это устройство не даёт GPS. Введите адрес.',locationPrivacy:'Местоположение отправляется только для этого вызова после подтверждения. Координаты проверяются в OpenStreetMap для адреса.',coords:'Координаты',openMapPoint:'Открыть точку на карте',fixedPickup:'Постоянная точка магазина',currentLocation:'Текущее местоположение',invalidProfile:'Проверьте имя, телефон и адрес.',invalidPickup:'Проверьте точку посадки.'});
+
 let lang=localStorage.getItem('tb_lang')||'el'; if(!T[lang])lang='el'; const t=()=>T[lang];
-let state={cfg:{},request:null,active:null,history:[]}, pass=1, passPlus=false, lug=false, busy=false, online=true, lastSig='', pollSeq=0, seenSentFor='';
+let state={cfg:{},request:null,active:null,activeRequests:[],history:[],customer:null,customers:[]}, pass=1, passPlus=false, lug=false, busy=false, online=true, lastSig='', pollSeq=0, seenSentIds=new Set(), formVals={}, profileType='', gpsState=null, inviteLink='', inviteType='any';
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',3500);}
 function banner(msg){const e=document.getElementById('banner');if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';}
 function setLive(){document.getElementById('liveBox').className='live'+(online?'':' off');document.getElementById('liveTxt').textContent=online?t().live:t().offline;
- document.getElementById('roleTxt').textContent='🚖 '+(shop==='driver'?t().driver:((state.cfg.shopName||'Alazani').replace(/^Restaurant\s+/,'').replace(/\s+Valley$/,'')));document.documentElement.lang=lang;}
+ const prof=state.customer&&state.customer.profile;
+ document.getElementById('roleTxt').textContent='🚖 '+(ROLE==='driver'?t().driver:(prof?prof.name:'Taxi Button'));document.documentElement.lang=lang;}
 function renderLangs(){document.getElementById('langs').innerHTML=['de','el','ru','en'].map(l=>'<button data-l="'+l+'" class="'+(l===lang?'on':'')+'">'+l.toUpperCase()+'</button>').join('');
  document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('tb_lang',lang);renderLangs();lastSig='';render();});
  setLive();}
@@ -72,14 +82,14 @@ async function api(p,opts={}){const r=await fetch(p,{...opts,headers:{'content-t
  const d=await r.json().catch(()=>({})); if(!r.ok){const e=new Error(d.error||('http '+r.status));e.data=d;e.status=r.status;throw e;} return d;}
 async function refresh(){const seq=++pollSeq;try{const d=await api('/api/status');if(seq<pollSeq)return;
   online=true;banner('');const prevSt=state;state=d;evaluateAlarm(prevSt);render();
-  if(shop==='driver'&&state.active&&state.active.status==='pending'&&!state.active.seenAt&&seenSentFor!==state.active.id){seenSentFor=state.active.id;act('seen',null,true);}
+  if(ROLE==='driver')(state.activeRequests||[]).filter(r=>r.status==='pending'&&!r.seenAt&&!seenSentIds.has(r.id)).forEach(r=>{seenSentIds.add(r.id);act('seen',null,true,r.id);});
  }catch(e){if(seq<pollSeq)return;online=false;setLive();banner(t().err);}
  finally{schedulePoll();}}
 let pollTimer=null;
 function schedulePoll(){clearTimeout(pollTimer);pollTimer=setTimeout(refresh,document.hidden?15000:4000);}
 function statusText(r){if(!r)return '';
  if(r.status==='pending')return t().sent+(r.seenAt?'<div class="small">'+t().seen+'</div>':'');
- if(r.status==='accepted')return t().accepted+' '+r.eta+' '+t().min+'<div class="small" id="etaCd"></div>';
+ if(r.status==='accepted')return t().accepted+' '+r.eta+' '+t().min+'<div class="small etaCd" data-accepted="'+r.acceptedAt+'" data-eta="'+r.eta+'"></div>';
  if(r.status==='declined')return t().declined; if(r.status==='arrived')return t().arrived;
  if(r.status==='cancelled')return t().cancelled; if(r.status==='done')return t().doneTxt;
  if(r.status==='expired')return t().expired; return esc(r.status);}
@@ -88,82 +98,221 @@ function notifCard(){const granted=('Notification' in window)&&Notification.perm
  return '<button class="btn" style="width:100%" id="enBtn" '+(busy?'disabled':'')+' onclick="enablePush()">🔔 '+(granted?t().notifOn:t().enable)+'</button>'
  +'<div style="height:10px"></div><button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="testPush()">'+t().test+'</button>'
  +'<p class="small">'+t().install+'</p>';}
+function pickupLabel(r){const p=r.pickup||{};return p.address||(p.lat!=null?p.lat.toFixed(5)+', '+p.lng.toFixed(5):'');}
 function historyCard(){if(!state.history||!state.history.length)return '';
  return '<div style="margin-top:14px"><b>'+t().hist+'</b>'+state.history.map(h=>'<div class="hist">'+new Date(h.createdAt).toLocaleString(lang)+
- ' · '+esc(h.shopName)+' · '+histStatus(h.status)+(h.eta?' · '+h.eta+' '+t().min:'')+'</div>').join('')+'</div>';}
+ ' · '+esc((h.customerType==='shop'?'🏪 ':'👤 ')+(h.customerName||''))+' · '+esc(pickupLabel(h))+' · '+histStatus(h.status)+(h.eta?' · '+h.eta+' '+t().min:'')+'</div>').join('')+'</div>';}
 function notifWarn(){const granted=('Notification' in window)&&Notification.permission==='granted';
  return granted?'':'<button class="warn" onclick="enablePush()">🔔 '+t().enable+'</button>';}
 let settingsOpen=false;
 function settingsCard(inner){return '<details class="card settings" '+(settingsOpen?'open':'')+' ontoggle="settingsOpen=this.open"><summary>⚙ '+t().settings+' ⌄</summary><div class="inner">'+inner+'</div></details>';}
+
+function captureForm(){document.querySelectorAll('#app input').forEach(i=>{if(i.id)formVals[i.id]=i.value;});}
+function val(id,fallback){return formVals[id]!=null?formVals[id]:(fallback||'');}
+function profileForm(prefix){
+ const c=state.customer||{}, prof=c.profile||{};
+ const preset=c.presetType&&c.presetType!=='any'?c.presetType:'';
+ const type=profileType||prof.type||preset||'shop';
+ const lock=!!preset&&!prof.type;
+ let h='<div class="typeGrid">'
+  +'<button class="btn '+(type==='shop'?'on':'')+'" '+(lock&&preset!=='shop'?'disabled':'')+' onclick="setProfileType(\'shop\')">🏪 '+t().shopRole+'</button>'
+  +'<button class="btn '+(type==='private'?'on':'')+'" '+(lock&&preset!=='private'?'disabled':'')+' onclick="setProfileType(\'private\')">👤 '+t().private+'</button></div>'
+  +'<label>'+(type==='shop'?t().businessName:t().yourName)+'</label><input id="'+prefix+'Name" autocomplete="name" value="'+esc(val(prefix+'Name',prof.name))+'">'
+  +'<label>'+t().phone+'</label><input id="'+prefix+'Phone" type="tel" autocomplete="tel" value="'+esc(val(prefix+'Phone',prof.phone))+'">';
+ if(type==='shop')h+='<label>'+t().addr+'</label><input id="'+prefix+'Address" autocomplete="street-address" value="'+esc(val(prefix+'Address',prof.address))+'" placeholder="'+t().addrPh+'">'
+  +'<label>'+t().entrance+'</label><input id="'+prefix+'Entrance" value="'+esc(val(prefix+'Entrance',prof.entrance))+'">';
+ else h+='<label>'+t().home+'</label><input id="'+prefix+'Home" value="'+esc(val(prefix+'Home',prof.home))+'">'
+  +'<label>'+t().work+'</label><input id="'+prefix+'Work" value="'+esc(val(prefix+'Work',prof.work))+'">'
+  +'<p class="small">'+t().locationPrivacy+'</p>';
+ h+='<button class="btn" style="width:100%;margin-top:10px" '+(busy?'disabled':'')+' onclick="saveProfile(\''+prefix+'\')">'+t().saveProfile+'</button>';
+ return h;
+}
+function setProfileType(type){captureForm();profileType=type;lastSig='';render();}
+function gpsCard(){
+ const g=gpsState, prof=(state.customer&&state.customer.profile)||{};
+ if(g.mode==='loading')return '<div class="card gpsCard"><div style="font-size:48px">📍</div><div class="status">'+t().gpsWait+'</div><p class="small">'+t().locationPrivacy+'</p></div>';
+ if(g.mode==='confirm'){
+  const p=g.pickup, coords=p.lat!=null?p.lat.toFixed(6)+', '+p.lng.toFixed(6):'';
+  const map=p.lat!=null?'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng
+    :'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.address||'');
+  return '<div class="card gpsCard"><div style="font-size:48px">📍</div><div class="status">'+t().areYouHere+'</div>'
+   +'<div class="gpsPoint"><b>'+esc(p.address||coords)+'</b>'
+   +(p.address&&coords?'<div class="small">'+t().coords+': '+coords+'</div>':'')
+   +(p.accuracy!=null?'<div class="small">'+t().accuracy+' '+p.accuracy+' '+t().meters+'</div>':'')+'</div>'
+   +'<a href="'+map+'" target="_blank" rel="noopener"><button class="btn" style="width:100%">🗺 '+t().openMapPoint+'</button></a><div style="height:10px"></div>'
+   +'<button class="big" '+(busy?'disabled':'')+' onclick="confirmPickup()">🚖 '+t().yesTaxi+'</button><div style="height:10px"></div>'
+   +'<div class="row"><button class="btn" onclick="changePoint()">'+t().changePoint+'</button><button class="btn" onclick="cancelGps()">'+t().back+'</button></div>'
+   +'<p class="small">'+t().locationPrivacy+'</p></div>';
+ }
+ return '<div class="card gpsCard"><div style="font-size:48px">📍</div><div class="status">'+t().changePoint+'</div>'
+  +(g.error?'<p class="small">'+esc(g.error)+'</p>':'')
+  +'<label>'+t().manualAddress+'</label><input id="manualPickup" value="'+esc(val('manualPickup',''))+'">'
+  +'<button class="btn" style="width:100%" onclick="useManual()">'+t().useManual+'</button><div style="height:10px"></div>'
+  +'<div class="row">'+(prof.home?'<button class="btn" onclick="useSaved(\'home\')">🏠 '+t().useHome+'</button>':'')
+  +(prof.work?'<button class="btn" onclick="useSaved(\'work\')">💼 '+t().useWork+'</button>':'')+'</div><div style="height:10px"></div>'
+  +'<div class="row"><button class="btn" onclick="startGps()">📍 '+t().retryGps+'</button><button class="btn" onclick="cancelGps()">'+t().back+'</button></div>'
+  +'<p class="small">'+t().locationPrivacy+'</p></div>';
+}
+function requestCard(r){
+ const p=r.pickup||{}, dest=p.lat!=null?p.lat+','+p.lng:(p.address||'');
+ const phone=String(r.customerPhone||'').replace(/[^+0-9]/g,'');
+ let h='<div class="card queueCard"><div class="'+(r.status==='pending'?'alarmTitle':'status')+'">🚖 '+t().newReq+'</div>'
+  +'<p><b>'+(r.customerType==='shop'?'🏪 ':'👤 ')+esc(r.customerName)+'</b>'
+  +(r.customerPhone?'<br><a href="tel:'+esc(phone)+'" style="color:#7ee787">📞 '+esc(r.customerPhone)+'</a>':'')
+  +'<br><b>'+t().pickup+':</b> '+esc(pickupLabel(r))
+  +(p.accuracy!=null?' · ±'+p.accuracy+'m':'')+(p.entrance?'<br>'+esc(p.entrance):'')
+  +'<br>'+(r.passengersPlus?'4+':r.passengers)+' 👥 '+(r.luggage?'🧳':'')
+  +(r.destination?'<br>→ '+esc(r.destination):'')+(r.note?'<br>'+esc(r.note):'')+'</p>';
+ if(dest)h+='<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'" target="_blank" rel="noopener"><button class="btn" style="width:100%">🗺 '+t().maps+'</button></a>';
+ if(r.status==='accepted')h+='<div class="status">'+statusText(r)+'</div>';
+ if(r.status==='arrived')h+='<div class="status">'+t().arrived+'</div>';
+ h+='<div class="actionZone">';
+ if(r.status==='pending')h+='<div class="acceptRow">'+[5,10,15].map(m=>'<button class="btn" '+(busy?'disabled':'')+' onclick="act(\'accept\','+m+',false,\''+r.id+'\')">'+t().accept+' '+m+'\'</button>').join('')+'</div><div style="height:10px"></div><button class="btn cancelBtn" style="margin:0" '+(busy?'disabled':'')+' onclick="act(\'decline\',null,false,\''+r.id+'\')">'+t().decline+'</button>';
+ else if(r.status==='accepted')h+='<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'arrived\',null,false,\''+r.id+'\')">'+t().arr+'</button>';
+ else if(r.status==='arrived')h+='<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'done\',null,false,\''+r.id+'\')">'+t().done+'</button>';
+ return h+'</div></div>';
+}
+function adminCard(){
+ let h='<div style="margin-top:16px"><b>👥 '+t().customers+'</b>'
+  +'<div class="typeGrid" style="grid-template-columns:1fr 1fr 1fr">'
+  +'<button class="btn '+(inviteType==='shop'?'on':'')+'" onclick="inviteType=\'shop\';lastSig=\'\';render()">🏪 '+t().shopRole+'</button>'
+  +'<button class="btn '+(inviteType==='private'?'on':'')+'" onclick="inviteType=\'private\';lastSig=\'\';render()">👤 '+t().private+'</button>'
+  +'<button class="btn '+(inviteType==='any'?'on':'')+'" onclick="inviteType=\'any\';lastSig=\'\';render()">'+t().anyType+'</button></div>'
+  +'<button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="createInvite()">➕ '+t().createInvite+'</button>';
+ if(inviteLink)h+='<div class="gpsPoint"><b>'+t().inviteReady+'</b><div class="small" style="word-break:break-all">'+esc(inviteLink)+'</div>'
+  +'<div class="row" style="margin-top:10px"><button class="btn" onclick="copyInvite()">'+t().copyLink+'</button><button class="btn" onclick="shareInvite()">'+t().shareLink+'</button></div>'
+  +'<p class="small">'+t().inviteNote+'</p></div>';
+ const list=state.customers||[];
+ if(!list.length)h+='<p class="small">'+t().never+'</p>';
+ h+=list.map(c=>{
+  const prof=c.profile||{}, st=c.revoked?t().statusRevoked:c.disabled?t().statusDisabled:!prof.type?t().waitingSetup:t().statusActive;
+  return '<div class="cust"><b>'+(c.type==='shop'?'🏪':c.type==='private'?'👤':'❔')+' '+esc(prof.name||t().waitingSetup)+'</b>'
+   +'<div class="small">'+st+(prof.phone?' · '+esc(prof.phone):'')+'<br>'+t().lastCall+': '+(c.lastCallAt?new Date(c.lastCallAt).toLocaleString(lang):t().never)+'</div>'
+   +'<div class="row" style="margin-top:8px">'
+   +(c.disabled||c.revoked?'<button class="btn" onclick="customerAdmin(\'enable\',\''+c.id+'\')">'+t().enableCust+'</button>'
+     :'<button class="btn" onclick="customerAdmin(\'disable\',\''+c.id+'\')">'+t().disable+'</button>')
+   +'<button class="btn" onclick="customerAdmin(\'regenerate\',\''+c.id+'\')">'+t().regenerate+'</button>'
+   +'<button class="btn" onclick="customerAdmin(\'revoke\',\''+c.id+'\')">'+t().revoke+'</button></div></div>';
+ }).join('');
+ return h+'</div>';
+}
+
 function render(){
  setLive();applyFlash();
- const sig=JSON.stringify([state,pass,passPlus,lug,busy,lang,shop,token?1:0,alarm.active,alarm.key,sndCfg]);
+ const sig=JSON.stringify([state,pass,passPlus,lug,busy,lang,ROLE,token?1:0,alarm.active,alarm.key,sndCfg,profileType,gpsState,inviteLink,inviteType]);
  if(sig===lastSig){updateEta();return;} lastSig=sig;
  // preserve form values + focus/caret across re-render
  const saved={};let focusId=null,caret=null;
- document.querySelectorAll('#app input').forEach(i=>{saved[i.id]=i.value;if(document.activeElement===i){focusId=i.id;try{caret=i.selectionStart;}catch(e){}}});
+ document.querySelectorAll('#app input').forEach(i=>{saved[i.id]=i.value;if(i.id)formVals[i.id]=i.value;if(document.activeElement===i){focusId=i.id;try{caret=i.selectionStart;}catch(e){}}});
  const det=document.querySelector('details.settings');if(det)settingsOpen=det.open;
  const app=document.getElementById('app'); const r=state.active||state.request;
  if(!token){app.innerHTML='<div class="card"><div class="status">'+t().noToken+'</div></div>';return;}
- if(shop==='shop'){
-  const active=state.active;
+ if(ROLE==='customer'){
+  const active=state.active, cust=state.customer||{}, prof=cust.profile;
   const warn=notifWarn();
-  app.innerHTML=warn+'<div class="breathTop"'+(warn?' style="height:14px"':'')+'></div>'
-  +'<div class="opts" role="group" aria-label="'+t().pass+'">'+[1,2,3,4].map(n=>'<button class="btn '+(((n<4&&pass===n&&!passPlus)||(n===4&&passPlus))?'on':'')+'" '+(active?'disabled':'')+' onclick="setPass('+n+')">'+n+(n===4?'+':'')+'</button>').join('')
-   +'<button class="btn '+(lug?'on':'')+'" title="'+t().lug+'" aria-label="'+t().lug+'" '+(active?'disabled':'')+' onclick="lug=!lug;lastSig=\'\';render()">🧳</button></div>'
-  +'<input id="dest" placeholder="'+t().dest+'" '+(active?'disabled':'')+'><input id="note" placeholder="'+t().note+'" '+(active?'disabled':'')+'>'
-  +'<div class="breathMid"'+((active||r)?' style="min-height:14px"':'')+'></div>'
-  +'<div class="actionZone" id="actionZone">'+silenceBtn()
-  +(active?'<div class="status">'+statusText(active)+'</div>'
-     +(active.status==='arrived'?'':'<button class="btn cancelBtn" '+(busy?'disabled':'')+' onclick="act(\'cancel\')">'+t().cancel+'</button>')
-    :(r?'<div class="status">'+statusText(r)+'</div>'
-      +(['declined','expired'].includes(r.status)?'<a class="btn call" style="margin-bottom:10px" href="tel:+4917639279575">'+t().call+'</a>':''):''))
-  +'<button class="big" id="mainBtn" '+((busy||active)?'disabled':'')+' onclick="sendReq()">🚖 '+t().want+'</button></div>'
-  +'<div class="breathBot"></div>'
-  +settingsCard(notifCard()+soundCard()+historyCard());
+  if(cust.disabled||cust.revoked){
+   app.innerHTML='<div class="card"><div class="status">⛔ '+t().disabled+'</div></div>';
+  }else if(!prof){
+   app.innerHTML=warn+'<div class="card"><div class="status">🚖 '+t().setupTitle+'</div><p class="small" style="text-align:center">'+t().setupIntro+'</p>'+profileForm('setup')+'</div>'
+    +settingsCard(notifCard()+soundCard());
+  }else if(gpsState&&!active){
+   app.innerHTML=warn+gpsCard()+settingsCard(notifCard()+soundCard()+historyCard());
+  }else{
+   app.innerHTML=warn+'<div class="breathTop"'+(warn?' style="height:14px"':'')+'></div>'
+   +'<div class="small" style="text-align:left;margin-bottom:8px"><b>'+t().pickup+':</b> '+(prof.type==='shop'?esc(prof.address):'📍 '+t().currentLocation)+'</div>'
+   +'<div class="opts" role="group" aria-label="'+t().pass+'">'+[1,2,3,4].map(n=>'<button class="btn '+(((n<4&&pass===n&&!passPlus)||(n===4&&passPlus))?'on':'')+'" '+(active?'disabled':'')+' onclick="setPass('+n+')">'+n+(n===4?'+':'')+'</button>').join('')
+    +'<button class="btn '+(lug?'on':'')+'" title="'+t().lug+'" aria-label="'+t().lug+'" '+(active?'disabled':'')+' onclick="lug=!lug;lastSig=\'\';render()">🧳</button></div>'
+   +'<input id="dest" placeholder="'+t().dest+'" value="'+esc(val('dest',''))+'" '+(active?'disabled':'')+'><input id="note" placeholder="'+t().note+'" value="'+esc(val('note',''))+'" '+(active?'disabled':'')+'>'
+   +'<div class="breathMid"'+((active||r)?' style="min-height:14px"':'')+'></div>'
+   +'<div class="actionZone" id="actionZone">'+silenceBtn()
+   +(active?'<div class="status">'+statusText(active)+'</div><div class="small" style="text-align:center">'+esc(pickupLabel(active))+'</div>'
+      +(active.status==='arrived'?'':'<button class="btn cancelBtn" '+(busy?'disabled':'')+' onclick="act(\'cancel\',null,false,\''+active.id+'\')">'+t().cancel+'</button>')
+     :(r?'<div class="status">'+statusText(r)+'</div>'
+       +(['declined','expired'].includes(r.status)?'<a class="btn call" style="margin-bottom:10px" href="tel:+4917639279575">'+t().call+'</a>':''):'')) 
+   +'<button class="big" id="mainBtn" '+((busy||active)?'disabled':'')+' onclick="sendReq()">🚖 '+t().want+'</button></div>'
+   +'<div class="breathBot"></div>'
+   +settingsCard('<b>👤 '+t().profile+'</b>'+profileForm('edit')+'<div style="height:16px"></div>'+notifCard()+soundCard()+historyCard());
+  }
  } else {
-  const active=state.active;
+  const queue=state.activeRequests||(state.active?[state.active]:[]);
   const warn=notifWarn();
   app.innerHTML=warn+'<div class="breathTop"'+(warn?' style="height:14px"':'')+'></div>'
-  +(active?'<div class="card" style="margin:0"><div class="'+(active.status==='pending'?'alarmTitle':'status')+'">🚖 '+t().newReq+'</div><p><b>'+esc(active.shopName)+'</b><br>'+esc(active.shopAddress)+'<br>'+(active.passengersPlus?'4+':active.passengers)+' 👥 '+(active.luggage?'🧳':'')+(active.destination?'<br>→ '+esc(active.destination):'')+(active.note?'<br>'+esc(active.note):'')+'</p>'
-    +(active.shopAddress?'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(active.shopAddress)+'" target="_blank" rel="noopener"><button class="btn" style="width:100%">🗺 '+t().maps+'</button></a><div style="height:10px"></div>':'')
-    +(active.status==='accepted'?'<div class="status">'+statusText(active)+'</div>'
-      :active.status==='arrived'?'<div class="status">'+t().arrived+'</div>':'')
-    +'</div>'
-   :'<div class="card" style="margin:0"><div class="status">'+t().none+'</div>'+(r?'<p style="text-align:center">'+statusText(r)+'</p>':'')+'</div>')
-  +'<div class="breathMid"></div>'
-  +(active?'<div class="actionZone" id="actionZone">'+silenceBtn()
-    +(active.status==='pending'?'<div class="acceptRow">'+[5,10,15].map(m=>'<button class="btn" '+(busy?'disabled':'')+' onclick="act(\'accept\','+m+')">'+t().accept+' '+m+'\'</button>').join('')+'</div><div style="height:10px"></div><button class="btn cancelBtn" style="margin:0" '+(busy?'disabled':'')+' onclick="act(\'decline\')">'+t().decline+'</button>'
-      :active.status==='accepted'?'<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'arrived\')">'+t().arr+'</button>'
-      :'<button class="dockAction" '+(busy?'disabled':'')+' onclick="act(\'done\')">'+t().done+'</button>')
-    +'</div>':'')
-  +'<div class="breathBot"></div>'
+  +(queue.length?'<div class="small" style="text-align:left;margin-bottom:8px"><b>'+t().queue+': '+queue.length+'</b></div>'+silenceBtn()+queue.map(requestCard).join('')
+    :'<div class="card" style="margin:0"><div class="status">'+t().none+'</div>'+(r?'<p style="text-align:center">'+statusText(r)+'</p>':'')+'</div>')
+  +'<div class="breathMid"></div><div class="breathBot"></div>'
   +settingsCard('<button class="btn '+(state.cfg.driverAvailable!==false?'on':'')+'" style="width:100%" '+(busy?'disabled':'')+' onclick="toggleAvail()">'+(state.cfg.driverAvailable!==false?'🟢 '+t().avail:'🔴 '+t().notAvail)+'</button><div style="height:14px"></div>'
-  +notifCard()+soundCard()
-  +'<div style="margin-top:14px"><label>'+t().shop+'</label><input id="shopName" value="'+esc(state.cfg.shopName||'')+'">'
-  +'<label>'+t().addr+'</label><input id="shopAddress" value="'+esc(state.cfg.shopAddress||'')+'" placeholder="'+t().addrPh+'">'
-  +'<button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="saveCfg()">'+t().save+'</button></div>'
-  +historyCard()) ;
+  +adminCard()+notifCard()+soundCard()+historyCard());
  }
  Object.keys(saved).forEach(id=>{const el=document.getElementById(id);if(el&&saved[id])el.value=saved[id];});
  if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
  updateEta();
 }
-function updateEta(){const el=document.getElementById('etaCd');const r=state.active;
- if(!el||!r||r.status!=='accepted'||!r.acceptedAt||!r.eta)return;
- const left=Math.max(0,Math.round((r.acceptedAt+r.eta*60000-Date.now())/1000));
- el.textContent=t().etaIn+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
+function updateEta(){document.querySelectorAll('.etaCd').forEach(el=>{
+ const acceptedAt=+el.dataset.accepted,eta=+el.dataset.eta;if(!acceptedAt||!eta)return;
+ const left=Math.max(0,Math.round((acceptedAt+eta*60000-Date.now())/1000));
+ el.textContent=t().etaIn+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');});}
 setInterval(updateEta,1000);
 function setPass(n){if(n===4){passPlus=true;pass=4;}else{passPlus=false;pass=n;}lastSig='';render();}
 async function guard(fn){if(busy)return;busy=true;lastSig='';render();
- try{await fn();}catch(e){banner(e.data&&e.data.error==='driver_unavailable'?t().unavail:e.status===429?t().wait:t().err);}
+ try{await fn();}catch(e){const code=e.data&&e.data.error;banner(code==='driver_unavailable'?t().unavail:code==='customer_disabled'?t().disabled:code==='bad_profile'?t().invalidProfile:(code==='bad_pickup'||code==='pickup_not_confirmed'||code==='profile_required')?t().invalidPickup:e.status===429?t().wait:t().err);}
  finally{busy=false;lastSig='';await refresh();}}
-async function sendReq(){await guard(async()=>{const d=await api('/api/request',{method:'POST',body:JSON.stringify({passengers:passPlus?'4+':pass,passengersPlus:passPlus,luggage:lug,destination:(document.getElementById('dest')||{}).value||'',note:(document.getElementById('note')||{}).value||''})});toast(t().sentOk);});}
-async function act(a,eta,silent){const id=(state.active||state.request||{}).id;if(!id)return;
+function requestBody(extra){captureForm();return {passengers:passPlus?'4+':pass,passengersPlus:passPlus,luggage:lug,
+ destination:formVals.dest||'',note:formVals.note||'',...(extra||{})};}
+async function submitRequest(extra){await guard(async()=>{await api('/api/request',{method:'POST',body:JSON.stringify(requestBody(extra))});
+ gpsState=null;toast(t().sentOk);});}
+async function sendReq(){
+ const prof=state.customer&&state.customer.profile;if(!prof)return;
+ captureForm();
+ if(prof.type==='shop'){await submitRequest({});return;}
+ startGps();
+}
+function startGps(){
+ captureForm();
+ if(!navigator.geolocation){gpsState={mode:'manual',error:t().gpsUnsupported};lastSig='';render();return;}
+ gpsState={mode:'loading'};lastSig='';render();
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const pickup={kind:'gps',lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||0),address:''};
+  try{const d=await api('/api/reverse?lat='+encodeURIComponent(pickup.lat)+'&lng='+encodeURIComponent(pickup.lng)+'&lang='+lang);
+   if(d.address)pickup.address=d.address;}catch(e){}
+  gpsState={mode:'confirm',pickup};lastSig='';render();
+ },err=>{
+  gpsState={mode:'manual',error:err&&err.code===1?t().gpsDenied:t().gpsTimeout};lastSig='';render();
+ },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+}
+function changePoint(){captureForm();gpsState={mode:'manual',error:''};lastSig='';render();}
+function cancelGps(){captureForm();gpsState=null;lastSig='';render();}
+function useManual(){captureForm();const address=(formVals.manualPickup||'').trim();
+ if(address.length<5){banner(t().invalidPickup);return;}
+ gpsState={mode:'confirm',pickup:{kind:'manual',address}};lastSig='';render();}
+function useSaved(kind){const prof=state.customer.profile;gpsState={mode:'confirm',pickup:{kind,address:prof[kind]||''}};lastSig='';render();}
+async function confirmPickup(){if(!gpsState||gpsState.mode!=='confirm')return;
+ await submitRequest({confirmed:true,pickup:gpsState.pickup});}
+async function act(a,eta,silent,id){
+ id=id||(state.active||state.request||{}).id;if(!id)return;
  const run=async()=>{await api('/api/action',{method:'POST',body:JSON.stringify({action:a,eta,id})});};
  if(silent){try{await run();}catch(e){} return;}
  await guard(run);}
-async function saveCfg(){await guard(async()=>{await api('/api/config',{method:'POST',body:JSON.stringify({shopName:document.getElementById('shopName').value,shopAddress:document.getElementById('shopAddress').value})});toast(t().saved);});}
+async function saveProfile(prefix){
+ captureForm();
+ const c=state.customer||{},prof=c.profile||{},preset=c.presetType&&c.presetType!=='any'?c.presetType:'';
+ const type=profileType||prof.type||preset||'shop';
+ const body={type,name:formVals[prefix+'Name']||'',phone:formVals[prefix+'Phone']||'',
+  address:formVals[prefix+'Address']||'',entrance:formVals[prefix+'Entrance']||'',
+  home:formVals[prefix+'Home']||'',work:formVals[prefix+'Work']||''};
+ await guard(async()=>{await api('/api/profile',{method:'POST',body:JSON.stringify(body)});profileType='';toast(t().saved);});
+}
+async function createInvite(){await guard(async()=>{
+ const d=await api('/api/customers',{method:'POST',body:JSON.stringify({action:'create',type:inviteType})});
+ inviteLink=location.origin+d.invitePath;settingsOpen=true;toast(t().inviteReady);});}
+async function customerAdmin(action,id){
+ if(action==='regenerate'&&!confirm(t().confirmRegen))return;
+ if(action==='revoke'&&!confirm(t().confirmRevoke))return;
+ await guard(async()=>{const d=await api('/api/customers',{method:'POST',body:JSON.stringify({action,id})});
+  if(d.invitePath)inviteLink=location.origin+d.invitePath;settingsOpen=true;toast(t().saved);});}
+async function copyInvite(){try{await navigator.clipboard.writeText(inviteLink);toast(t().copied);}
+ catch(e){prompt(t().copyLink,inviteLink);}}
+async function shareInvite(){if(navigator.share){try{await navigator.share({title:'Taxi Button',url:inviteLink});return;}catch(e){}}
+ copyInvite();}
 async function toggleAvail(){await guard(async()=>{await api('/api/config',{method:'POST',body:JSON.stringify({driverAvailable:state.cfg.driverAvailable===false})});toast(t().saved);});}
 async function testPush(){await guard(async()=>{const d=await api('/api/test-push',{method:'POST',body:'{}'});toast(d.ok?t().testOk:t().testFail);});}
 function b64uToU8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
@@ -189,8 +338,7 @@ window.addEventListener('offline',()=>{online=false;setLive();banner(t().offline
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
-// ---- v7 alarm: green frame flash only (stable screen) + loud repeating sound + vibration ----
-const ROLE=(typeof driver!=='undefined')?'driver':'shop';
+// ---- v8 alarm: green frame flash only (stable screen) + loud repeating sound + vibration ----
 let sndCfg={sound:'siren',volume:100,duration:0,flash:true,vibration:true};
 try{Object.assign(sndCfg,JSON.parse(localStorage.getItem('tb_sound')||'{}'));}catch(e){}
 let alarm={active:false,key:''}, silencedKey='', doneKey='', alarmTimer=null, alarmInt=null, vibInt=null, AC=null, testFlashTimer=null;
@@ -223,8 +371,10 @@ function stopAlarm(keep){if(alarmTimer){clearTimeout(alarmTimer);alarmTimer=null
  alarm.active=false;if(!keep)alarm.key='';stopSound();stopVib();applyFlash();}
 function silenceAlarm(){silencedKey=alarm.key;stopAlarm();lastSig='';render();}
 function evaluateAlarm(prev){
- if(ROLE==='driver'){const a=state.active;
-  if(a&&a.status==='pending'){if(alarm.key!==a.id&&silencedKey!==a.id&&doneKey!==a.id)startAlarm(a.id,sndCfg.duration);}
+ if(ROLE==='driver'){
+  const pending=(state.activeRequests||[]).filter(r=>r.status==='pending');
+  const key=pending.map(r=>r.id).join(',');
+  if(pending.length){if(alarm.key!==key&&silencedKey!==key&&doneKey!==key)startAlarm(key,sndCfg.duration);}
   else if(alarm.active)stopAlarm();
  }else{const cur=state.active||state.request,pr=prev.active||prev.request;
   if(cur&&['accepted','arrived','declined'].includes(cur.status)){
