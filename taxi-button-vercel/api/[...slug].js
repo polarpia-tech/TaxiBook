@@ -205,7 +205,7 @@ async function notifyRole(env, role, payloadFor) {
     try {
       const st = await sendPush(env, rec.sub, payloadFor(rec.lang || 'el'));
       results.push(st);
-      if ([400, 401, 403, 404, 410].includes(st)) await deleteSub(role, rec.sub.endpoint).catch(() => {});
+      if (st >= 400 && st < 500 && st !== 429) await deleteSub(role, rec.sub.endpoint).catch(() => {});
     } catch (e) { results.push('err'); }
   }
   return results;
