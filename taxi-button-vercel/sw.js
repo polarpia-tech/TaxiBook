@@ -1,5 +1,5 @@
-// Taxi Button v6 service worker: push + offline shell
-const CACHE = 'taxi-button-v6';
+// Taxi Button v7 service worker: push + offline shell
+const CACHE = 'taxi-button-v7';
 const SHELL = ['/driver', '/shop', '/api/icon', '/manifest-driver.json', '/manifest-shop.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

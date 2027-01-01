@@ -31,11 +31,9 @@ a.call{display:block;text-align:center;text-decoration:none}
 @media(max-height:720px){#app{min-height:calc(100dvh - 150px)}.breathTop{height:20px}.breathMid{height:26px;min-height:26px}.breathBot{height:26px}.big{padding:22px 10px}}
 @media(max-height:600px){#app{min-height:calc(100dvh - 132px)}.breathTop{height:10px}.breathMid{height:14px;min-height:14px}.breathBot{height:14px}.big{padding:18px 10px;font-size:28px}input,textarea{padding:11px 12px;margin:4px 0}.opts button{padding:10px 2px}details.settings summary{padding:12px 16px}}
 
-@keyframes alarmFlash{0%,49%{background:#00e676;color:#000}50%,100%{background:#000;color:#fff}}
-html.alarm,body.alarm{animation:alarmFlash 1s infinite}
-body.alarm .card{background:transparent;border-color:transparent}
-body.alarm .small,body.alarm label,body.alarm .muted,body.alarm .hist{color:inherit;opacity:.85}
-.alarmTitle{font-size:42px;font-weight:900;text-transform:uppercase;line-height:1.15;padding:6px 2px}
+@keyframes alarmFrame{0%,49%{border-color:#00e676}50%,100%{border-color:#003d1f}}
+body.alarm::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);border:12px solid #00e676;border-radius:20px;pointer-events:none;z-index:9999;animation:alarmFrame 1s infinite}
+.alarmTitle{font-size:42px;font-weight:900;text-transform:uppercase;line-height:1.15;padding:6px 2px;color:#00e676}
 .silenceBtn{width:100%;padding:16px;font-size:20px;font-weight:800;border:3px solid #000;border-radius:18px;background:#ffd60a;color:#000;cursor:pointer;margin-bottom:10px}
 .sndGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .sndGrid button{padding:13px 4px}
@@ -44,7 +42,7 @@ input[type=range]{padding:0;height:36px;accent-color:#2ecc71}
 <div class="topbar"><h1 id="roleTxt">🚖 Taxi Button</h1><span class="live" id="liveBox"><span class="dot"></span><span id="liveTxt">Ζωντανά</span></span><span class="sp"></span><div class="langs" id="langs"></div></div>
 <div id="banner"></div><div id="toast"></div>
 <div id="app"></div>
-<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v6</div>
+<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v7</div>
 <script>
 const shop="shop";
 const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_'+shop)||'';
@@ -55,10 +53,10 @@ de:{live:'Live',offline:'Offline',driver:'Fahrer',shopRole:'Geschäft',want:'Tax
 en:{live:'Live',offline:'Offline',driver:'Driver',shopRole:'Shop',want:'I need a taxi',pass:'Passengers',lug:'Luggage',dest:'Destination (optional)',note:'Note (optional)',sent:'Sent! Waiting for driver…',seen:'Driver saw it ✓',accepted:'Driver arriving in',min:'min',etaIn:'Arriving in about',declined:'Driver cannot now.',arrived:'Driver arrived!',expired:'Request expired without answer.',cancel:'Cancel',cancelled:'Cancelled',enable:'Enable notifications',test:'Test notification',shop:'Shop name',addr:'Shop address',addrPh:'Street no, postcode Munich',save:'Save',avail:'Available',notAvail:'Unavailable',accept:'Accept',decline:'Cannot',arr:'Arrived',done:'Done',doneTxt:'Completed ✓',newReq:'New taxi request!',none:'No active request',hist:'History',settings:'More / Settings',maps:'Open Google Maps',notifOn:'Notifications on ✓',call:'📞 Call driver',install:'Install: Android Chrome ⋮ → Install app. iPhone Safari → Share → Add to Home Screen, then open from the icon and enable notifications.',noToken:'Secret link missing. Open the link you were sent again.',err:'Something went wrong. Try again.',saved:'Saved ✓',sentOk:'Request sent ✓',permDenied:'Notifications were not allowed.',notSupported:'This browser does not support notifications.',testOk:'Test sent ✓',testFail:'No device found for notifications.',unavail:'Driver is not available now.',wait:'Wait a little and try again.',pending:'Pending',acceptedS:'Accepted',arrivedS:'Arrived',declinedS:'Declined',cancelledS:'Cancelled',doneS:'Done',expiredS:'Expired'},
 ru:{live:'Онлайн',offline:'Нет связи',driver:'Водитель',shopRole:'Магазин',want:'Нужно такси',pass:'Пассажиры',lug:'Багаж',dest:'Куда (необязательно)',note:'Заметка (необязательно)',sent:'Отправлено! Ждём водителя…',seen:'Водитель увидел ✓',accepted:'Водитель приедет через',min:'мин',etaIn:'Прибытие примерно через',declined:'Водитель не может сейчас.',arrived:'Водитель приехал!',expired:'Вызов истёк без ответа.',cancel:'Отмена',cancelled:'Отменено',enable:'Включить уведомления',test:'Тест уведомления',shop:'Название магазина',addr:'Адрес',addrPh:'Улица дом, индекс Мюнхен',save:'Сохранить',avail:'Доступен',notAvail:'Недоступен',accept:'Принять',decline:'Не могу',arr:'Приехал',done:'Готово',doneTxt:'Завершено ✓',newReq:'Новый вызов такси!',none:'Нет активного вызова',hist:'История',settings:'Ещё / Настройки',maps:'Открыть Google Maps',notifOn:'Уведомления включены ✓',call:'📞 Позвонить водителю',install:'Установка: Android Chrome ⋮ → Установить приложение. iPhone Safari → Поделиться → На экран «Домой», затем открыть с иконки и включить уведомления.',noToken:'Нет секретной ссылки. Откройте присланную ссылку ещё раз.',err:'Что-то пошло не так. Попробуйте ещё раз.',saved:'Сохранено ✓',sentOk:'Вызов отправлен ✓',permDenied:'Уведомления не разрешены.',notSupported:'Этот браузер не поддерживает уведомления.',testOk:'Тест отправлен ✓',testFail:'Устройство для уведомлений не найдено.',unavail:'Водитель сейчас недоступен.',wait:'Подождите немного и попробуйте ещё раз.',pending:'Ожидание',acceptedS:'Принят',arrivedS:'Приехал',declinedS:'Отклонён',cancelledS:'Отменён',doneS:'Готово',expiredS:'Истёк'}};
 
-Object.assign(T.el,{soundMenu:'Ήχος κλήσης',siren:'Σειρήνα',bell:'Καμπάνα',horn:'Κόρνα',ring:'Κουδούνι',volume:'Ένταση',duration:'Διάρκεια',untilAnswer:'Μέχρι απάντηση',flash:'Φλας οθόνης',vibration:'Δόνηση',soundTest:'Δοκιμή ήχου',silence:'Σίγαση',on:'Ναι',off:'Όχι',soundNote:'Με κλειστή εφαρμογή τον ήχο τον ελέγχει το Android (αθόρυβο/μην ενοχλείτε δεν ξεπερνιέται). Ανοιχτή εφαρμογή: δυνατός ήχος + φλας.'});
-Object.assign(T.de,{soundMenu:'Rufton',siren:'Sirene',bell:'Glocke',horn:'Hupe',ring:'Klingel',volume:'Lautstärke',duration:'Dauer',untilAnswer:'Bis Antwort',flash:'Bildschirm-Blitz',vibration:'Vibration',soundTest:'Ton testen',silence:'Stumm',on:'Ja',off:'Nein',soundNote:'Bei geschlossener App steuert Android den Ton (Stumm/Nicht stören gilt). Offene App: lauter Ton + Blitz.'});
-Object.assign(T.en,{soundMenu:'Call sound',siren:'Siren',bell:'Bell',horn:'Horn',ring:'Ring',volume:'Volume',duration:'Duration',untilAnswer:'Until answer',flash:'Screen flash',vibration:'Vibration',soundTest:'Test sound',silence:'Silence',on:'Yes',off:'No',soundNote:'With the app closed Android controls the sound (silent/do-not-disturb still applies). App open: loud sound + flash.'});
-Object.assign(T.ru,{soundMenu:'Звук вызова',siren:'Сирена',bell:'Колокол',horn:'Клаксон',ring:'Звонок',volume:'Громкость',duration:'Длительность',untilAnswer:'До ответа',flash:'Вспышка экрана',vibration:'Вибрация',soundTest:'Проверка звука',silence:'Тишина',on:'Да',off:'Нет',soundNote:'При закрытом приложении звук контролирует Android (беззвучный режим действует). Открытое приложение: громкий звук + вспышка.'});
+Object.assign(T.el,{soundMenu:'Ήχος κλήσης',siren:'Σειρήνα',bell:'Καμπάνα',horn:'Κόρνα',ring:'Κουδούνι',volume:'Ένταση',duration:'Διάρκεια',untilAnswer:'Μέχρι απάντηση',flash:'Φλας πλαισίου',vibration:'Δόνηση',soundTest:'Δοκιμή ήχου',silence:'Σίγαση',on:'Ναι',off:'Όχι',soundNote:'Με κλειστή εφαρμογή τον ήχο τον ελέγχει το Android (αθόρυβο/μην ενοχλείτε δεν ξεπερνιέται). Ανοιχτή εφαρμογή: δυνατός ήχος + πράσινο πλαίσιο.'});
+Object.assign(T.de,{soundMenu:'Rufton',siren:'Sirene',bell:'Glocke',horn:'Hupe',ring:'Klingel',volume:'Lautstärke',duration:'Dauer',untilAnswer:'Bis Antwort',flash:'Rahmen-Blitz',vibration:'Vibration',soundTest:'Ton testen',silence:'Stumm',on:'Ja',off:'Nein',soundNote:'Bei geschlossener App steuert Android den Ton (Stumm/Nicht stören gilt). Offene App: lauter Ton + grüner Rahmen.'});
+Object.assign(T.en,{soundMenu:'Call sound',siren:'Siren',bell:'Bell',horn:'Horn',ring:'Ring',volume:'Volume',duration:'Duration',untilAnswer:'Until answer',flash:'Frame flash',vibration:'Vibration',soundTest:'Test sound',silence:'Silence',on:'Yes',off:'No',soundNote:'With the app closed Android controls the sound (silent/do-not-disturb still applies). App open: loud sound + green frame.'});
+Object.assign(T.ru,{soundMenu:'Звук вызова',siren:'Сирена',bell:'Колокол',horn:'Клаксон',ring:'Звонок',volume:'Громкость',duration:'Длительность',untilAnswer:'До ответа',flash:'Вспышка рамки',vibration:'Вибрация',soundTest:'Проверка звука',silence:'Тишина',on:'Да',off:'Нет',soundNote:'При закрытом приложении звук контролирует Android (беззвучный режим действует). Открытое приложение: громкий звук + зелёная рамка.'});
 
 let lang=localStorage.getItem('tb_lang')||'el'; if(!T[lang])lang='el'; const t=()=>T[lang];
 let state={cfg:{},request:null,active:null,history:[]}, pass=1, passPlus=false, lug=false, busy=false, online=true, lastSig='', pollSeq=0, seenSentFor='';
@@ -191,7 +189,7 @@ window.addEventListener('offline',()=>{online=false;setLive();banner(t().offline
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
-// ---- v6 alarm: green/black flash + loud repeating sound + vibration ----
+// ---- v7 alarm: green frame flash only (stable screen) + loud repeating sound + vibration ----
 const ROLE=(typeof driver!=='undefined')?'driver':'shop';
 let sndCfg={sound:'siren',volume:100,duration:0,flash:true,vibration:true};
 try{Object.assign(sndCfg,JSON.parse(localStorage.getItem('tb_sound')||'{}'));}catch(e){}
@@ -217,7 +215,7 @@ function startVib(){stopVib();if(!sndCfg.vibration||!navigator.vibrate)return;
  const pat=[500,150,500,150,900];navigator.vibrate(pat);vibInt=setInterval(()=>navigator.vibrate(pat),2300);}
 function stopVib(){if(vibInt){clearInterval(vibInt);vibInt=null;}if(navigator.vibrate)navigator.vibrate(0);}
 function applyFlash(){const on=alarm.active&&sndCfg.flash;
- document.body.classList.toggle('alarm',!!on);document.documentElement.classList.toggle('alarm',!!on);}
+ document.body.classList.toggle('alarm',!!on);}
 function startAlarm(key,seconds){if(alarm.active&&alarm.key===key)return;stopAlarm(true);
  alarm={active:true,key:key};startSound();startVib();applyFlash();
  if(seconds>0)alarmTimer=setTimeout(()=>{doneKey=key;stopAlarm();lastSig='';render();},seconds*1000);}
@@ -237,8 +235,8 @@ function evaluateAlarm(prev){
  }}
 function testSound(){unlockAudio();playPattern();
  if(sndCfg.vibration&&navigator.vibrate)navigator.vibrate([500,150,500,150,900]);
- if(sndCfg.flash&&!alarm.active){document.body.classList.add('alarm');document.documentElement.classList.add('alarm');
-  clearTimeout(testFlashTimer);testFlashTimer=setTimeout(()=>{if(!alarm.active){document.body.classList.remove('alarm');document.documentElement.classList.remove('alarm');}},2600);}}
+ if(sndCfg.flash&&!alarm.active){document.body.classList.add('alarm');
+  clearTimeout(testFlashTimer);testFlashTimer=setTimeout(()=>{if(!alarm.active){document.body.classList.remove('alarm');}},2600);}}
 function silenceBtn(){return alarm.active?'<button class="silenceBtn" onclick="silenceAlarm()">🔇 '+t().silence+'</button>':'';}
 function soundCard(){const s=sndCfg;
  const sb=(k,label)=>'<button class="btn '+(s.sound===k?'on':'')+'" onclick="setSnd(\'sound\',\''+k+'\')">'+label+'</button>';
