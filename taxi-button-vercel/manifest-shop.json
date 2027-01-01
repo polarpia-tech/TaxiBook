@@ -1,0 +1,1 @@
+{"name": "Taxi Button Μαγαζί", "short_name": "Μαγαζί", "id": "/shop", "start_url": "/shop", "scope": "/", "display": "standalone", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "/api/icon", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

@@ -1,90 +1,154 @@
 <!doctype html><html lang="el" translate="no"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000"><meta name="google" content="notranslate">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest-shop.json"><link rel="icon" href="/api/icon">
+<link rel="apple-touch-icon" href="/api/icon">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Taxi Button</title><style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 16px 40px;max-width:560px;margin:auto}
 h1{font-size:26px;margin:6px 0}.sub{color:#aaa}.live{display:inline-flex;gap:7px;align-items:center;background:#0d2818;color:#7ee787;padding:5px 12px;border-radius:99px;font-size:14px}
-.dot{width:10px;height:10px;border-radius:50%;background:#2ecc71;animation:p 2s infinite}@keyframes p{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}100%{box-shadow:0 0 0 12px rgba(46,204,113,0)}}
+.live.off{background:#2a1414;color:#ff9c9c}.dot{width:10px;height:10px;border-radius:50%;background:#2ecc71;animation:p 2s infinite}.live.off .dot{background:#e5484d;animation:none}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}100%{box-shadow:0 0 0 12px rgba(46,204,113,0)}}
 .card{background:#161616;border:1px solid #2a2a2a;border-radius:18px;padding:16px;margin:14px 0}
 .big{width:100%;padding:34px 10px;font-size:34px;font-weight:800;border:0;border-radius:24px;background:#fff;color:#000;cursor:pointer}
 .big:active{transform:scale(.98)}button.btn{padding:14px 16px;border-radius:14px;border:1px solid #444;background:#222;color:#fff;font-size:17px;cursor:pointer}
-button.btn.on{background:#fff;color:#000;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+button.btn.on{background:#fff;color:#000;font-weight:700}button:disabled{opacity:.45}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 input,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#fff;font-size:17px;margin:6px 0}
 label{color:#bbb;font-size:14px}.status{font-size:22px;font-weight:700;text-align:center;padding:10px}
 .langs{display:flex;gap:6px;justify-content:flex-end}.langs button{background:#1a1a1a;color:#ccc;border:1px solid #333;border-radius:99px;padding:6px 12px;cursor:pointer}
 .langs button.on{background:#1e7d46;color:#fff;border-color:#1e7d46}.muted{color:#888;font-size:13px;text-align:center;margin-top:24px}
 .hist{font-size:14px;color:#bbb;border-top:1px solid #262626;padding:8px 0}
+#banner{display:none;background:#3a1414;border:1px solid #7a2a2a;color:#ffb3b3;border-radius:14px;padding:12px;margin:12px 0;font-size:15px}
+#toast{display:none;background:#12351f;border:1px solid #1e7d46;color:#b7f0c6;border-radius:14px;padding:12px;margin:12px 0;font-size:15px;text-align:center}
+a.call{display:block;text-align:center;text-decoration:none}
+.small{font-size:14px;color:#bbb;line-height:1.5}
 </style></head><body>
 <div class="langs" id="langs"></div>
-<h1>🚖 Taxi Button</h1><span class="live"><span class="dot"></span><span id="liveTxt">Ζωντανά</span></span>
+<h1>🚖 Taxi Button</h1><div class="sub" id="roleTxt" style="margin:2px 0 8px"></div>
+<span class="live" id="liveBox"><span class="dot"></span><span id="liveTxt">Ζωντανά</span></span>
+<div id="banner"></div><div id="toast"></div>
 <div id="app"></div>
-<div class="muted">© 2026 Pavlos Michailidis Bacarrat</div>
+<div class="muted">© 2026 Pavlos Michailidis Bacarrat · v2</div>
 <script>
-const ROLE="shop";
-const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_'+ROLE)||'';
-if(token)localStorage.setItem('tb_'+ROLE,token);
+const shop="shop";
+const token=new URLSearchParams(location.search).get('k')||localStorage.getItem('tb_'+shop)||'';
+if(token)localStorage.setItem('tb_'+shop,token);
 const T={
-el:{live:'Ζωντανά',want:'Θέλω ταξί',pass:'Άτομα',lug:'Βαλίτσες',dest:'Προορισμός (προαιρετικά)',note:'Σημείωση (προαιρετικά)',sent:'Στάλθηκε! Περιμένουμε απάντηση οδηγού…',accepted:'Ο οδηγός έρχεται σε',min:'λεπτά',declined:'Ο οδηγός δεν μπορεί τώρα. Πάρε τηλέφωνο.',arrived:'Ο οδηγός έφτασε!',cancel:'Ακύρωση',enable:'Ενεργοποίηση ειδοποιήσεων',test:'Δοκιμή ειδοποίησης',shop:'Όνομα μαγαζιού',addr:'Διεύθυνση μαγαζιού',save:'Αποθήκευση',avail:'Διαθέσιμος',accept:'Αποδοχή',decline:'Δεν μπορώ',arr:'Έφτασα',done:'Τέλος',newReq:'Νέα κλήση ταξί!',none:'Καμία ενεργή κλήση',hist:'Ιστορικό',maps:'Άνοιγμα Google Maps',notifOn:'Ειδοποιήσεις ενεργές ✓',again:'Νέα κλήση'},
-de:{live:'Live',want:'Taxi bitte',pass:'Personen',lug:'Gepäck',dest:'Ziel (optional)',note:'Notiz (optional)',sent:'Gesendet! Warten auf Fahrer…',accepted:'Fahrer kommt in',min:'Min.',declined:'Fahrer kann gerade nicht. Bitte anrufen.',arrived:'Fahrer ist da!',cancel:'Abbrechen',enable:'Benachrichtigungen aktivieren',test:'Test-Benachrichtigung',shop:'Name des Geschäfts',addr:'Adresse',save:'Speichern',avail:'Verfügbar',accept:'Annehmen',decline:'Kann nicht',arr:'Bin da',done:'Fertig',newReq:'Neuer Taxi-Ruf!',none:'Kein aktiver Ruf',hist:'Verlauf',maps:'Google Maps öffnen',notifOn:'Benachrichtigungen aktiv ✓',again:'Neuer Ruf'},
-en:{live:'Live',want:'I need a taxi',pass:'Passengers',lug:'Luggage',dest:'Destination (optional)',note:'Note (optional)',sent:'Sent! Waiting for driver…',accepted:'Driver arriving in',min:'min',declined:'Driver cannot now. Please call.',arrived:'Driver arrived!',cancel:'Cancel',enable:'Enable notifications',test:'Test notification',shop:'Shop name',addr:'Shop address',save:'Save',avail:'Available',accept:'Accept',decline:'Cannot',arr:'Arrived',done:'Done',newReq:'New taxi request!',none:'No active request',hist:'History',maps:'Open Google Maps',notifOn:'Notifications on ✓',again:'New request'},
-ru:{live:'Онлайн',want:'Нужно такси',pass:'Пассажиры',lug:'Багаж',dest:'Куда (необязательно)',note:'Заметка (необязательно)',sent:'Отправлено! Ждём водителя…',accepted:'Водитель приедет через',min:'мин',declined:'Водитель не может. Позвоните.',arrived:'Водитель приехал!',cancel:'Отмена',enable:'Включить уведомления',test:'Тест уведомления',shop:'Название магазина',addr:'Адрес',save:'Сохранить',avail:'Доступен',accept:'Принять',decline:'Не могу',arr:'Приехал',done:'Готово',newReq:'Новый вызов такси!',none:'Нет активного вызова',hist:'История',maps:'Открыть Google Maps',notifOn:'Уведомления включены ✓',again:'Новый вызов'}};
-let lang=localStorage.getItem('tb_lang')||'el'; const t=()=>T[lang];
+el:{live:'Ζωντανά',offline:'Χωρίς σύνδεση',driver:'Οδηγός',shopRole:'Μαγαζί',want:'Θέλω ταξί',pass:'Άτομα',lug:'Βαλίτσες',dest:'Προορισμός (προαιρετικά)',note:'Σημείωση (προαιρετικά)',sent:'Στάλθηκε! Περιμένουμε απάντηση οδηγού…',seen:'Ο οδηγός το είδε ✓',accepted:'Ο οδηγός έρχεται σε',min:'λεπτά',etaIn:'Άφιξη περίπου σε',declined:'Ο οδηγός δεν μπορεί τώρα.',arrived:'Ο οδηγός έφτασε!',expired:'Η κλήση έληξε χωρίς απάντηση.',cancel:'Ακύρωση',cancelled:'Ακυρώθηκε',enable:'Ενεργοποίηση ειδοποιήσεων',test:'Δοκιμή ειδοποίησης',shop:'Όνομα μαγαζιού',addr:'Διεύθυνση μαγαζιού',addrPh:'Οδός αριθμός, ΤΚ Μόναχο',save:'Αποθήκευση',avail:'Διαθέσιμος',notAvail:'Μη διαθέσιμος',accept:'Αποδοχή',decline:'Δεν μπορώ',arr:'Έφτασα',done:'Τέλος',doneTxt:'Ολοκληρώθηκε ✓',newReq:'Νέα κλήση ταξί!',none:'Καμία ενεργή κλήση',hist:'Ιστορικό',maps:'Άνοιγμα Google Maps',notifOn:'Ειδοποιήσεις ενεργές ✓',call:'📞 Τηλέφωνο οδηγού',install:'Εγκατάσταση: Android Chrome ⋮ → Εγκατάσταση εφαρμογής. iPhone Safari → Κοινή χρήση → Προσθήκη στην αρχική οθόνη, μετά άνοιξε από εικονίδιο και ενεργοποίησε ειδοποιήσεις.',noToken:'Λείπει ο μυστικός σύνδεσμος. Άνοιξε ξανά τον σύνδεσμο που σου έστειλαν.',err:'Κάτι πήγε λάθος. Δοκίμασε ξανά.',saved:'Αποθηκεύτηκε ✓',sentOk:'Η κλήση στάλθηκε ✓',permDenied:'Οι ειδοποιήσεις δεν επιτράπηκαν.',notSupported:'Αυτό το πρόγραμμα δεν υποστηρίζει ειδοποιήσεις.',testOk:'Η δοκιμή στάλθηκε ✓',testFail:'Δεν βρέθηκε συσκευή για ειδοποίηση.',unavail:'Ο οδηγός δεν είναι διαθέσιμος τώρα.',wait:'Περίμενε λίγο και ξαναδοκίμασε.',pending:'Σε αναμονή',acceptedS:'Αποδεκτή',arrivedS:'Έφτασε',declinedS:'Απορρίφθηκε',cancelledS:'Ακυρώθηκε',doneS:'Τέλος',expiredS:'Έληξε'},
+de:{live:'Live',offline:'Offline',driver:'Fahrer',shopRole:'Geschäft',want:'Taxi bitte',pass:'Personen',lug:'Gepäck',dest:'Ziel (optional)',note:'Notiz (optional)',sent:'Gesendet! Warten auf Fahrer…',seen:'Fahrer hat es gesehen ✓',accepted:'Fahrer kommt in',min:'Min.',etaIn:'Ankunft in ca.',declined:'Fahrer kann gerade nicht.',arrived:'Fahrer ist da!',expired:'Ruf ohne Antwort abgelaufen.',cancel:'Abbrechen',cancelled:'Abgebrochen',enable:'Benachrichtigungen aktivieren',test:'Test-Benachrichtigung',shop:'Name des Geschäfts',addr:'Adresse',addrPh:'Straße Nr, PLZ München',save:'Speichern',avail:'Verfügbar',notAvail:'Nicht verfügbar',accept:'Annehmen',decline:'Kann nicht',arr:'Bin da',done:'Fertig',doneTxt:'Erledigt ✓',newReq:'Neuer Taxi-Ruf!',none:'Kein aktiver Ruf',hist:'Verlauf',maps:'Google Maps öffnen',notifOn:'Benachrichtigungen aktiv ✓',call:'📞 Fahrer anrufen',install:'Installation: Android Chrome ⋮ → App installieren. iPhone Safari → Teilen → Zum Home-Bildschirm, dann vom Symbol öffnen und Benachrichtigungen aktivieren.',noToken:'Geheimer Link fehlt. Öffne den gesendeten Link erneut.',err:'Etwas ist schiefgelaufen. Bitte erneut versuchen.',saved:'Gespeichert ✓',sentOk:'Ruf gesendet ✓',permDenied:'Benachrichtigungen nicht erlaubt.',notSupported:'Dieser Browser unterstützt keine Benachrichtigungen.',testOk:'Test gesendet ✓',testFail:'Kein Gerät für Benachrichtigung gefunden.',unavail:'Fahrer ist gerade nicht verfügbar.',wait:'Bitte kurz warten und erneut versuchen.',pending:'Wartend',acceptedS:'Angenommen',arrivedS:'Da',declinedS:'Abgelehnt',cancelledS:'Abgebrochen',doneS:'Fertig',expiredS:'Abgelaufen'},
+en:{live:'Live',offline:'Offline',driver:'Driver',shopRole:'Shop',want:'I need a taxi',pass:'Passengers',lug:'Luggage',dest:'Destination (optional)',note:'Note (optional)',sent:'Sent! Waiting for driver…',seen:'Driver saw it ✓',accepted:'Driver arriving in',min:'min',etaIn:'Arriving in about',declined:'Driver cannot now.',arrived:'Driver arrived!',expired:'Request expired without answer.',cancel:'Cancel',cancelled:'Cancelled',enable:'Enable notifications',test:'Test notification',shop:'Shop name',addr:'Shop address',addrPh:'Street no, postcode Munich',save:'Save',avail:'Available',notAvail:'Unavailable',accept:'Accept',decline:'Cannot',arr:'Arrived',done:'Done',doneTxt:'Completed ✓',newReq:'New taxi request!',none:'No active request',hist:'History',maps:'Open Google Maps',notifOn:'Notifications on ✓',call:'📞 Call driver',install:'Install: Android Chrome ⋮ → Install app. iPhone Safari → Share → Add to Home Screen, then open from the icon and enable notifications.',noToken:'Secret link missing. Open the link you were sent again.',err:'Something went wrong. Try again.',saved:'Saved ✓',sentOk:'Request sent ✓',permDenied:'Notifications were not allowed.',notSupported:'This browser does not support notifications.',testOk:'Test sent ✓',testFail:'No device found for notifications.',unavail:'Driver is not available now.',wait:'Wait a little and try again.',pending:'Pending',acceptedS:'Accepted',arrivedS:'Arrived',declinedS:'Declined',cancelledS:'Cancelled',doneS:'Done',expiredS:'Expired'},
+ru:{live:'Онлайн',offline:'Нет связи',driver:'Водитель',shopRole:'Магазин',want:'Нужно такси',pass:'Пассажиры',lug:'Багаж',dest:'Куда (необязательно)',note:'Заметка (необязательно)',sent:'Отправлено! Ждём водителя…',seen:'Водитель увидел ✓',accepted:'Водитель приедет через',min:'мин',etaIn:'Прибытие примерно через',declined:'Водитель не может сейчас.',arrived:'Водитель приехал!',expired:'Вызов истёк без ответа.',cancel:'Отмена',cancelled:'Отменено',enable:'Включить уведомления',test:'Тест уведомления',shop:'Название магазина',addr:'Адрес',addrPh:'Улица дом, индекс Мюнхен',save:'Сохранить',avail:'Доступен',notAvail:'Недоступен',accept:'Принять',decline:'Не могу',arr:'Приехал',done:'Готово',doneTxt:'Завершено ✓',newReq:'Новый вызов такси!',none:'Нет активного вызова',hist:'История',maps:'Открыть Google Maps',notifOn:'Уведомления включены ✓',call:'📞 Позвонить водителю',install:'Установка: Android Chrome ⋮ → Установить приложение. iPhone Safari → Поделиться → На экран «Домой», затем открыть с иконки и включить уведомления.',noToken:'Нет секретной ссылки. Откройте присланную ссылку ещё раз.',err:'Что-то пошло не так. Попробуйте ещё раз.',saved:'Сохранено ✓',sentOk:'Вызов отправлен ✓',permDenied:'Уведомления не разрешены.',notSupported:'Этот браузер не поддерживает уведомления.',testOk:'Тест отправлен ✓',testFail:'Устройство для уведомлений не найдено.',unavail:'Водитель сейчас недоступен.',wait:'Подождите немного и попробуйте ещё раз.',pending:'Ожидание',acceptedS:'Принят',arrivedS:'Приехал',declinedS:'Отклонён',cancelledS:'Отменён',doneS:'Готово',expiredS:'Истёк'}};
+let lang=localStorage.getItem('tb_lang')||'el'; if(!T[lang])lang='el'; const t=()=>T[lang];
+let state={cfg:{},request:null,active:null,history:[]}, pass=1, passPlus=false, lug=false, busy=false, online=true, lastSig='', pollSeq=0, seenSentFor='';
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',3500);}
+function banner(msg){const e=document.getElementById('banner');if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';}
+function setLive(){document.getElementById('liveBox').className='live'+(online?'':' off');document.getElementById('liveTxt').textContent=online?t().live:t().offline;
+ document.getElementById('roleTxt').textContent=shop==='driver'?t().driver:t().shopRole;document.documentElement.lang=lang;}
 function renderLangs(){document.getElementById('langs').innerHTML=['de','el','ru','en'].map(l=>'<button data-l="'+l+'" class="'+(l===lang?'on':'')+'">'+l.toUpperCase()+'</button>').join('');
-document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('tb_lang',lang);renderLangs();render();});
-document.getElementById('liveTxt').textContent=t().live;}
-async function api(p,opts={}){const r=await fetch(p,{...opts,headers:{'content-type':'application/json','x-token':token,...(opts.headers||{})}});return r.json().catch(()=>({}));}
-let state={cfg:{},request:null,history:[]}, pass=1, lug=false;
-async function refresh(){const d=await api('/api/status'); if(d.cfg){state=d;} render();}
-function statusText(r){if(!r)return ''; if(r.status==='pending')return t().sent;
- if(r.status==='accepted')return t().accepted+' '+r.eta+' '+t().min;
+ document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('tb_lang',lang);renderLangs();lastSig='';render();});
+ setLive();}
+async function api(p,opts={}){const r=await fetch(p,{...opts,headers:{'content-type':'application/json','x-token':token,...(opts.headers||{})}});
+ const d=await r.json().catch(()=>({})); if(!r.ok){const e=new Error(d.error||('http '+r.status));e.data=d;e.status=r.status;throw e;} return d;}
+async function refresh(){const seq=++pollSeq;try{const d=await api('/api/status');if(seq<pollSeq)return;
+  online=true;banner('');state=d;render();
+  if(shop==='driver'&&state.active&&state.active.status==='pending'&&!state.active.seenAt&&seenSentFor!==state.active.id){seenSentFor=state.active.id;act('seen',null,true);}
+ }catch(e){if(seq<pollSeq)return;online=false;setLive();banner(t().err);}
+ finally{schedulePoll();}}
+let pollTimer=null;
+function schedulePoll(){clearTimeout(pollTimer);pollTimer=setTimeout(refresh,document.hidden?15000:4000);}
+function statusText(r){if(!r)return '';
+ if(r.status==='pending')return t().sent+(r.seenAt?'<div class="small">'+t().seen+'</div>':'');
+ if(r.status==='accepted')return t().accepted+' '+r.eta+' '+t().min+'<div class="small" id="etaCd"></div>';
  if(r.status==='declined')return t().declined; if(r.status==='arrived')return t().arrived;
- if(r.status==='cancelled')return t().cancel; return r.status;}
+ if(r.status==='cancelled')return t().cancelled; if(r.status==='done')return t().doneTxt;
+ if(r.status==='expired')return t().expired; return esc(r.status);}
+function histStatus(s){return {pending:t().pending,accepted:t().acceptedS,arrived:t().arrivedS,declined:t().declinedS,cancelled:t().cancelledS,done:t().doneS,expired:t().expiredS}[s]||esc(s);}
+function notifCard(){const granted=('Notification' in window)&&Notification.permission==='granted';
+ return '<div class="card"><button class="btn" style="width:100%" id="enBtn" '+(busy?'disabled':'')+' onclick="enablePush()">🔔 '+(granted?t().notifOn:t().enable)+'</button>'
+ +'<div style="height:10px"></div><button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="testPush()">'+t().test+'</button>'
+ +'<p class="small">'+t().install+'</p></div>';}
+function historyCard(){if(!state.history||!state.history.length)return '';
+ return '<div class="card"><b>'+t().hist+'</b>'+state.history.map(h=>'<div class="hist">'+new Date(h.createdAt).toLocaleString(lang)+
+ ' · '+esc(h.shopName)+' · '+histStatus(h.status)+(h.eta?' · '+h.eta+' '+t().min:'')+'</div>').join('')+'</div>';}
 function render(){
- const app=document.getElementById('app'); const r=state.request;
- if(ROLE==='shop'){
-  const active=r&&['pending','accepted'].includes(r.status);
+ setLive();
+ const sig=JSON.stringify([state,pass,passPlus,lug,busy,lang,shop,token?1:0]);
+ if(sig===lastSig){updateEta();return;} lastSig=sig;
+ // preserve form values + focus/caret across re-render
+ const saved={};let focusId=null,caret=null;
+ document.querySelectorAll('#app input').forEach(i=>{saved[i.id]=i.value;if(document.activeElement===i){focusId=i.id;try{caret=i.selectionStart;}catch(e){}}});
+ const app=document.getElementById('app'); const r=state.active||state.request;
+ if(!token){app.innerHTML='<div class="card"><div class="status">'+t().noToken+'</div></div>';return;}
+ if(shop==='shop'){
+  const active=state.active;
   app.innerHTML='<div class="card"><b>'+esc(state.cfg.shopName||'')+'</b><div class="sub">'+esc(state.cfg.shopAddress||'')+'</div></div>'
-  +(active?'<div class="card"><div class="status">'+statusText(r)+'</div><button class="btn" style="width:100%" onclick="act(\'cancel\')">'+t().cancel+'</button></div>'
-  :'<div class="card"><label>'+t().pass+'</label><div class="row">'+[1,2,3,4].map(n=>'<button class="btn '+(pass===n?'on':'')+'" onclick="pass='+n+';render()">'+n+(n===4?'+':'')+'</button>').join('')+'</div>'
-   +'<div style="height:10px"></div><button class="btn '+(lug?'on':'')+'" style="width:100%" onclick="lug=!lug;render()">🧳 '+t().lug+'</button>'
-   +'<input id="dest" placeholder="'+t().dest+'"><input id="note" placeholder="'+t().note+'"></div>'
-   +'<button class="big" onclick="sendReq()">🚖 '+t().want+'</button>'
-   +(r?'<div class="card"><div class="status">'+statusText(r)+'</div></div>':''));
+  +notifCard()
+  +(active?'<div class="card"><div class="status">'+statusText(active)+'</div>'
+     +(active.status==='arrived'?'':'<button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="act(\'cancel\')">'+t().cancel+'</button>')+'</div>'
+   :'<div class="card"><label>'+t().pass+'</label><div class="row">'+[1,2,3,4].map(n=>'<button class="btn '+(((n<4&&pass===n&&!passPlus)||(n===4&&passPlus))?'on':'')+'" onclick="setPass('+n+')">'+n+(n===4?'+':'')+'</button>').join('')+'</div>'
+    +'<div style="height:10px"></div><button class="btn '+(lug?'on':'')+'" style="width:100%" onclick="lug=!lug;lastSig=\'\';render()">🧳 '+t().lug+'</button>'
+    +'<input id="dest" placeholder="'+t().dest+'"><input id="note" placeholder="'+t().note+'"></div>'
+    +'<button class="big" '+(busy?'disabled':'')+' onclick="sendReq()">🚖 '+t().want+'</button>'
+    +(r&&!active?'<div class="card"><div class="status">'+statusText(r)+'</div>'
+      +(['declined','expired'].includes(r.status)?'<a class="btn call" href="tel:+4917639279575">'+t().call+'</a>':'')+'</div>':''))
+  +historyCard();
  } else {
-  const active=r&&['pending','accepted'].includes(r.status);
-  app.innerHTML='<div class="card"><button class="btn" style="width:100%" id="enBtn" onclick="enablePush()">🔔 '+t().enable+'</button>'
-  +'<div style="height:10px"></div><button class="btn" style="width:100%" onclick="api(\'/api/test-push\',{method:\'POST\'}).then(()=>alert(\'OK\'))">'+t().test+'</button></div>'
-  +(active?'<div class="card"><div class="status">🚖 '+t().newReq+'</div><p><b>'+esc(r.shopName)+'</b><br>'+esc(r.shopAddress)+'<br>'+r.passengers+' 👥 '+(r.luggage?'🧳':'')+(r.destination?'<br>→ '+esc(r.destination):'')+(r.note?'<br>'+esc(r.note):'')+'</p>'
-    +(r.shopAddress?'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(r.shopAddress)+'" target="_blank"><button class="btn" style="width:100%">🗺 '+t().maps+'</button></a><div style="height:10px"></div>':'')
-    +(r.status==='pending'?'<div class="row">'+[5,10,15].map(m=>'<button class="btn" onclick="act(\'accept\','+m+')">'+t().accept+' '+m+'\'</button>').join('')+'</div><div style="height:10px"></div><button class="btn" style="width:100%" onclick="act(\'decline\')">'+t().decline+'</button>'
-      :'<div class="row"><button class="btn" onclick="act(\'arrived\')">'+t().arr+'</button><button class="btn" onclick="act(\'done\')">'+t().done+'</button></div>')
+  const active=state.active;
+  app.innerHTML=notifCard()
+  +'<div class="card"><button class="btn '+(state.cfg.driverAvailable!==false?'on':'')+'" style="width:100%" '+(busy?'disabled':'')+' onclick="toggleAvail()">'+(state.cfg.driverAvailable!==false?'🟢 '+t().avail:'🔴 '+t().notAvail)+'</button></div>'
+  +(active?'<div class="card"><div class="status">🚖 '+t().newReq+'</div><p><b>'+esc(active.shopName)+'</b><br>'+esc(active.shopAddress)+'<br>'+(active.passengersPlus?'4+':active.passengers)+' 👥 '+(active.luggage?'🧳':'')+(active.destination?'<br>→ '+esc(active.destination):'')+(active.note?'<br>'+esc(active.note):'')+'</p>'
+    +(active.shopAddress?'<a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(active.shopAddress)+'" target="_blank" rel="noopener"><button class="btn" style="width:100%">🗺 '+t().maps+'</button></a><div style="height:10px"></div>':'')
+    +(active.status==='pending'?'<div class="row">'+[5,10,15].map(m=>'<button class="btn" '+(busy?'disabled':'')+' onclick="act(\'accept\','+m+')">'+t().accept+' '+m+'\'</button>').join('')+'</div><div style="height:10px"></div><button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="act(\'decline\')">'+t().decline+'</button>'
+      :active.status==='accepted'?'<div class="status">'+statusText(active)+'</div><button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="act(\'arrived\')">'+t().arr+'</button>'
+      :'<div class="status">'+t().arrived+'</div><button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="act(\'done\')">'+t().done+'</button>')
     +'</div>'
    :'<div class="card"><div class="status">'+t().none+'</div>'+(r?'<p style="text-align:center">'+statusText(r)+'</p>':'')+'</div>')
   +'<div class="card"><label>'+t().shop+'</label><input id="shopName" value="'+esc(state.cfg.shopName||'')+'">'
-  +'<label>'+t().addr+'</label><input id="shopAddress" value="'+esc(state.cfg.shopAddress||'')+'" placeholder="Straße Nr, PLZ München">'
-  +'<button class="btn" style="width:100%" onclick="saveCfg()">'+t().save+'</button></div>'
-  +'<div class="card"><b>'+t().hist+'</b>'+state.history.map(h=>'<div class="hist">'+new Date(h.createdAt).toLocaleString()+' · '+esc(h.shopName)+' · '+h.status+(h.eta?' · '+h.eta+' min':'')+'</div>').join('')+'</div>';
-  if(Notification&&Notification.permission==='granted'){const b=document.getElementById('enBtn'); if(b)b.textContent='🔔 '+t().notifOn;}
+  +'<label>'+t().addr+'</label><input id="shopAddress" value="'+esc(state.cfg.shopAddress||'')+'" placeholder="'+t().addrPh+'">'
+  +'<button class="btn" style="width:100%" '+(busy?'disabled':'')+' onclick="saveCfg()">'+t().save+'</button></div>'
+  +historyCard();
  }
+ Object.keys(saved).forEach(id=>{const el=document.getElementById(id);if(el&&saved[id])el.value=saved[id];});
+ if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
+ updateEta();
 }
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function sendReq(){const d=await api('/api/request',{method:'POST',body:JSON.stringify({passengers:pass,luggage:lug,destination:document.getElementById('dest').value,note:document.getElementById('note').value})}); await refresh();}
-async function act(a,eta){await api('/api/action',{method:'POST',body:JSON.stringify({action:a,eta,id:state.request&&state.request.id})}); await refresh();}
-async function saveCfg(){await api('/api/config',{method:'POST',body:JSON.stringify({shopName:document.getElementById('shopName').value,shopAddress:document.getElementById('shopAddress').value})}); await refresh();}
+function updateEta(){const el=document.getElementById('etaCd');const r=state.active;
+ if(!el||!r||r.status!=='accepted'||!r.acceptedAt||!r.eta)return;
+ const left=Math.max(0,Math.round((r.acceptedAt+r.eta*60000-Date.now())/1000));
+ el.textContent=t().etaIn+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}
+setInterval(updateEta,1000);
+function setPass(n){if(n===4){passPlus=true;pass=4;}else{passPlus=false;pass=n;}lastSig='';render();}
+async function guard(fn){if(busy)return;busy=true;lastSig='';render();
+ try{await fn();}catch(e){banner(e.data&&e.data.error==='driver_unavailable'?t().unavail:e.status===429?t().wait:t().err);}
+ finally{busy=false;lastSig='';await refresh();}}
+async function sendReq(){await guard(async()=>{const d=await api('/api/request',{method:'POST',body:JSON.stringify({passengers:passPlus?'4+':pass,passengersPlus:passPlus,luggage:lug,destination:(document.getElementById('dest')||{}).value||'',note:(document.getElementById('note')||{}).value||''})});toast(t().sentOk);});}
+async function act(a,eta,silent){const id=(state.active||state.request||{}).id;if(!id)return;
+ const run=async()=>{await api('/api/action',{method:'POST',body:JSON.stringify({action:a,eta,id})});};
+ if(silent){try{await run();}catch(e){} return;}
+ await guard(run);}
+async function saveCfg(){await guard(async()=>{await api('/api/config',{method:'POST',body:JSON.stringify({shopName:document.getElementById('shopName').value,shopAddress:document.getElementById('shopAddress').value})});toast(t().saved);});}
+async function toggleAvail(){await guard(async()=>{await api('/api/config',{method:'POST',body:JSON.stringify({driverAvailable:state.cfg.driverAvailable===false})});toast(t().saved);});}
+async function testPush(){await guard(async()=>{const d=await api('/api/test-push',{method:'POST',body:'{}'});toast(d.ok?t().testOk:t().testFail);});}
 function b64uToU8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
 async function enablePush(){
- try{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){banner(t().notSupported);return;}
+ await guard(async()=>{
   const reg=await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
-  const perm=await Notification.requestPermission(); if(perm!=='granted'){alert('Permission: '+perm);return;}
+  const perm=await Notification.requestPermission(); if(perm!=='granted'){banner(t().permDenied);return;}
   const cfg=await api('/api/config');
   let sub=await reg.pushManager.getSubscription();
-  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(cfg.vapidPublicKey)});
-  const d=await api('/api/subscribe',{method:'POST',body:JSON.stringify(sub.toJSON())});
-  alert(d.ok?t().notifOn:JSON.stringify(d)); render();
- }catch(e){alert('Error: '+e.message);}
-}
-if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
-renderLangs(); refresh(); setInterval(refresh,4000);
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;
+   const cur=k?btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
+   if(cur&&cur!==cfg.vapidPublicKey){await sub.unsubscribe();sub=null;}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(cfg.vapidPublicKey)});
+  const d=await api('/api/subscribe',{method:'POST',body:JSON.stringify({subscription:sub.toJSON(),lang})});
+  if(d.ok)toast(t().notifOn); else banner(t().err);
+ });}
+window.addEventListener('online',()=>{online=true;setLive();refresh();});
+window.addEventListener('offline',()=>{online=false;setLive();banner(t().offline);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+renderLangs();refresh();
 </script></body></html>
