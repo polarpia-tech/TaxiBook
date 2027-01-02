@@ -1,4 +1,4 @@
-const C = "shift-plan-v1";
+const C = "shift-plan-v2";
 const PREFIX = "shift-plan-";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 

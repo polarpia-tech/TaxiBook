@@ -75,6 +75,48 @@ nav.capsule .dot{position:absolute;top:5px;right:calc(50% - 24px);background:#f2
 .pkg .price{font-size:24px;font-weight:900}
 footer{color:#6f8a7c;font-size:12px;text-align:center;margin-top:22px;line-height:1.6}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#e9f7ef;color:#0a2a1d;border-radius:999px;padding:12px 18px;font-weight:800;font-size:14px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:calc(100% - 32px);text-align:center}
+
+.tablet-only{display:none}
+.matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #22382e;border-radius:16px;margin-top:10px}
+table.matrix{min-width:780px;font-size:13px;background:#101b16}
+table.matrix th,table.matrix td{padding:9px 8px;border-bottom:1px solid #22382e;border-right:1px solid #1d2f27;white-space:nowrap}
+table.matrix th{background:#16241e;color:#cfe3d8}
+table.matrix td.emp{font-weight:800;background:#132019;position:sticky;left:0;z-index:1}
+table.matrix td.cell{color:#d9eae0}
+table.matrix td.cell.has{background:#17352a}
+table.matrix td.cell.open{background:#3d2c12;color:#f6d9a0}
+table.matrix small{display:block;color:#9db8ab;font-size:11px;margin-top:2px}
+@media(min-width:700px){
+ #app{max-width:920px;padding:calc(22px + env(safe-area-inset-top)) 24px calc(136px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ header.top,.roles,#app>.small,footer{grid-column:1/-1}
+ #app>.small{margin-top:2px!important}
+ .roles{margin:0;gap:10px}.roles button{padding:14px 10px;font-size:15px}
+ .logo img{width:54px;height:54px;border-radius:15px}h1{font-size:25px}.sub{font-size:14px}
+ .langs button{padding:9px 12px;font-size:13px}
+ .card{margin:0;padding:20px;min-width:0}.card h2{font-size:20px}.card h3{font-size:16px}
+ .back{grid-column:1/-1;justify-self:start;margin:0}
+ .wide{grid-column:1/-1}.center-card{grid-column:1/-1;width:min(780px,100%);justify-self:center}
+ .tablet-only{display:block}
+ .grid7{gap:8px}.dow{font-size:12.5px}.day{font-size:17px;border-radius:14px}.day small{font-size:11px}
+ .shift{padding:15px 16px}.kpi{gap:10px}.kpi div{padding:14px 8px}.kpi b{font-size:22px}
+ nav.capsule{width:min(680px,calc(100% - 32px));padding:8px;bottom:calc(16px + env(safe-area-inset-bottom))}
+ nav.capsule button{padding:14px 4px;font-size:14.5px}
+ .toast{bottom:calc(104px + env(safe-area-inset-bottom));max-width:min(640px,calc(100% - 48px))}
+ .cand-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cand-grid .btn{margin-top:0}
+ body[data-view="schedule"] #app{grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr)}
+ body[data-view="avail"] #app{grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr)}
+ body[data-view="requests"] #app{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+ body[data-view="more"] #app{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+}
+@media(min-width:1024px){
+ #app{max-width:1180px;padding:calc(28px + env(safe-area-inset-top)) 28px calc(140px + env(safe-area-inset-bottom));gap:18px}
+ .card{padding:22px}.day{font-size:18px}
+ nav.capsule{width:min(760px,calc(100% - 48px))}
+ body[data-view="schedule"] #app{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+ body[data-view="avail"] #app{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
+ body[data-view="requests"] #app{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+ table.matrix{min-width:0;width:100%}
+}
 @media(max-width:360px){h1{font-size:18px}.roles button{font-size:12px}.langs button{padding:6px 7px}}
 </style>
 </head>
@@ -84,8 +126,8 @@ footer{color:#6f8a7c;font-size:12px;text-align:center;margin-top:22px;line-heigh
 <div id="toast"></div>
 <script>
 "use strict";
-const VERSION="v1";
-const SHARE_URL="https://polarpia-tech.github.io/TaxiBook/shift-plan/?v=1";
+const VERSION="v2";
+const SHARE_URL="https://polarpia-tech.github.io/TaxiBook/shift-plan/?v=2";
 const LS="schichtklar-demo-v1", LS_LANG="schichtklar-lang";
 const I18N={
 el:{app:"ΒάρδιαΚαθαρά",demo:"DEMO · ΠΡΟΣΟΜΟΙΩΣΗ",biz:"Café Nordlicht (ψεύτικη επιχείρηση)",roleSim:"Προσομοίωση ρόλων — άλλαξε ρόλο για να δεις όλη τη ροή",employee:"Υπάλληλος",colleague:"Συνάδελφος",manager:"Προϊστάμενος",today:"Σήμερα",schedule:"Πρόγραμμα",requests:"Αιτήματα",more:"Άλλα",back:"‹ Πίσω",hello:"Γεια σου",nextShift:"Επόμενη βάρδια",todayShift:"Η βάρδιά σου σήμερα",noShiftToday:"Σήμερα δεν δουλεύεις.",pendingFirst:"Εκκρεμότητες πρώτα",nothingPending:"Τίποτα εκκρεμές.",guided:"Δοκίμασε τη ροή σε 3 βήματα",step1:"Anna: ζήτα αλλαγή για Παρ 8 Ιαν 14:00–22:00",step2:"Maria: δέξου το αίτημα",step3:"Προϊστάμενος: έγκρινε — μόνο τότε αλλάζει το πρόγραμμα",hoursMonth:"Ώρες Ιανουαρίου",shiftsMonth:"Βάρδιες",openReq:"Ανοιχτά αιτήματα",availTitle:"Διαθεσιμότητα Φεβρουαρίου 2027",availSub:"Πάτα κάθε μέρα για αλλαγή. Πρόγραμμα Φεβρουαρίου δεν έχει βγει ακόμη.",deadline:"Προθεσμία δήλωσης: 15 Ιαν 2027 · Κατάσταση: ανοιχτή",preferred:"Θέλω",available:"Μπορώ",preferNot:"Καλύτερα όχι",unavailable:"Δεν μπορώ",tapCycle:"Πάτα μέρα: Θέλω → Μπορώ → Καλύτερα όχι → Δεν μπορώ → κενό",saveAvail:"Αποθήκευση διαθεσιμότητας",saved:"Αποθηκεύτηκε ✓",week:"Εβδομάδα",month:"Μήνας Ιανουάριος 2027",published:"Δημοσιευμένο πρόγραμμα",requestSwap:"Ζητώ αλλαγή",swapTitle:"Αίτημα αλλαγής βάρδιας",chooseColleague:"Διάλεξε συνάδελφο που μπορεί πραγματικά",eligible:"Κατάλληλος/η",reason:"Λόγος (προαιρετικό)",reasonPh:"π.χ. οικογενειακό ραντεβού",sendRequest:"Αποστολή αιτήματος",cancel:"Ακύρωση",duplicate:"Υπάρχει ήδη ανοιχτό αίτημα για αυτή τη βάρδια.",sentReq:"Το αίτημα στάλθηκε ✓",incoming:"Εισερχόμενο αίτημα αλλαγής",accept:"Δέχομαι",decline:"Δεν μπορώ",acceptedWait:"Δέχτηκες. Περιμένει έγκριση προϊσταμένου — πρόγραμμα δεν άλλαξε ακόμη.",declined:"Απορρίφθηκε από συνάδελφο.",waitingColleague:"Περιμένει συνάδελφο",waitingManager:"Περιμένει προϊστάμενο",approved:"Εγκρίθηκε ✓",rejected:"Απορρίφθηκε",approve:"Εγκρίνω",reject:"Απορρίπτω",giver:"Δίνει",receiver:"Παίρνει",hoursBeforeAfter:"Ώρες μήνα πριν → μετά",ruleRole:"Ίδιος ρόλος",ruleOverlap:"Χωρίς επικάλυψη",ruleRest:"Ξεκούραση ≥ 11 ώρες",ruleWeekly:"Εβδομαδιαίες ώρες εντός ορίου",ok:"OK",check:"Έλεγχος",openShift:"Ανοιχτή βάρδια",claim:"Την παίρνω",claimSent:"Αίτημα στάλθηκε στον προϊστάμενο ✓",notif:"Ειδοποιήσεις (προσομοίωση)",history:"Ιστορικό",noNotif:"Καμία ειδοποίηση ακόμη.",teamSchedule:"Πρόγραμμα ομάδας",availOverview:"Διαθεσιμότητα ομάδας — Φεβρουάριος",conflicts:"Μέρες με πολλές αδυναμίες",noConflicts:"Καμία δύσκολη μέρα.",packages:"Πακέτα (υπόθεση demo)",perLocation:"/ μήνα ανά κατάστημα",setup:"Εγκατάσταση 199–499 € · τιμές προσωρινές, όχι προσφορά",basicF:"Πρόγραμμα, διαθεσιμότητα, αλλαγές με έγκριση",plusF:"Basic + ειδοποιήσεις, ανοιχτές βάρδιες, εξαγωγή PDF/CSV",proF:"Plus + πολλά καταστήματα, κανόνες, αναφορές",limits:"Τι δεν κάνει ακόμη",limitsTxt:"Ψεύτικα δεδομένα, ένα κινητό, localStorage. Χωρίς server, συγχρονισμό, πραγματικό push, μισθοδοσία ή νομική συμμόρφωση. Πραγματικό pilot χρειάζεται server και ελέγχους.",reset:"Επαναφορά demo",resetQ:"Να σβηστούν όλα τα δεδομένα demo;",share:"Κοινοποίηση συνδέσμου",install:"Εγκατάσταση",installTxt:"Chrome: ⋮ → Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη. iPhone Safari: Κοινοποίηση → Προσθήκη στην αρχική οθόνη.",copied:"Ο σύνδεσμος αντιγράφηκε ✓",language:"Γλώσσα",sales:"Πωλήσεις",cashier:"Ταμείο",warehouse:"Αποθήκη",location:"Κατάστημα Μόναχο",hours:"ώρες",shift:"Βάρδια",swapReqNotif:"Νέο αίτημα αλλαγής για σένα.",swapAcceptedNotif:"Ο/Η συνάδελφος δέχτηκε. Περιμένει προϊστάμενο.",swapApprovedNotif:"Η αλλαγή εγκρίθηκε. Το πρόγραμμα ενημερώθηκε.",swapRejectedNotif:"Η αλλαγή απορρίφθηκε. Το πρόγραμμα μένει ίδιο.",claimNotif:"Νέο αίτημα για ανοιχτή βάρδια.",availSavedNotif:"Η διαθεσιμότητα Φεβρουαρίου αποθηκεύτηκε.",managerApprovals:"Εγκρίσεις προϊσταμένου",allShifts:"Όλες οι βάρδιες",myShifts:"Οι βάρδιές μου",dayShifts:"Βάρδιες ημέρας",noneDay:"Καμία βάρδια αυτή τη μέρα.",version:"Έκδοση"},
@@ -182,7 +224,7 @@ function viewToday(){
  h+='<section class="card"><h2>'+t("pendingFirst")+"</h2>"+(pend.length?pend.map(reqCard).join(""):'<div class="muted">'+t("nothingPending")+"</div>")+"</section>";
  if(role==="manager"){
   const today=db.shifts.filter(s=>s.date==="2027-01-02");
-  h+='<section class="card"><h2>'+t("teamSchedule")+" · "+fmtD("2027-01-02")+"</h2>"+today.map(s=>shiftCard(s)).join("")
+  h+='<section class="card wide"><h2>'+t("teamSchedule")+" · "+fmtD("2027-01-02")+"</h2>"+today.map(s=>shiftCard(s)).join("")
    +'<button class="btn ghost" onclick="go(\'avail\')">'+t("availOverview")+'</button></section>';
  }else{
   const mine=myShifts(role),today=mine.find(s=>s.date==="2027-01-02"),next=mine.find(s=>s.date>"2027-01-02");
@@ -195,6 +237,28 @@ function viewToday(){
   if(open.length)h+='<section class="card"><h2>'+t("openShift")+"</h2>"+open.map(s=>shiftCard(s)).join("")+"</section>";
  }
  return h;
+}
+
+function managerMatrix(){
+ const base=dt(selDay),off=(base.getDay()+6)%7,mon=new Date(base);mon.setDate(base.getDate()-off);
+ const dates=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
+ let h='<section class="card wide tablet-only"><h2>'+t("teamSchedule")+" · "+t("week")+" "+fmtD(dates[0])+" – "+fmtD(dates[6])+'</h2><div class="matrix-wrap"><table class="matrix"><thead><tr><th>'+t("employee")+"</th>"+dates.map(d=>"<th>"+fmtD(d)+"</th>").join("")+"</tr></thead><tbody>";
+ for(const e of EMP){
+  h+='<tr><td class="emp">'+e.name+"<small>"+t(e.role)+"</small></td>";
+  for(const d of dates){
+   const ss=db.shifts.filter(x=>x.emp===e.id&&x.date===d);
+   h+='<td class="cell'+(ss.length?" has":"")+'">'+(ss.length?ss.map(x=>x.start+"–"+x.end+"<small>"+t(x.role)+"</small>").join(""):"—")+"</td>";
+  }
+  h+="</tr>";
+ }
+ const opens=db.shifts.filter(x=>x.open&&dates.includes(x.date));
+ h+="</tbody></table></div>";
+ if(opens.length)h+='<div class="notif warn">'+t("openShift")+": "+opens.map(x=>fmtD(x.date)+" · "+x.start+"–"+x.end+" · "+t(x.role)).join(" · ")+"</div>";
+ return h+"</section>";
+}
+function managerApprovalsCard(){
+ const list=db.requests.filter(r=>r.status==="pending_manager");
+ return '<section class="card tablet-only"><h2>'+t("managerApprovals")+"</h2>"+(list.length?list.map(reqCard).join(""):'<div class="muted">'+t("nothingPending")+"</div>")+'<button class="btn ghost" onclick="go(\'requests\')">'+t("requests")+"</button></section>";
 }
 function viewSchedule(){
  let h=header()+'<section class="card"><h2>'+t("published")+" — "+t("month")+"</h2>";
@@ -213,7 +277,8 @@ function viewSchedule(){
   const week=myShifts(role).filter(s=>s.date>="2027-01-04"&&s.date<="2027-01-10");
   h+='<section class="card"><h2>'+t("myShifts")+" · "+t("week")+" 4–10</h2>"+week.map(s=>shiftCard(s,{swap:true})).join("")+"</section>";
  }else{
-  h+='<section class="card"><h2>'+t("allShifts")+"</h2><table>"+EMP.map(e=>"<tr><td><b>"+e.name+"</b><br><span class='small'>"+t(e.role)+"</span></td><td>"+myShifts(e.id).length+" "+t("shiftsMonth")+"</td><td>"+monthHours(e.id)+" "+t("hours")+"</td></tr>").join("")+"</table></section>";
+  h+=managerApprovalsCard()+managerMatrix();
+  h+='<section class="card wide"><h2>'+t("allShifts")+"</h2><table>"+EMP.map(e=>"<tr><td><b>"+e.name+"</b><br><span class='small'>"+t(e.role)+"</span></td><td>"+myShifts(e.id).length+" "+t("shiftsMonth")+"</td><td>"+monthHours(e.id)+" "+t("hours")+"</td></tr>").join("")+"</table></section>";
  }
  return h;
 }
@@ -245,7 +310,7 @@ function viewRequests(){
 function viewAvail(){
  let h=header()+'<button class="back" onclick="back()">'+t("back")+"</button>";
  if(role==="manager"){
-  h+='<section class="card"><h2>'+t("availOverview")+'</h2><div class="muted">'+t("deadline")+"</div><table>";
+  h+='<section class="card wide"><h2>'+t("availOverview")+'</h2><div class="muted">'+t("deadline")+"</div><table>";
   for(const e of EMP){const a=db.avail[e.id]||{},c=k=>Object.values(a).filter(v=>v===k).length;
    h+="<tr><td><b>"+e.name+"</b></td><td>★ "+c("preferred")+"</td><td>✓ "+c("available")+"</td><td>~ "+c("preferNot")+"</td><td>✕ "+c("unavailable")+"</td></tr>";}
   h+="</table><h3 style='margin-top:16px'>"+t("conflicts")+"</h3>";
@@ -264,15 +329,17 @@ function viewAvail(){
   h+='<button class="day '+v+'" onclick="cycleAvail(\''+date+'\')">'+d+(v?"<small>"+sym[v]+"</small>":"")+"</button>";}
  h+='</div><div class="legend"><span class="pill good">★ '+t("preferred")+'</span><span class="pill">✓ '+t("available")+'</span><span class="pill warn">~ '+t("preferNot")+'</span><span class="pill bad">✕ '+t("unavailable")+'</span></div>'
  +'<div class="small" style="margin-top:10px">'+t("tapCycle")+'</div><button class="btn primary" onclick="saveAvail()">'+t("saveAvail")+"</button></section>";
+ const cnt=k=>Object.values(a).filter(v=>v===k).length;
+ h+='<section class="card tablet-only"><h2>'+t("availTitle")+'</h2><div class="muted">'+t("deadline")+'</div><div class="kpi" style="grid-template-columns:1fr 1fr"><div><b>★ '+cnt("preferred")+'</b><span>'+t("preferred")+'</span></div><div><b>✓ '+cnt("available")+'</b><span>'+t("available")+'</span></div><div><b>~ '+cnt("preferNot")+'</b><span>'+t("preferNot")+'</span></div><div><b>✕ '+cnt("unavailable")+'</b><span>'+t("unavailable")+'</span></div></div><div class="small" style="margin-top:12px">'+t("tapCycle")+"</div></section>";
  return h;
 }
 function viewSwap(){
  const s=db.shifts.find(x=>x.id===swapShiftId);
- let h=header()+'<button class="back" onclick="back()">'+t("back")+'</button><section class="card"><h2>'+t("swapTitle")+"</h2>";
+ let h=header()+'<button class="back" onclick="back()">'+t("back")+'</button><section class="card center-card"><h2>'+t("swapTitle")+"</h2>";
  if(!s)return h+"</section>";
  h+=shiftCard(s)+'<label>'+t("chooseColleague")+"</label>";
  const cands=EMP.filter(e=>eligible(s,e.id));
- h+=cands.map(e=>'<button class="btn '+(swapTo===e.id?"primary":"ghost")+'" onclick="swapTo=\''+e.id+'\';render()">'+e.name+" · "+t(e.role)+" · "+t("eligible")+" ✓</button>").join("");
+ h+='<div class="cand-grid">'+cands.map(e=>'<button class="btn '+(swapTo===e.id?"primary":"ghost")+'" onclick="swapTo=\''+e.id+'\';render()">'+e.name+" · "+t(e.role)+" · "+t("eligible")+" ✓</button>").join("")+"</div>";
  h+='<label>'+t("reason")+'</label><textarea id="reason" rows="2" placeholder="'+esc(t("reasonPh"))+'"></textarea>'
  +'<button class="btn amber" onclick="sendSwap()">'+t("sendRequest")+'</button><button class="btn ghost" onclick="back()">'+t("cancel")+"</button></section>";
  return h;
@@ -291,7 +358,7 @@ function viewMore(){
  return h;
 }
 function render(){
- document.documentElement.lang=lang;
+ document.documentElement.lang=lang;document.body.dataset.view=view;document.body.dataset.role=role;
  const v={today:viewToday,schedule:viewSchedule,requests:viewRequests,more:viewMore,avail:viewAvail,swap:viewSwap}[view]||viewToday;
  document.getElementById("app").innerHTML=v()+'<footer>SchichtKlar · '+t("version")+" "+VERSION+" · "+t("demo")+"<br>© 2027 Pavlos Michailidis Bacarrat</footer>";
  const pend=pendingForMe().length;
