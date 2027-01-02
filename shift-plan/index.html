@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="el" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0d1512">
+<title>SchichtKlar · ΒάρδιαΚαθαρά</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0d1512;color:#eef5f1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{overflow-x:hidden}
+#app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(118px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.logo{display:flex;gap:11px;align-items:center;min-width:0}
+.logo img{width:46px;height:46px;border-radius:13px;flex:0 0 auto}
+h1{font-size:21px;margin:0;line-height:1.15}
+.sub{color:#9db8ab;font-size:13px;margin-top:3px}
+.badge{display:inline-block;background:#17352a;color:#7ee2b8;border:1px solid #256b50;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.langs{display:flex;gap:5px;flex:0 0 auto}
+.langs button{background:#16241e;color:#cfe3d8;border:1px solid #2a4538;border-radius:999px;padding:7px 9px;font-weight:700;font-size:12px;cursor:pointer}
+.langs button.on{background:#35c48d;color:#06251a;border-color:#35c48d}
+.card{background:#15211c;border:1px solid #243a30;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.card h2{font-size:18px;margin:0 0 8px}
+.card h3{font-size:15px;margin:0 0 6px}
+.muted{color:#9db8ab;font-size:14px;line-height:1.45}
+.small{font-size:12.5px;color:#9db8ab;line-height:1.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.roles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 4px}
+.roles button{background:#15211c;color:#d9eae0;border:1px solid #2a4538;border-radius:16px;padding:12px 6px;font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.3}
+.roles button.on{background:#35c48d;color:#06251a;border-color:#35c48d}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.primary{background:#35c48d;color:#06251a}
+.btn.amber{background:#f2b04e;color:#2b1a02}
+.btn.ghost{background:#1b2c24;color:#e6f2eb;border:1px solid #335244}
+.btn.danger{background:#3a1d1d;color:#ffb4a8;border:1px solid #6e3535}
+.btn:disabled{opacity:.45}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btnrow .btn{margin-top:10px}
+.shift{border:1px solid #2a4538;background:#101b16;border-radius:16px;padding:13px 14px;margin:9px 0}
+.shift.mine{border-color:#35c48d}
+.shift .when{font-weight:800;font-size:15.5px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:#22382e;color:#a9d8c2}
+.pill.warn{background:#3d2c12;color:#f6c87e}.pill.bad{background:#3d1a1a;color:#ffb4a8}.pill.good{background:#123c2a;color:#7ee2b8}
+.steps{margin:8px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px}
+.steps .done{color:#7ee2b8;text-decoration:line-through}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.dow{text-align:center;color:#9db8ab;font-size:11px;font-weight:700;padding:2px 0}
+.day{aspect-ratio:1;border-radius:12px;border:1px solid #2a4538;background:#101b16;color:#e6f2eb;font-weight:700;font-size:14px;cursor:pointer;position:relative;padding:0}
+.day small{display:block;font-size:9px;font-weight:700}
+.day.preferred{background:#14532d;border-color:#35c48d;color:#d9ffe9}
+.day.available{background:#17352a;color:#a9e8cb}
+.day.preferNot{background:#3d2c12;border-color:#8a6420;color:#f6d9a0}
+.day.unavailable{background:#3d1a1a;border-color:#8a3a3a;color:#ffc4ba}
+.day.hasShift::after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#f2b04e}
+.day.sel{outline:2px solid #f2b04e}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:8px 4px;border-bottom:1px solid #22382e;text-align:left;vertical-align:top}
+input,textarea,select{width:100%;background:#0f1a15;color:#eef5f1;border:1px solid #335244;border-radius:13px;padding:12px;font-size:15px;margin-top:8px;font-family:inherit}
+label{font-size:13px;color:#9db8ab;font-weight:700;display:block;margin-top:12px}
+nav.capsule{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 24px));background:rgba(10,18,14,.96);border:1px solid #335244;border-radius:999px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;z-index:50;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+nav.capsule button{background:transparent;border:0;color:#cfe3d8;border-radius:999px;padding:11px 2px;font-weight:800;font-size:13px;cursor:pointer;position:relative}
+nav.capsule button.on{background:#35c48d;color:#06251a}
+nav.capsule .dot{position:absolute;top:5px;right:calc(50% - 24px);background:#f2b04e;color:#2b1a02;border-radius:999px;min-width:19px;height:19px;font-size:11px;line-height:19px;padding:0 5px}
+.back{background:#1b2c24;color:#e6f2eb;border:1px solid #335244;border-radius:999px;padding:9px 15px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:12px}
+.notif{border-left:4px solid #35c48d;background:#101b16;border-radius:12px;padding:11px 13px;margin:9px 0;font-size:14px;line-height:1.45}
+.notif.warn{border-color:#f2b04e}
+.kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.kpi div{background:#101b16;border:1px solid #243a30;border-radius:15px;padding:11px 6px;text-align:center}
+.kpi b{font-size:19px;display:block}.kpi span{font-size:11px;color:#9db8ab}
+.pkg{border:1px solid #2a4538;border-radius:16px;padding:14px;margin:9px 0;background:#101b16}
+.pkg .price{font-size:24px;font-weight:900}
+footer{color:#6f8a7c;font-size:12px;text-align:center;margin-top:22px;line-height:1.6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#e9f7ef;color:#0a2a1d;border-radius:999px;padding:12px 18px;font-weight:800;font-size:14px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:calc(100% - 32px);text-align:center}
+@media(max-width:360px){h1{font-size:18px}.roles button{font-size:12px}.langs button{padding:6px 7px}}
+</style>
+</head>
+<body class="notranslate">
+<div id="app"></div>
+<nav class="capsule" id="capsule"></nav>
+<div id="toast"></div>
+<script>
+"use strict";
+const VERSION="v1";
+const SHARE_URL="https://polarpia-tech.github.io/TaxiBook/shift-plan/?v=1";
+const LS="schichtklar-demo-v1", LS_LANG="schichtklar-lang";
+const I18N={
+el:{app:"ΒάρδιαΚαθαρά",demo:"DEMO · ΠΡΟΣΟΜΟΙΩΣΗ",biz:"Café Nordlicht (ψεύτικη επιχείρηση)",roleSim:"Προσομοίωση ρόλων — άλλαξε ρόλο για να δεις όλη τη ροή",employee:"Υπάλληλος",colleague:"Συνάδελφος",manager:"Προϊστάμενος",today:"Σήμερα",schedule:"Πρόγραμμα",requests:"Αιτήματα",more:"Άλλα",back:"‹ Πίσω",hello:"Γεια σου",nextShift:"Επόμενη βάρδια",todayShift:"Η βάρδιά σου σήμερα",noShiftToday:"Σήμερα δεν δουλεύεις.",pendingFirst:"Εκκρεμότητες πρώτα",nothingPending:"Τίποτα εκκρεμές.",guided:"Δοκίμασε τη ροή σε 3 βήματα",step1:"Anna: ζήτα αλλαγή για Παρ 8 Ιαν 14:00–22:00",step2:"Maria: δέξου το αίτημα",step3:"Προϊστάμενος: έγκρινε — μόνο τότε αλλάζει το πρόγραμμα",hoursMonth:"Ώρες Ιανουαρίου",shiftsMonth:"Βάρδιες",openReq:"Ανοιχτά αιτήματα",availTitle:"Διαθεσιμότητα Φεβρουαρίου 2027",availSub:"Πάτα κάθε μέρα για αλλαγή. Πρόγραμμα Φεβρουαρίου δεν έχει βγει ακόμη.",deadline:"Προθεσμία δήλωσης: 15 Ιαν 2027 · Κατάσταση: ανοιχτή",preferred:"Θέλω",available:"Μπορώ",preferNot:"Καλύτερα όχι",unavailable:"Δεν μπορώ",tapCycle:"Πάτα μέρα: Θέλω → Μπορώ → Καλύτερα όχι → Δεν μπορώ → κενό",saveAvail:"Αποθήκευση διαθεσιμότητας",saved:"Αποθηκεύτηκε ✓",week:"Εβδομάδα",month:"Μήνας Ιανουάριος 2027",published:"Δημοσιευμένο πρόγραμμα",requestSwap:"Ζητώ αλλαγή",swapTitle:"Αίτημα αλλαγής βάρδιας",chooseColleague:"Διάλεξε συνάδελφο που μπορεί πραγματικά",eligible:"Κατάλληλος/η",reason:"Λόγος (προαιρετικό)",reasonPh:"π.χ. οικογενειακό ραντεβού",sendRequest:"Αποστολή αιτήματος",cancel:"Ακύρωση",duplicate:"Υπάρχει ήδη ανοιχτό αίτημα για αυτή τη βάρδια.",sentReq:"Το αίτημα στάλθηκε ✓",incoming:"Εισερχόμενο αίτημα αλλαγής",accept:"Δέχομαι",decline:"Δεν μπορώ",acceptedWait:"Δέχτηκες. Περιμένει έγκριση προϊσταμένου — πρόγραμμα δεν άλλαξε ακόμη.",declined:"Απορρίφθηκε από συνάδελφο.",waitingColleague:"Περιμένει συνάδελφο",waitingManager:"Περιμένει προϊστάμενο",approved:"Εγκρίθηκε ✓",rejected:"Απορρίφθηκε",approve:"Εγκρίνω",reject:"Απορρίπτω",giver:"Δίνει",receiver:"Παίρνει",hoursBeforeAfter:"Ώρες μήνα πριν → μετά",ruleRole:"Ίδιος ρόλος",ruleOverlap:"Χωρίς επικάλυψη",ruleRest:"Ξεκούραση ≥ 11 ώρες",ruleWeekly:"Εβδομαδιαίες ώρες εντός ορίου",ok:"OK",check:"Έλεγχος",openShift:"Ανοιχτή βάρδια",claim:"Την παίρνω",claimSent:"Αίτημα στάλθηκε στον προϊστάμενο ✓",notif:"Ειδοποιήσεις (προσομοίωση)",history:"Ιστορικό",noNotif:"Καμία ειδοποίηση ακόμη.",teamSchedule:"Πρόγραμμα ομάδας",availOverview:"Διαθεσιμότητα ομάδας — Φεβρουάριος",conflicts:"Μέρες με πολλές αδυναμίες",noConflicts:"Καμία δύσκολη μέρα.",packages:"Πακέτα (υπόθεση demo)",perLocation:"/ μήνα ανά κατάστημα",setup:"Εγκατάσταση 199–499 € · τιμές προσωρινές, όχι προσφορά",basicF:"Πρόγραμμα, διαθεσιμότητα, αλλαγές με έγκριση",plusF:"Basic + ειδοποιήσεις, ανοιχτές βάρδιες, εξαγωγή PDF/CSV",proF:"Plus + πολλά καταστήματα, κανόνες, αναφορές",limits:"Τι δεν κάνει ακόμη",limitsTxt:"Ψεύτικα δεδομένα, ένα κινητό, localStorage. Χωρίς server, συγχρονισμό, πραγματικό push, μισθοδοσία ή νομική συμμόρφωση. Πραγματικό pilot χρειάζεται server και ελέγχους.",reset:"Επαναφορά demo",resetQ:"Να σβηστούν όλα τα δεδομένα demo;",share:"Κοινοποίηση συνδέσμου",install:"Εγκατάσταση",installTxt:"Chrome: ⋮ → Εγκατάσταση εφαρμογής / Προσθήκη στην αρχική οθόνη. iPhone Safari: Κοινοποίηση → Προσθήκη στην αρχική οθόνη.",copied:"Ο σύνδεσμος αντιγράφηκε ✓",language:"Γλώσσα",sales:"Πωλήσεις",cashier:"Ταμείο",warehouse:"Αποθήκη",location:"Κατάστημα Μόναχο",hours:"ώρες",shift:"Βάρδια",swapReqNotif:"Νέο αίτημα αλλαγής για σένα.",swapAcceptedNotif:"Ο/Η συνάδελφος δέχτηκε. Περιμένει προϊστάμενο.",swapApprovedNotif:"Η αλλαγή εγκρίθηκε. Το πρόγραμμα ενημερώθηκε.",swapRejectedNotif:"Η αλλαγή απορρίφθηκε. Το πρόγραμμα μένει ίδιο.",claimNotif:"Νέο αίτημα για ανοιχτή βάρδια.",availSavedNotif:"Η διαθεσιμότητα Φεβρουαρίου αποθηκεύτηκε.",managerApprovals:"Εγκρίσεις προϊσταμένου",allShifts:"Όλες οι βάρδιες",myShifts:"Οι βάρδιές μου",dayShifts:"Βάρδιες ημέρας",noneDay:"Καμία βάρδια αυτή τη μέρα.",version:"Έκδοση"},
+de:{app:"SchichtKlar",demo:"DEMO · SIMULATION",biz:"Café Nordlicht (fiktiver Betrieb)",roleSim:"Rollen-Simulation — wechsle die Rolle für den ganzen Ablauf",employee:"Mitarbeiterin",colleague:"Kollegin",manager:"Vorgesetzter",today:"Heute",schedule:"Plan",requests:"Anfragen",more:"Mehr",back:"‹ Zurück",hello:"Hallo",nextShift:"Nächste Schicht",todayShift:"Deine Schicht heute",noShiftToday:"Heute hast du frei.",pendingFirst:"Offene Punkte zuerst",nothingPending:"Nichts offen.",guided:"Ablauf in 3 Schritten testen",step1:"Anna: Tausch für Fr 8. Jan 14:00–22:00 anfragen",step2:"Maria: Anfrage annehmen",step3:"Vorgesetzter: genehmigen — erst dann ändert sich der Plan",hoursMonth:"Stunden Januar",shiftsMonth:"Schichten",openReq:"Offene Anfragen",availTitle:"Verfügbarkeit Februar 2027",availSub:"Tippe jeden Tag zum Ändern. Der Februar-Plan ist noch nicht veröffentlicht.",deadline:"Meldefrist: 15. Jan 2027 · Status: offen",preferred:"Wunsch",available:"Kann",preferNot:"Lieber nicht",unavailable:"Kann nicht",tapCycle:"Tag tippen: Wunsch → Kann → Lieber nicht → Kann nicht → leer",saveAvail:"Verfügbarkeit speichern",saved:"Gespeichert ✓",week:"Woche",month:"Monat Januar 2027",published:"Veröffentlichter Plan",requestSwap:"Tausch anfragen",swapTitle:"Schichttausch anfragen",chooseColleague:"Wähle eine Kollegin, die wirklich kann",eligible:"Geeignet",reason:"Grund (optional)",reasonPh:"z. B. Familientermin",sendRequest:"Anfrage senden",cancel:"Abbrechen",duplicate:"Für diese Schicht gibt es schon eine offene Anfrage.",sentReq:"Anfrage gesendet ✓",incoming:"Eingehende Tauschanfrage",accept:"Annehmen",decline:"Kann nicht",acceptedWait:"Angenommen. Wartet auf Vorgesetzten — Plan noch unverändert.",declined:"Von Kollegin abgelehnt.",waitingColleague:"Wartet auf Kollegin",waitingManager:"Wartet auf Vorgesetzten",approved:"Genehmigt ✓",rejected:"Abgelehnt",approve:"Genehmigen",reject:"Ablehnen",giver:"Gibt ab",receiver:"Übernimmt",hoursBeforeAfter:"Monatsstunden vorher → nachher",ruleRole:"Gleiche Rolle",ruleOverlap:"Keine Überschneidung",ruleRest:"Ruhezeit ≥ 11 Stunden",ruleWeekly:"Wochenstunden im Limit",ok:"OK",check:"Prüfen",openShift:"Offene Schicht",claim:"Übernehmen",claimSent:"Anfrage an Vorgesetzten gesendet ✓",notif:"Benachrichtigungen (Simulation)",history:"Verlauf",noNotif:"Noch keine Benachrichtigungen.",teamSchedule:"Teamplan",availOverview:"Team-Verfügbarkeit — Februar",conflicts:"Tage mit vielen Ausfällen",noConflicts:"Kein schwieriger Tag.",packages:"Pakete (Demo-Annahme)",perLocation:"/ Monat pro Standort",setup:"Einrichtung 199–499 € · Preise vorläufig, kein Angebot",basicF:"Plan, Verfügbarkeit, Tausch mit Genehmigung",plusF:"Basic + Benachrichtigungen, offene Schichten, PDF/CSV-Export",proF:"Plus + mehrere Standorte, Regeln, Berichte",limits:"Was es noch nicht kann",limitsTxt:"Fiktive Daten, ein Handy, localStorage. Kein Server, keine Synchronisierung, kein echtes Push, keine Lohnabrechnung oder Rechtskonformität. Ein echtes Pilotprojekt braucht Server und Prüfungen.",reset:"Demo zurücksetzen",resetQ:"Alle Demo-Daten löschen?",share:"Link teilen",install:"Installieren",installTxt:"Chrome: ⋮ → App installieren / Zum Startbildschirm. iPhone Safari: Teilen → Zum Home-Bildschirm.",copied:"Link kopiert ✓",language:"Sprache",sales:"Verkauf",cashier:"Kasse",warehouse:"Lager",location:"Standort München",hours:"Std.",shift:"Schicht",swapReqNotif:"Neue Tauschanfrage für dich.",swapAcceptedNotif:"Kollegin hat angenommen. Wartet auf Vorgesetzten.",swapApprovedNotif:"Tausch genehmigt. Plan aktualisiert.",swapRejectedNotif:"Tausch abgelehnt. Plan bleibt gleich.",claimNotif:"Neue Anfrage für offene Schicht.",availSavedNotif:"Februar-Verfügbarkeit gespeichert.",managerApprovals:"Genehmigungen",allShifts:"Alle Schichten",myShifts:"Meine Schichten",dayShifts:"Schichten am Tag",noneDay:"Keine Schicht an diesem Tag.",version:"Version"},
+en:{app:"SchichtKlar",demo:"DEMO · SIMULATION",biz:"Café Nordlicht (fake business)",roleSim:"Role simulation — switch role to see the full flow",employee:"Employee",colleague:"Colleague",manager:"Manager",today:"Today",schedule:"Schedule",requests:"Requests",more:"More",back:"‹ Back",hello:"Hello",nextShift:"Next shift",todayShift:"Your shift today",noShiftToday:"You are off today.",pendingFirst:"Pending first",nothingPending:"Nothing pending.",guided:"Test the flow in 3 steps",step1:"Anna: request swap for Fri 8 Jan 14:00–22:00",step2:"Maria: accept the request",step3:"Manager: approve — only then the schedule changes",hoursMonth:"January hours",shiftsMonth:"Shifts",openReq:"Open requests",availTitle:"February 2027 availability",availSub:"Tap each day to change. February schedule is not published yet.",deadline:"Deadline: 15 Jan 2027 · Status: open",preferred:"Prefer",available:"Available",preferNot:"Prefer not",unavailable:"Unavailable",tapCycle:"Tap day: Prefer → Available → Prefer not → Unavailable → clear",saveAvail:"Save availability",saved:"Saved ✓",week:"Week",month:"Month January 2027",published:"Published schedule",requestSwap:"Request swap",swapTitle:"Request shift swap",chooseColleague:"Choose a colleague who can really take it",eligible:"Eligible",reason:"Reason (optional)",reasonPh:"e.g. family appointment",sendRequest:"Send request",cancel:"Cancel",duplicate:"An open request already exists for this shift.",sentReq:"Request sent ✓",incoming:"Incoming swap request",accept:"Accept",decline:"Can't",acceptedWait:"Accepted. Waiting for manager — schedule not changed yet.",declined:"Declined by colleague.",waitingColleague:"Waiting for colleague",waitingManager:"Waiting for manager",approved:"Approved ✓",rejected:"Rejected",approve:"Approve",reject:"Reject",giver:"Gives",receiver:"Takes",hoursBeforeAfter:"Month hours before → after",ruleRole:"Same role",ruleOverlap:"No overlap",ruleRest:"Rest ≥ 11 hours",ruleWeekly:"Weekly hours within limit",ok:"OK",check:"Check",openShift:"Open shift",claim:"Take it",claimSent:"Request sent to manager ✓",notif:"Notifications (simulation)",history:"History",noNotif:"No notifications yet.",teamSchedule:"Team schedule",availOverview:"Team availability — February",conflicts:"Days with many unavailable",noConflicts:"No difficult day.",packages:"Packages (demo hypothesis)",perLocation:"/ month per location",setup:"Setup €199–499 · provisional prices, not an offer",basicF:"Schedule, availability, swaps with approval",plusF:"Basic + notifications, open shifts, PDF/CSV export",proF:"Plus + multiple locations, rules, reports",limits:"What it cannot do yet",limitsTxt:"Fake data, one phone, localStorage. No server, sync, real push, payroll or legal compliance. A real pilot needs a server and checks.",reset:"Reset demo",resetQ:"Delete all demo data?",share:"Share link",install:"Install",installTxt:"Chrome: ⋮ → Install app / Add to Home screen. iPhone Safari: Share → Add to Home Screen.",copied:"Link copied ✓",language:"Language",sales:"Sales",cashier:"Cashier",warehouse:"Warehouse",location:"Munich location",hours:"hours",shift:"Shift",swapReqNotif:"New swap request for you.",swapAcceptedNotif:"Colleague accepted. Waiting for manager.",swapApprovedNotif:"Swap approved. Schedule updated.",swapRejectedNotif:"Swap rejected. Schedule unchanged.",claimNotif:"New request for an open shift.",availSavedNotif:"February availability saved.",managerApprovals:"Manager approvals",allShifts:"All shifts",myShifts:"My shifts",dayShifts:"Shifts that day",noneDay:"No shift that day.",version:"Version"},
+ru:{app:"SchichtKlar",demo:"ДЕМО · СИМУЛЯЦИЯ",biz:"Café Nordlicht (вымышленная фирма)",roleSim:"Симуляция ролей — переключайте роль для полного сценария",employee:"Сотрудник",colleague:"Коллега",manager:"Руководитель",today:"Сегодня",schedule:"График",requests:"Запросы",more:"Ещё",back:"‹ Назад",hello:"Здравствуйте",nextShift:"Следующая смена",todayShift:"Ваша смена сегодня",noShiftToday:"Сегодня у вас выходной.",pendingFirst:"Сначала ожидающие",nothingPending:"Ничего не ожидает.",guided:"Проверка сценария в 3 шага",step1:"Anna: запрос обмена на пт 8 янв 14:00–22:00",step2:"Maria: принять запрос",step3:"Руководитель: одобрить — только тогда график изменится",hoursMonth:"Часы января",shiftsMonth:"Смены",openReq:"Открытые запросы",availTitle:"Доступность на февраль 2027",availSub:"Нажимайте день для изменения. График февраля ещё не опубликован.",deadline:"Срок: 15 янв 2027 · Статус: открыто",preferred:"Хочу",available:"Могу",preferNot:"Лучше нет",unavailable:"Не могу",tapCycle:"День: Хочу → Могу → Лучше нет → Не могу → пусто",saveAvail:"Сохранить доступность",saved:"Сохранено ✓",week:"Неделя",month:"Месяц январь 2027",published:"Опубликованный график",requestSwap:"Запросить обмен",swapTitle:"Запрос обмена сменой",chooseColleague:"Выберите коллегу, который реально может",eligible:"Подходит",reason:"Причина (необязательно)",reasonPh:"напр. семейная встреча",sendRequest:"Отправить запрос",cancel:"Отмена",duplicate:"Для этой смены уже есть открытый запрос.",sentReq:"Запрос отправлен ✓",incoming:"Входящий запрос обмена",accept:"Принять",decline:"Не могу",acceptedWait:"Принято. Ожидает руководителя — график ещё не изменён.",declined:"Коллега отклонил.",waitingColleague:"Ожидает коллегу",waitingManager:"Ожидает руководителя",approved:"Одобрено ✓",rejected:"Отклонено",approve:"Одобрить",reject:"Отклонить",giver:"Отдаёт",receiver:"Берёт",hoursBeforeAfter:"Часы месяца до → после",ruleRole:"Та же роль",ruleOverlap:"Без пересечений",ruleRest:"Отдых ≥ 11 часов",ruleWeekly:"Недельные часы в норме",ok:"OK",check:"Проверка",openShift:"Открытая смена",claim:"Взять",claimSent:"Запрос руководителю отправлен ✓",notif:"Уведомления (симуляция)",history:"История",noNotif:"Уведомлений пока нет.",teamSchedule:"График команды",availOverview:"Доступность команды — февраль",conflicts:"Дни со многими недоступными",noConflicts:"Сложных дней нет.",packages:"Пакеты (гипотеза демо)",perLocation:"/ месяц за точку",setup:"Установка 199–499 € · цены предварительные, не предложение",basicF:"График, доступность, обмен с одобрением",plusF:"Basic + уведомления, открытые смены, экспорт PDF/CSV",proF:"Plus + несколько точек, правила, отчёты",limits:"Чего пока нет",limitsTxt:"Вымышленные данные, один телефон, localStorage. Без сервера, синхронизации, реального push, зарплаты и юридического соответствия. Реальному пилоту нужны сервер и проверки.",reset:"Сбросить демо",resetQ:"Удалить все данные демо?",share:"Поделиться ссылкой",install:"Установка",installTxt:"Chrome: ⋮ → Установить приложение. iPhone Safari: Поделиться → На экран Домой.",copied:"Ссылка скопирована ✓",language:"Язык",sales:"Продажи",cashier:"Касса",warehouse:"Склад",location:"Точка Мюнхен",hours:"часов",shift:"Смена",swapReqNotif:"Новый запрос обмена для вас.",swapAcceptedNotif:"Коллега принял. Ожидает руководителя.",swapApprovedNotif:"Обмен одобрен. График обновлён.",swapRejectedNotif:"Обмен отклонён. График без изменений.",claimNotif:"Новый запрос на открытую смену.",availSavedNotif:"Доступность на февраль сохранена.",managerApprovals:"Одобрения руководителя",allShifts:"Все смены",myShifts:"Мои смены",dayShifts:"Смены дня",noneDay:"В этот день смен нет.",version:"Версия"}
+};
+const EMP=[
+{id:"anna",name:"Anna",role:"sales"},{id:"maria",name:"Maria",role:"sales"},
+{id:"elena",name:"Elena",role:"sales"},{id:"sofia",name:"Sofia",role:"sales"},
+{id:"lena",name:"Lena",role:"sales"},{id:"nikos",name:"Nikos",role:"warehouse"},
+{id:"jonas",name:"Jonas",role:"cashier"},{id:"omar",name:"Omar",role:"warehouse"}];
+function seed(){
+ const S=[];let n=0;const add=(emp,d,s,e)=>S.push({id:"s"+(++n),emp,date:"2027-01-"+String(d).padStart(2,"0"),start:s,end:e,role:EMP.find(x=>x.id===emp).role});
+ add("anna",2,"08:00","16:00");add("anna",4,"08:00","16:00");add("anna",6,"14:00","22:00");
+ add("anna",8,"14:00","22:00");add("anna",11,"08:00","16:00");add("anna",13,"14:00","22:00");
+ add("anna",15,"08:00","16:00");add("anna",18,"14:00","22:00");add("anna",20,"08:00","16:00");add("anna",22,"14:00","22:00");
+ add("maria",2,"14:00","22:00");add("maria",5,"08:00","16:00");add("maria",7,"08:00","16:00");
+ add("maria",10,"08:00","16:00");add("maria",12,"14:00","22:00");add("maria",14,"08:00","16:00");add("maria",19,"08:00","16:00");add("maria",21,"14:00","22:00");
+ add("elena",8,"14:00","22:00");add("elena",4,"14:00","22:00");add("elena",12,"08:00","16:00");
+ add("sofia",8,"06:00","14:00");add("sofia",5,"14:00","22:00");add("sofia",15,"14:00","22:00");
+ add("lena",6,"08:00","16:00");add("lena",13,"08:00","16:00");add("lena",20,"14:00","22:00");
+ add("nikos",2,"06:00","14:00");add("nikos",8,"06:00","14:00");add("nikos",11,"06:00","14:00");
+ add("jonas",2,"09:00","17:00");add("jonas",8,"09:00","17:00");add("jonas",14,"09:00","17:00");
+ add("omar",4,"14:00","22:00");add("omar",12,"14:00","22:00");add("omar",19,"06:00","14:00");
+ S.push({id:"open1",emp:null,date:"2027-01-12",start:"08:00",end:"16:00",role:"sales",open:true});
+ const avail={anna:{"2027-02-06":"unavailable","2027-02-13":"preferred"},maria:{"2027-02-20":"unavailable"},
+ elena:{"2027-02-06":"unavailable","2027-02-07":"unavailable"},sofia:{"2027-02-06":"preferNot"},
+ lena:{"2027-02-06":"unavailable"},nikos:{"2027-02-14":"preferred"},jonas:{},omar:{"2027-02-06":"unavailable"}};
+ return {shifts:S,requests:[],avail,notifs:[],seq:1};
+}
+let lang=localStorage.getItem(LS_LANG)||"el"; if(!I18N[lang])lang="el";
+let db; try{db=JSON.parse(localStorage.getItem(LS))||seed()}catch(e){db=seed()}
+let role="anna"; // anna | maria | manager
+let view="today", stack=[], selDay="2027-01-08", swapShiftId=null, swapTo="maria", deferredPrompt=null;
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.el[k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const emp=id=>EMP.find(e=>e.id===id);
+const save=()=>localStorage.setItem(LS,JSON.stringify(db));
+const dt=(date)=>new Date(date+"T12:00:00");
+const fmtD=date=>new Intl.DateTimeFormat(lang==="el"?"el-GR":lang==="de"?"de-DE":lang==="ru"?"ru-RU":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(dt(date));
+const hrs=s=>(parseInt(s.end)-parseInt(s.start))+((parseInt(s.end.slice(3))-parseInt(s.start.slice(3)))/60);
+const myShifts=id=>db.shifts.filter(s=>s.emp===id).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+const monthHours=id=>myShifts(id).reduce((a,s)=>a+hrs(s),0);
+function weekHours(id,date){const d=dt(date),day=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-day);
+ return myShifts(id).filter(s=>{const x=dt(s.date);return x>=mon&&x<new Date(mon.getTime()+7*864e5)}).reduce((a,s)=>a+hrs(s),0)}
+function eligible(shift,candId){
+ const c=emp(candId); if(!c||c.role!==shift.role||candId===shift.emp)return false;
+ const st=new Date(shift.date+"T"+shift.start),en=new Date(shift.date+"T"+shift.end);
+ for(const s of db.shifts.filter(x=>x.emp===candId)){
+  const a=new Date(s.date+"T"+s.start),b=new Date(s.date+"T"+s.end);
+  if(a<en&&st<b)return false;
+  const gap=a>=en?(a-en)/36e5:(st-b)/36e5; if(gap<11)return false;
+ }
+ return weekHours(candId,shift.date)+hrs(shift)<=48;
+}
+function notify(to,key,warn){db.notifs.unshift({id:db.seq++,to,key,warn:!!warn,at:"2027-01-02"})}
+function toast(msg){const el=document.getElementById("toast");el.innerHTML='<div class="toast">'+esc(msg)+"</div>";setTimeout(()=>el.innerHTML="",2600)}
+function go(v,push=true){if(push&&view!==v)stack.push(view);view=v;render();window.scrollTo(0,0)}
+function back(){view=stack.pop()||"today";render();window.scrollTo(0,0)}
+window.addEventListener("popstate",()=>{if(stack.length){back()}else{history.pushState(null,"",location.href)}});
+history.pushState(null,"",location.href);
+function statusPill(r){
+ const m={pending_colleague:["waitingColleague","warn"],pending_manager:["waitingManager","warn"],approved:["approved","good"],declined:["declined","bad"],rejected:["rejected","bad"]};
+ const x=m[r.status]||["waitingManager","warn"];return '<span class="pill '+x[1]+'">'+t(x[0])+"</span>";
+}
+function shiftCard(s,opts={}){
+ const who=s.emp?emp(s.emp).name:t("openShift");
+ const mine=role!=="manager"&&s.emp===role;
+ let btn="";
+ if(opts.swap&&mine&&s.date>="2027-01-03")btn='<button class="btn amber" onclick="openSwap(\''+s.id+'\')">'+t("requestSwap")+"</button>";
+ if(s.open&&role!=="manager")btn='<button class="btn primary" onclick="claimOpen(\''+s.id+'\')">'+t("claim")+"</button>";
+ return '<div class="shift'+(mine?" mine":"")+'"><div class="row"><span class="when">'+fmtD(s.date)+" · "+s.start+"–"+s.end+'</span><span class="pill">'+t(s.role)+'</span></div><div class="muted">'+esc(who)+" · "+t("location")+" · "+hrs(s)+" "+t("hours")+"</div>"+btn+"</div>";
+}
+function pendingForMe(){
+ if(role==="manager")return db.requests.filter(r=>r.status==="pending_manager");
+ return db.requests.filter(r=>(r.to===role&&r.status==="pending_colleague")||(r.from===role&&["pending_colleague","pending_manager"].includes(r.status)));
+}
+function header(){
+ const langs=["de","el","ru","en"].map(l=>'<button class="'+(lang===l?"on":"")+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+"</button>").join("");
+ const roles=[["anna","Anna · "+t("employee")],["maria","Maria · "+t("colleague")],["manager",t("manager")]]
+  .map(r=>'<button class="'+(role===r[0]?"on":"")+'" onclick="setRole(\''+r[0]+'\')">'+esc(r[1])+"</button>").join("");
+ return '<header class="top"><div class="logo"><img src="icon.svg" alt=""><div><h1>'+t("app")+' <span class="badge">'+VERSION+'</span></h1><div class="sub">'+t("biz")+'</div><div style="margin-top:5px"><span class="badge">'+t("demo")+'</span></div></div></div><div class="langs">'+langs+'</div></header>'
+ +'<div class="small" style="margin-top:14px">'+t("roleSim")+'</div><div class="roles">'+roles+"</div>";
+}
+function guided(){
+ const r=db.requests.find(x=>x.type==="swap"&&x.from==="anna");
+ const d1=!!r,d2=r&&["pending_manager","approved"].includes(r.status),d3=r&&r.status==="approved";
+ return '<section class="card"><h2>'+t("guided")+'</h2><ol class="steps"><li class="'+(d1?"done":"")+'">'+t("step1")+'</li><li class="'+(d2?"done":"")+'">'+t("step2")+'</li><li class="'+(d3?"done":"")+'">'+t("step3")+"</li></ol></section>";
+}
+function viewToday(){
+ let h=header()+guided();
+ const pend=pendingForMe();
+ h+='<section class="card"><h2>'+t("pendingFirst")+"</h2>"+(pend.length?pend.map(reqCard).join(""):'<div class="muted">'+t("nothingPending")+"</div>")+"</section>";
+ if(role==="manager"){
+  const today=db.shifts.filter(s=>s.date==="2027-01-02");
+  h+='<section class="card"><h2>'+t("teamSchedule")+" · "+fmtD("2027-01-02")+"</h2>"+today.map(s=>shiftCard(s)).join("")
+   +'<button class="btn ghost" onclick="go(\'avail\')">'+t("availOverview")+'</button></section>';
+ }else{
+  const mine=myShifts(role),today=mine.find(s=>s.date==="2027-01-02"),next=mine.find(s=>s.date>"2027-01-02");
+  h+='<section class="card"><h2>'+t("hello")+", "+emp(role).name+"</h2>"
+   +(today?'<div class="muted">'+t("todayShift")+"</div>"+shiftCard(today,{swap:true}):'<div class="muted">'+t("noShiftToday")+"</div>")
+   +(next?'<h3 style="margin-top:14px">'+t("nextShift")+"</h3>"+shiftCard(next,{swap:true}):"")
+   +'<div class="kpi"><div><b>'+monthHours(role)+'</b><span>'+t("hoursMonth")+'</span></div><div><b>'+mine.length+'</b><span>'+t("shiftsMonth")+'</span></div><div><b>'+pend.length+'</b><span>'+t("openReq")+"</span></div></div>"
+   +'<button class="btn primary" onclick="go(\'avail\')">'+t("availTitle")+"</button></section>";
+  const open=db.shifts.filter(s=>s.open);
+  if(open.length)h+='<section class="card"><h2>'+t("openShift")+"</h2>"+open.map(s=>shiftCard(s)).join("")+"</section>";
+ }
+ return h;
+}
+function viewSchedule(){
+ let h=header()+'<section class="card"><h2>'+t("published")+" — "+t("month")+"</h2>";
+ // month grid Jan 2027, Jan 1 = Friday
+ const dow=[...Array(7)].map((_,i)=>new Intl.DateTimeFormat(lang==="el"?"el-GR":lang==="de"?"de-DE":lang==="ru"?"ru-RU":"en-GB",{weekday:"narrow"}).format(new Date(2027,0,4+i)));
+ h+='<div class="grid7">'+dow.map(d=>'<div class="dow">'+d+"</div>").join("");
+ for(let i=0;i<4;i++)h+="<div></div>";
+ for(let d=1;d<=31;d++){const date="2027-01-"+String(d).padStart(2,"0");
+  const has=role==="manager"?db.shifts.some(s=>s.date===date):db.shifts.some(s=>s.date===date&&s.emp===role);
+  h+='<button class="day'+(has?" hasShift":"")+(selDay===date?" sel":"")+'" onclick="selDay=\''+date+'\';render()">'+d+"</button>";}
+ h+='</div><h3 style="margin-top:16px">'+t("dayShifts")+" · "+fmtD(selDay)+"</h3>";
+ const day=db.shifts.filter(s=>s.date===selDay&&(role==="manager"||s.emp===role||s.open)).sort((a,b)=>a.start.localeCompare(b.start));
+ h+=day.length?day.map(s=>shiftCard(s,{swap:true})).join(""):'<div class="muted">'+t("noneDay")+"</div>";
+ h+="</section>";
+ if(role!=="manager"){
+  const week=myShifts(role).filter(s=>s.date>="2027-01-04"&&s.date<="2027-01-10");
+  h+='<section class="card"><h2>'+t("myShifts")+" · "+t("week")+" 4–10</h2>"+week.map(s=>shiftCard(s,{swap:true})).join("")+"</section>";
+ }else{
+  h+='<section class="card"><h2>'+t("allShifts")+"</h2><table>"+EMP.map(e=>"<tr><td><b>"+e.name+"</b><br><span class='small'>"+t(e.role)+"</span></td><td>"+myShifts(e.id).length+" "+t("shiftsMonth")+"</td><td>"+monthHours(e.id)+" "+t("hours")+"</td></tr>").join("")+"</table></section>";
+ }
+ return h;
+}
+function reqCard(r){
+ const s=db.shifts.find(x=>x.id===r.shiftId); if(!s)return "";
+ let h='<div class="shift"><div class="row"><span class="when">'+fmtD(s.date)+" · "+s.start+"–"+s.end+"</span>"+statusPill(r)+"</div>"
+ +'<div class="muted">'+(r.type==="claim"?t("openShift")+" → <b>"+esc(emp(r.to)?.name||"—")+"</b>":t("giver")+": <b>"+esc(emp(r.from)?.name||"—")+"</b> → "+t("receiver")+": <b>"+esc(emp(r.to)?.name||"—")+"</b>")+" · "+t(s.role)+"</div>"
+ +(r.reason?'<div class="small">“'+esc(r.reason)+'”</div>':"");
+ if(r.type==="swap"&&role===r.to&&r.status==="pending_colleague")
+  h+='<div class="btnrow"><button class="btn primary" onclick="colleagueAct(\''+r.id+'\',true)">'+t("accept")+'</button><button class="btn danger" onclick="colleagueAct(\''+r.id+'\',false)">'+t("decline")+"</button></div>";
+ if(role==="manager"&&r.status==="pending_manager"){
+  const sh=hrs(s),fromH=monthHours(r.from),toH=monthHours(r.to);
+  const rules=[[t("ruleRole"),emp(r.from).role===emp(r.to).role||r.type==="claim"],[t("ruleOverlap"),true],[t("ruleRest"),true],[t("ruleWeekly"),weekHours(r.to,s.date)+sh<=48]];
+  h+='<div class="small" style="margin-top:8px">'+t("hoursBeforeAfter")+": "+(r.type==="claim"?emp(r.to).name+" "+toH+" → "+(toH+sh):emp(r.from).name+" "+fromH+" → "+(fromH-sh)+" · "+emp(r.to).name+" "+toH+" → "+(toH+sh))+"</div>"
+   +rules.map(x=>'<div class="row" style="margin-top:5px"><span>'+x[0]+'</span><span class="pill '+(x[1]?"good":"bad")+'">'+(x[1]?t("ok"):t("check"))+"</span></div>").join("")
+   +'<div class="btnrow"><button class="btn primary" onclick="managerAct(\''+r.id+'\',true)">'+t("approve")+'</button><button class="btn danger" onclick="managerAct(\''+r.id+'\',false)">'+t("reject")+"</button></div>";
+ }
+ return h+"</div>";
+}
+function viewRequests(){
+ let h=header()+'<section class="card"><h2>'+(role==="manager"?t("managerApprovals"):t("requests"))+"</h2>";
+ const list=[...db.requests].reverse();
+ h+=list.length?list.map(reqCard).join(""):'<div class="muted">'+t("nothingPending")+"</div>";
+ h+='</section><section class="card"><h2>'+t("notif")+"</h2>";
+ const mine=db.notifs.filter(n=>n.to===role||(role==="manager"&&n.to==="manager"));
+ h+=mine.length?mine.map(n=>'<div class="notif'+(n.warn?" warn":"")+'">'+t(n.key)+"</div>").join(""):'<div class="muted">'+t("noNotif")+"</div>";
+ return h+"</section>";
+}
+function viewAvail(){
+ let h=header()+'<button class="back" onclick="back()">'+t("back")+"</button>";
+ if(role==="manager"){
+  h+='<section class="card"><h2>'+t("availOverview")+'</h2><div class="muted">'+t("deadline")+"</div><table>";
+  for(const e of EMP){const a=db.avail[e.id]||{},c=k=>Object.values(a).filter(v=>v===k).length;
+   h+="<tr><td><b>"+e.name+"</b></td><td>★ "+c("preferred")+"</td><td>✓ "+c("available")+"</td><td>~ "+c("preferNot")+"</td><td>✕ "+c("unavailable")+"</td></tr>";}
+  h+="</table><h3 style='margin-top:16px'>"+t("conflicts")+"</h3>";
+  const conf=[];for(let d=1;d<=28;d++){const date="2027-02-"+String(d).padStart(2,"0");
+   const n=EMP.filter(e=>(db.avail[e.id]||{})[date]==="unavailable").length;if(n>=3)conf.push(fmtD(date)+" · ✕ "+n);}
+  h+=conf.length?conf.map(c=>'<div class="notif warn">'+c+"</div>").join(""):'<div class="muted">'+t("noConflicts")+"</div>";
+  return h+"</section>";
+ }
+ const a=db.avail[role]||{};
+ const sym={preferred:"★",available:"✓",preferNot:"~",unavailable:"✕"};
+ h+='<section class="card"><h2>'+t("availTitle")+'</h2><div class="muted">'+t("availSub")+'</div><div class="small" style="margin-top:6px">'+t("deadline")+"</div>";
+ const dow=[...Array(7)].map((_,i)=>new Intl.DateTimeFormat(lang==="el"?"el-GR":lang==="de"?"de-DE":lang==="ru"?"ru-RU":"en-GB",{weekday:"narrow"}).format(new Date(2027,0,4+i)));
+ h+='<div class="grid7">'+dow.map(d=>'<div class="dow">'+d+"</div>").join("");
+ for(let i=0;i<0;i++)h+="<div></div>"; // 1 Feb 2027 = Monday
+ for(let d=1;d<=28;d++){const date="2027-02-"+String(d).padStart(2,"0"),v=a[date]||"";
+  h+='<button class="day '+v+'" onclick="cycleAvail(\''+date+'\')">'+d+(v?"<small>"+sym[v]+"</small>":"")+"</button>";}
+ h+='</div><div class="legend"><span class="pill good">★ '+t("preferred")+'</span><span class="pill">✓ '+t("available")+'</span><span class="pill warn">~ '+t("preferNot")+'</span><span class="pill bad">✕ '+t("unavailable")+'</span></div>'
+ +'<div class="small" style="margin-top:10px">'+t("tapCycle")+'</div><button class="btn primary" onclick="saveAvail()">'+t("saveAvail")+"</button></section>";
+ return h;
+}
+function viewSwap(){
+ const s=db.shifts.find(x=>x.id===swapShiftId);
+ let h=header()+'<button class="back" onclick="back()">'+t("back")+'</button><section class="card"><h2>'+t("swapTitle")+"</h2>";
+ if(!s)return h+"</section>";
+ h+=shiftCard(s)+'<label>'+t("chooseColleague")+"</label>";
+ const cands=EMP.filter(e=>eligible(s,e.id));
+ h+=cands.map(e=>'<button class="btn '+(swapTo===e.id?"primary":"ghost")+'" onclick="swapTo=\''+e.id+'\';render()">'+e.name+" · "+t(e.role)+" · "+t("eligible")+" ✓</button>").join("");
+ h+='<label>'+t("reason")+'</label><textarea id="reason" rows="2" placeholder="'+esc(t("reasonPh"))+'"></textarea>'
+ +'<button class="btn amber" onclick="sendSwap()">'+t("sendRequest")+'</button><button class="btn ghost" onclick="back()">'+t("cancel")+"</button></section>";
+ return h;
+}
+function viewMore(){
+ let h=header()+'<section class="card"><h2>'+t("language")+'</h2><div class="roles" style="grid-template-columns:repeat(4,1fr)">'
+  +["de","el","ru","en"].map(l=>'<button class="'+(lang===l?"on":"")+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+"</button>").join("")+"</div></section>";
+ h+='<section class="card"><h2>'+t("packages")+"</h2>"
+  +[["Basic","29",t("basicF")],["Plus","49",t("plusF")],["Pro","99",t("proF")]].map(p=>'<div class="pkg"><div class="row"><b>'+p[0]+'</b><span class="price">'+p[1]+" €</span></div><div class='small'>"+t("perLocation")+"</div><div class='muted'>"+p[2]+"</div></div>").join("")
+  +'<div class="small">'+t("setup")+"</div></section>";
+ h+='<section class="card"><h2>'+t("install")+'</h2><div class="muted">'+t("installTxt")+'</div>'
+  +'<button class="btn primary" onclick="shareApp()">'+t("share")+'</button>'
+  +(deferredPrompt?'<button class="btn amber" onclick="installApp()">'+t("install")+"</button>":"")+"</section>";
+ h+='<section class="card"><h2>'+t("limits")+'</h2><div class="muted">'+t("limitsTxt")+'</div>'
+  +'<button class="btn danger" onclick="resetDemo()">'+t("reset")+"</button></section>";
+ return h;
+}
+function render(){
+ document.documentElement.lang=lang;
+ const v={today:viewToday,schedule:viewSchedule,requests:viewRequests,more:viewMore,avail:viewAvail,swap:viewSwap}[view]||viewToday;
+ document.getElementById("app").innerHTML=v()+'<footer>SchichtKlar · '+t("version")+" "+VERSION+" · "+t("demo")+"<br>© 2027 Pavlos Michailidis Bacarrat</footer>";
+ const pend=pendingForMe().length;
+ const tabs=[["today",t("today")],["schedule",t("schedule")],["requests",t("requests")],["more",t("more")]];
+ document.getElementById("capsule").innerHTML=tabs.map(x=>'<button class="'+(view===x[0]?"on":"")+'" onclick="stack=[];go(\''+x[0]+'\',false)">'+x[1]+(x[0]==="requests"&&pend?'<span class="dot">'+pend+"</span>":"")+"</button>").join("");
+}
+function setLang(l){lang=l;localStorage.setItem(LS_LANG,l);render()}
+function setRole(r){role=r;if(view==="swap")view="today";render();window.scrollTo(0,0)}
+function openSwap(id){swapShiftId=id;const s=db.shifts.find(x=>x.id===id);
+ swapTo=(EMP.find(e=>e.id==="maria"&&eligible(s,"maria"))||EMP.find(e=>eligible(s,e.id))||{}).id;go("swap")}
+function sendSwap(){
+ const s=db.shifts.find(x=>x.id===swapShiftId);if(!s||!swapTo)return;
+ if(db.requests.some(r=>r.shiftId===s.id&&["pending_colleague","pending_manager"].includes(r.status))){toast(t("duplicate"));return}
+ const reason=(document.getElementById("reason")||{}).value||"";
+ db.requests.push({id:"r"+(db.seq++),type:"swap",shiftId:s.id,from:s.emp,to:swapTo,reason:reason.trim(),status:"pending_colleague"});
+ notify(swapTo,"swapReqNotif",true);save();stack=[];go("requests",false);toast(t("sentReq"));
+}
+function colleagueAct(id,ok){
+ const r=db.requests.find(x=>x.id===id);if(!r||r.status!=="pending_colleague")return;
+ r.status=ok?"pending_manager":"declined";
+ notify(r.from,ok?"swapAcceptedNotif":"swapRejectedNotif",!ok);
+ if(ok)notify("manager","swapAcceptedNotif",true);
+ save();render();toast(ok?t("acceptedWait"):t("declined"));
+}
+function managerAct(id,ok){
+ const r=db.requests.find(x=>x.id===id);if(!r||r.status!=="pending_manager")return;
+ const s=db.shifts.find(x=>x.id===r.shiftId);
+ if(ok&&s){s.emp=r.to;delete s.open;r.status="approved"}else r.status="rejected";
+ notify(r.from,ok?"swapApprovedNotif":"swapRejectedNotif",!ok);
+ notify(r.to,ok?"swapApprovedNotif":"swapRejectedNotif",!ok);
+ save();render();toast(ok?t("approved"):t("rejected"));
+}
+function claimOpen(id){
+ const s=db.shifts.find(x=>x.id===id);if(!s||role==="manager")return;
+ if(db.requests.some(r=>r.shiftId===id&&r.status==="pending_manager")){toast(t("duplicate"));return}
+ db.requests.push({id:"r"+(db.seq++),type:"claim",shiftId:id,from:role,to:role,reason:"",status:"pending_manager"});
+ notify("manager","claimNotif",true);save();go("requests",false);toast(t("claimSent"));
+}
+function cycleAvail(date){
+ db.avail[role]=db.avail[role]||{};
+ const order=["preferred","available","preferNot","unavailable"],cur=db.avail[role][date];
+ const i=order.indexOf(cur);
+ if(i===order.length-1)delete db.avail[role][date];else db.avail[role][date]=order[i+1];
+ save();render();
+}
+function saveAvail(){notify("manager","availSavedNotif");save();toast(t("saved"))}
+function resetDemo(){if(!confirm(t("resetQ")))return;db=seed();save();stack=[];view="today";render();toast(t("saved"))}
+async function shareApp(){
+ const data={title:"SchichtKlar",text:"SchichtKlar "+VERSION+" — "+t("demo"),url:SHARE_URL};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){}
+ try{await navigator.clipboard.writeText(SHARE_URL);toast(t("copied"))}catch(e){prompt(t("share"),SHARE_URL)}
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(view==="more")render()});
+async function installApp(){if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;render()}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script>
+</body>
+</html>
