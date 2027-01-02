@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createCore } from '../lib/core.js';
+
+function memoryStore(){
+  const map=new Map();
+  return {
+    map,
+    async list(prefix){return [...map.keys()].filter(p=>p.startsWith(prefix)).map(pathname=>({pathname}));},
+    async read(path){return map.has(path)?JSON.parse(JSON.stringify(map.get(path))):null;},
+    async write(path,value,{overwrite=false}={}){
+      if(!overwrite&&map.has(path))throw Object.assign(new Error('exists'),{code:'exists'});
+      map.set(path,JSON.parse(JSON.stringify(value))); return {pathname:path};
+    }
+  };
+}
+let notifications=[];
+const core=createCore({store:memoryStore(),env:{ADMIN_TOKEN:'admin-secret'},notify:async(user,payload)=>{notifications.push({userId:user.id,...payload});return [201];}});
+const admin=await core.auth('admin-secret');
+const created=await core.action(admin,{action:'createShop',idempotencyKey:'create-1'});
+assert.ok(created.managerPath.startsWith('/manager?k='));
+const managerToken=new URLSearchParams(created.managerPath.split('?')[1]).get('k');
+let manager=await core.auth(managerToken);
+await core.action(manager,{action:'setupManager',shopName:'Café Test',managerName:'Maria',weeklyLimit:48,availabilityDeadlineDay:28});
+manager=await core.auth(managerToken);
+const annaR=await core.action(manager,{action:'addEmployee',name:'Anna',job:'Service'});
+const nikosR=await core.action(manager,{action:'addEmployee',name:'Nikos',job:'Service'});
+const elenaR=await core.action(manager,{action:'addEmployee',name:'Elena',job:'Kitchen'});
+const tokenOf=p=>new URLSearchParams(p.split('?')[1]).get('k');
+let anna=await core.auth(tokenOf(annaR.employeePath));
+let nikos=await core.auth(tokenOf(nikosR.employeePath));
+await core.action(anna,{action:'confirmEmployee',name:'Anna'});
+anna=await core.auth(tokenOf(annaR.employeePath));
+const today=new Date().toISOString().slice(0,10);
+const future=new Date(Date.now()+5*86400000).toISOString().slice(0,10);
+const shiftR=await core.action(manager,{action:'addShift',employeeId:annaR.employee.id,date:future,start:'14:00',end:'22:00',role:'Service',status:'published'});
+await assert.rejects(()=>core.action(manager,{action:'addShift',employeeId:annaR.employee.id,date:future,start:'15:00',end:'16:00'}),/shift_overlap/);
+let st=await core.state(anna);
+assert.equal(st.shifts.length,1);
+assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===nikosR.employee.id).eligible,true);
+assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).eligible,false);
+// availability next month
+const nm=new Date(); nm.setMonth(nm.getMonth()+1); const month=nm.toISOString().slice(0,7);
+await core.action(anna,{action:'saveAvailability',month,days:{[month+'-10']:'cannot',[month+'-11']:'want'}});
+st=await core.state(manager); assert.equal(st.availability[0].days[month+'-10'],'cannot');
+// duplicate swap blocked, decline leaves schedule
+const swap1=await core.action(anna,{action:'requestSwap',shiftId:shiftR.shift.id,toId:nikosR.employee.id,reason:'family'});
+await assert.rejects(()=>core.action(anna,{action:'requestSwap',shiftId:shiftR.shift.id,toId:nikosR.employee.id}),/duplicate_swap/);
+await core.action(nikos,{action:'swapDecision',swapId:swap1.swap.id,decision:'decline'});
+st=await core.state(manager); assert.equal(st.shifts.find(s=>s.id===shiftR.shift.id).employeeId,annaR.employee.id);
+// accept -> manager reject leaves schedule
+const swap2=await core.action(anna,{action:'requestSwap',shiftId:shiftR.shift.id,toId:nikosR.employee.id});
+await core.action(nikos,{action:'swapDecision',swapId:swap2.swap.id,decision:'accept'});
+st=await core.state(manager); assert.equal(st.shifts.find(s=>s.id===shiftR.shift.id).employeeId,annaR.employee.id);
+await core.action(manager,{action:'swapDecision',swapId:swap2.swap.id,decision:'reject'});
+st=await core.state(manager); assert.equal(st.shifts.find(s=>s.id===shiftR.shift.id).employeeId,annaR.employee.id);
+// accept -> approve changes schedule + notifications
+const swap3=await core.action(anna,{action:'requestSwap',shiftId:shiftR.shift.id,toId:nikosR.employee.id});
+await core.action(nikos,{action:'swapDecision',swapId:swap3.swap.id,decision:'accept'});
+const approved=await core.action(manager,{action:'swapDecision',swapId:swap3.swap.id,decision:'approve'});
+assert.equal(approved.shift.employeeId,nikosR.employee.id);
+assert.ok(notifications.some(n=>n.type==='swap_approved'&&n.userId===annaR.employee.id));
+assert.ok(notifications.some(n=>n.type==='swap_approved'&&n.userId===nikosR.employee.id));
+// cross-shop isolation + revoke
+const other=await core.action(admin,{action:'createShop'});
+const otherManager=await core.auth(tokenOf(other.managerPath));
+await assert.rejects(()=>core.action(otherManager,{action:'employeeLink',employeeId:annaR.employee.id,mode:'revoke'}),/not_found/);
+await core.action(manager,{action:'employeeLink',employeeId:elenaR.employee.id,mode:'revoke'});
+await assert.rejects(()=>core.auth(tokenOf(elenaR.employeePath)),/access_revoked/);
+// idempotency duplicate returns stored result without token
+const dup=await core.action(admin,{action:'createShop',idempotencyKey:'create-1'});
+assert.equal(dup.duplicate,true); assert.equal(dup.managerPath,'');
+// export + audit
+const exp=await core.action(manager,{action:'exportShop',format:'csv'}); assert.ok(exp.content.startsWith('"date","employee"'));
+st=await core.state(manager); assert.ok(st.audit.some(a=>a.type==='swap_approved'));
+// i18n parity + back history + responsive markers
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+function keys(lang){const order=['el','de','en','ru'];const start=app.indexOf('\n'+lang+':{');const next=order[order.indexOf(lang)+1];const end=next?app.indexOf('\n'+next+':{',start):app.indexOf('\n};',start);const block=app.slice(start,end);return [...new Set([...block.matchAll(/(?:^|[,{])([A-Za-z][A-Za-z0-9]*):/g)].map(x=>x[1]))].sort();}
+const base=keys('el'); for(const l of ['de','en','ru'])assert.deepEqual(keys(l),base,l+' parity');
+assert.match(app,/history\.pushState/); assert.match(app,/popstate/); assert.match(app,/sheetOpen/);
+assert.match(css,/@media\(min-width:700px\)/); assert.match(css,/@media\(min-width:1024px\)/);
+assert.match(css,/prefers-reduced-motion/); assert.match(app,/sk-cache-/); assert.match(app,/calendar\(monthCursor,mine/);
+console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});
