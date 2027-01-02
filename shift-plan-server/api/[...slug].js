@@ -1,4 +1,4 @@
-// SchichtKlar pilot v2 — Vercel Functions + Neon Postgres records + Web Push.
+// SchichtKlar pilot v3 — Vercel Functions + Neon Postgres records + Web Push.
 import { createPostgresStore } from '../lib/postgres-store.js';
 import { createCore, VERSION, clean, sha256, b64u } from '../lib/core.js';
 const enc=new TextEncoder();
@@ -56,7 +56,7 @@ function makeNotify(env){
     const subs=await readSubs(user.id), out=[];
     for(const rec of subs){
       const lang=PUSH[rec.lang]?rec.lang:(user.lang||'el'); const [title,base]=PUSH[lang][type]||PUSH[lang].test;
-      const detail=[data?.fromName&&data?.toName?`${data.fromName} → ${data.toName}`:data?.fromName||'',data?.date||'',data?.start&&data?.end?`${data.start}–${data.end}`:''].filter(Boolean).join(' · ');
+      const detail=[data?.fromName&&data?.toName?`${data.fromName} → ${data.toName}`:data?.fromName||'',data?.date||'',data?.start&&data?.end?`${data.start}–${data.end}`:'',data?.oldJob&&data?.newJob?`${data.oldJob} → ${data.newJob}`:''].filter(Boolean).join(' · ');
       try{ const st=await sendPush(env,rec.sub,{title,body:detail||base,url,tag}); out.push(st);
         if(st>=400&&st<500&&st!==429)await writeSub(user.id,{sub:{endpoint:rec.sub.endpoint},deleted:true,at:Date.now()}).catch(()=>{});
       }catch{out.push('err');}

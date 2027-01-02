@@ -106,5 +106,5 @@ function keys(lang){const order=['el','de','en','ru'];const start=app.indexOf('\
 const base=keys('el'); for(const l of ['de','en','ru'])assert.deepEqual(keys(l),base,l+' parity');
 assert.match(app,/history\.pushState/); assert.match(app,/popstate/); assert.match(app,/sheetOpen/);
 assert.match(css,/@media\(min-width:700px\)/); assert.match(css,/@media\(min-width:1024px\)/);
-assert.match(css,/prefers-reduced-motion/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
+assert.match(css,/prefers-reduced-motion/); assert.match(css,/aspect-ratio:1\/1/); assert.match(css,/\.calendarCard\{width:91%/); assert.match(app,/pollNotifications/); assert.match(app,/playNotifSound/); assert.match(app,/pushStatusHtml/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
 console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});
