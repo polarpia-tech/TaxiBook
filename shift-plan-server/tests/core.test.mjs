@@ -38,7 +38,7 @@ await assert.rejects(()=>core.action(manager,{action:'addShift',employeeId:annaR
 let st=await core.state(anna);
 assert.equal(st.shifts.length,1);
 assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===nikosR.employee.id).eligible,true);
-assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).eligible,false);
+assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).eligible,false); assert.ok(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).reasons.includes('different_job'));
 // manager changes job; employee cannot; existing shift role/history unchanged; eligibility updates
 let elena=await core.auth(tokenOf(elenaR.employeePath));
 await assert.rejects(()=>core.action(elena,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Service'}),/forbidden/);
@@ -127,4 +127,17 @@ const base=keys('el'); for(const l of ['de','en','ru'])assert.deepEqual(keys(l),
 assert.match(app,/history\.pushState/); assert.match(app,/popstate/); assert.match(app,/sheetOpen/);
 assert.match(css,/@media\(min-width:700px\)/); assert.match(css,/@media\(min-width:1024px\)/);
 assert.match(css,/prefers-reduced-motion/); assert.match(css,/aspect-ratio:1\/1/); assert.match(css,/\.calendarCard\{width:91%/); assert.match(app,/pollNotifications/); assert.match(app,/playNotifSound/); assert.match(app,/pushStatusHtml/); assert.match(app,/filterEmployees/); assert.match(app,/data-team-job/); assert.match(app,/showMoreTeam/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
+// v3.1 notification text: every created type mapped in app + push, never raw type in UI
+const api=fs.readFileSync(new URL('../api/[...slug].js',import.meta.url),'utf8');
+const coreSrc=fs.readFileSync(new URL('../lib/core.js',import.meta.url),'utf8');
+const createdTypes=[...new Set([...coreSrc.matchAll(/notifyUser\([^,]+,'([a-z_]+)'/g)].map(x=>x[1]).concat([...coreSrc.matchAll(/'(swap_accepted|swap_declined)'/g)].map(x=>x[1])))].sort();
+assert.deepEqual(createdTypes,['availability_saved','employee_job_changed','employee_updated','schedule_published','shift_published','swap_accepted','swap_approved','swap_cancelled','swap_declined','swap_manager_approval','swap_rejected','swap_request']);
+for(const type of createdTypes){assert.ok(app.includes(type+':['),type+' app mapping');assert.equal((api.match(new RegExp(type+':\\[','g'))||[]).length,4,type+' push DE/EL/RU/EN');}
+assert.ok(app.includes("test:['ntTest','nbTest']"));assert.equal((api.match(/generic:\[/g)||[]).length,4);
+assert.doesNotMatch(app,/t\(n\.type\)\|\|n\.type/);assert.doesNotMatch(app,/t\(n\?\.type\)\|\|n\?\.type/);
+assert.match(app,/notificationText\(n\)/);assert.match(app,/notifBannerClose/);assert.match(app,/openNotification\(n\)/);assert.match(app,/6000/);
+assert.match(css,/\.notifBanner\{top:calc\(88px/);
+assert.ok(notifications.some(n=>n.type==='shift_published'&&n.data.job==='Service'));
+assert.ok(notifications.some(n=>n.type==='availability_saved'&&n.data.employeeName==='Anna'));
+assert.match(app,/eligibilityReason/);assert.match(app,/swapReasonOverlap/);assert.match(app,/swapReasonDifferentJob/);assert.match(app,/swapReasonRest/);assert.match(app,/swapReasonWeekly/);assert.match(app,/swapReasonInactive/);assert.match(app,/swapReasonRevoked/);assert.match(app,/Number\(b\.eligible\)-Number\(a\.eligible\)/);assert.match(css,/\.swapReason\.bad/);
 console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});

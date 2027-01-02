@@ -1,7 +1,7 @@
 // SchichtKlar pilot core: transport/storage independent business logic.
 // Storage adapter contract: list(prefix)->[{pathname}], read(path)->object|null,
 // write(path,value,{overwrite}) throws {code:'exists'} when overwrite=false and path exists.
-export const VERSION = 'v3';
+export const VERSION = 'v3.1';
 const enc = new TextEncoder();
 export const b64u = (buf) => { const b = new Uint8Array(buf); let s=''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 export const uid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -36,7 +36,7 @@ function weeklyHours(employeeId,date,shifts,excludeId){
     .reduce((sum,s)=>sum+shiftRange(s).hours,0);
 }
 export function eligibility(shop,shift,from,to,shifts){
-  const checks={sameJob:true,noOverlap:true,rest:true,weekly:true};
+  const checks={active:to.status==='active',sameJob:true,noOverlap:true,rest:true,weekly:true};
   const requiredJob=(shift.role||from.job||'').trim().toLowerCase();
   if(requiredJob&&to.job&&requiredJob!==to.job.trim().toLowerCase())checks.sameJob=false;
   const mine=shifts.filter(s=>s.employeeId===to.id&&s.status==='published'&&s.id!==shift.id);
@@ -45,7 +45,8 @@ export function eligibility(shop,shift,from,to,shifts){
   const before=weeklyHours(to.id,shift.date,shifts,shift.id);
   const after=before+shiftRange(shift).hours;
   checks.weekly=after<=(shop.weeklyLimit||48);
-  return {eligible:Object.values(checks).every(Boolean),checks,weeklyBefore:before,weeklyAfter:after};
+  const reasons=[]; if(!checks.active)reasons.push(to.status==='revoked'?'revoked':'inactive'); if(!checks.sameJob)reasons.push('different_job'); if(!checks.noOverlap)reasons.push('overlap'); else if(!checks.rest)reasons.push('rest'); if(!checks.weekly)reasons.push('weekly_limit');
+  return {eligible:Object.values(checks).every(Boolean),checks,reasons,weeklyBefore:before,weeklyAfter:after};
 }
 
 export function createCore({store,env={},notify=async()=>[]}) {
@@ -148,7 +149,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
     const mine=sh.filter(s=>s.employeeId===actor.id&&s.status==='published');
     const eligible={};
     for(const s of mine){
-      eligible[s.id]=activeUsers.filter(u=>u.role==='employee'&&u.id!==actor.id)
+      eligible[s.id]=us.filter(u=>u.role==='employee'&&u.id!==actor.id)
         .map(u=>({user:publicUser(u),...eligibility(shop,s,actor,u,sh)}));
     }
     return {...base,shifts:mine.map(publicShift),eligible,
@@ -208,7 +209,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
     draft._path=paths.shift(actor.shopId,draft.id);
     const saved=await writeVersion('shift',draft);
     await audit(actor.shopId,actor.id,'shift_added',{shiftId:saved.id,employeeId:emp.id,status:saved.status});
-    if(saved.status==='published')await notifyUser(emp,'shift_published',{date:saved.date,start:saved.start,end:saved.end},'/employee');
+    if(saved.status==='published')await notifyUser(emp,'shift_published',{employeeName:emp.name,date:saved.date,start:saved.start,end:saved.end,job:saved.role},'/employee');
     return {shift:publicShift(saved)};
   }
   async function action(actor,b){
@@ -297,6 +298,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
         s=await writeVersion('shift',{...s,status});
       } else throw err('bad_mode');
       await audit(shop.id,actor.id,'shift_'+b.mode,{shiftId:s.id});
+      if(b.mode==='publish'){const emp=(await users(shop.id)).find(u=>u.id===s.employeeId&&u.status==='active');if(emp)await notifyUser(emp,'shift_published',{employeeName:emp.name,date:s.date,start:s.start,end:s.end,job:s.role},'/employee');}
       return {shift:publicShift(s)};
     }
     if(a==='publishMonth'||a==='unpublishMonth'){
@@ -304,8 +306,8 @@ export function createCore({store,env={},notify=async()=>[]}) {
       const status=a==='publishMonth'?'published':'draft'; let count=0;
       for(const s of await shifts(shop.id)) if(s.date.startsWith(b.month)&&s.status!=='deleted'&&s.status!==status){ await writeVersion('shift',{...s,status}); count++; }
       await audit(shop.id,actor.id,a,{month:b.month,count});
-      if(status==='published')for(const u of (await users(shop.id)).filter(u=>u.role==='employee'&&u.status==='active'))
-        await notifyUser(u,'schedule_published',{month:b.month},'/employee');
+      if(status==='published'){const allShifts=await shifts(shop.id);for(const u of (await users(shop.id)).filter(u=>u.role==='employee'&&u.status==='active'))
+        await notifyUser(u,'schedule_published',{month:b.month,count:allShifts.filter(x=>x.employeeId===u.id&&x.date.startsWith(b.month)&&x.status==='published').length},'/employee');}
       return {ok:true,count};
     }
     if(a==='copyPreviousWeek'){
@@ -331,6 +333,8 @@ export function createCore({store,env={},notify=async()=>[]}) {
       const rec=existing?{...existing,days}:{id:`${actor.id}-${b.month}`,shopId:shop.id,userId:actor.id,month:b.month,days,createdAt:now(),version:0,_path:paths.avail(shop.id,actor.id,b.month)};
       const saved=await writeVersion('avail',rec);
       await audit(shop.id,actor.id,'availability_saved',{month:b.month});
+      const manager=(await users(shop.id)).find(u=>u.role==='manager'&&u.status==='active');
+      if(manager)await notifyUser(manager,'availability_saved',{employeeName:actor.name,month:b.month},'/manager?screen=schedule');
       return {availability:saved};
     }
     if(a==='requestSwap'){
@@ -346,7 +350,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
       let swap={id:uid(),shopId:shop.id,shiftId:shift.id,fromId:actor.id,toId:to.id,reason:clean(b.reason,240),status:'pending_colleague',createdAt:now(),version:0,_path:null};
       swap._path=paths.swap(shop.id,swap.id); swap=await writeVersion('swap',swap);
       await audit(shop.id,actor.id,'swap_requested',{swapId:swap.id,shiftId:shift.id,toId:to.id});
-      await notifyUser(to,'swap_request',{fromName:actor.name,date:shift.date,start:shift.start,end:shift.end,swapId:swap.id},`/employee?screen=requests&swap=${swap.id}`);
+      await notifyUser(to,'swap_request',{fromName:actor.name,toName:to.name,date:shift.date,start:shift.start,end:shift.end,job:shift.role,swapId:swap.id},`/employee?screen=requests&swap=${swap.id}`);
       return {swap:publicSwap(swap)};
     }
     if(a==='swapDecision'){
@@ -361,21 +365,21 @@ export function createCore({store,env={},notify=async()=>[]}) {
         }
         swap=await writeVersion('swap',{...swap,status:b.decision==='accept'?'accepted_pending_manager':'declined'});
         await audit(shop.id,actor.id,'swap_'+b.decision,{swapId:swap.id});
-        if(b.decision==='accept'&&manager)await notifyUser(manager,'swap_manager_approval',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,swapId:swap.id},`/manager?screen=requests&swap=${swap.id}`);
-        if(from)await notifyUser(from,b.decision==='accept'?'swap_accepted':'swap_declined',{toName:to?.name,date:shift?.date,swapId:swap.id},'/employee?screen=requests');
+        if(b.decision==='accept'&&manager)await notifyUser(manager,'swap_manager_approval',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,job:shift?.role,swapId:swap.id},`/manager?screen=requests&swap=${swap.id}`);
+        if(from)await notifyUser(from,b.decision==='accept'?'swap_accepted':'swap_declined',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,job:shift?.role,swapId:swap.id},'/employee?screen=requests');
         return {swap:publicSwap(swap)};
       }
       if(b.decision==='cancel'){
         if(actor.id!==swap.fromId||!['pending_colleague','accepted_pending_manager'].includes(swap.status))throw err('invalid_transition',409);
         swap=await writeVersion('swap',{...swap,status:'cancelled'}); await audit(shop.id,actor.id,'swap_cancelled',{swapId:swap.id});
-        if(to)await notifyUser(to,'swap_cancelled',{fromName:from?.name,date:shift?.date,swapId:swap.id},'/employee?screen=requests');
+        if(to)await notifyUser(to,'swap_cancelled',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,job:shift?.role,swapId:swap.id},'/employee?screen=requests');
         return {swap:publicSwap(swap)};
       }
       if(b.decision==='approve'||b.decision==='reject'){
         if(actor.role!=='manager'||swap.status!=='accepted_pending_manager')throw err('invalid_transition',409);
         if(b.decision==='reject'){
           swap=await writeVersion('swap',{...swap,status:'rejected'}); await audit(shop.id,actor.id,'swap_rejected',{swapId:swap.id});
-          for(const u of [from,to].filter(Boolean))await notifyUser(u,'swap_rejected',{date:shift?.date,swapId:swap.id},'/employee?screen=requests');
+          for(const u of [from,to].filter(Boolean))await notifyUser(u,'swap_rejected',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,job:shift?.role,swapId:swap.id},'/employee?screen=requests');
           return {swap:publicSwap(swap)};
         }
         if(!shift||shift.employeeId!==swap.fromId||shift.status!=='published'||!from||!to)throw err('swap_stale',409);
@@ -383,7 +387,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
         const savedShift=await writeVersion('shift',{...shift,employeeId:to.id});
         swap=await writeVersion('swap',{...swap,status:'approved'});
         await audit(shop.id,actor.id,'swap_approved',{swapId:swap.id,shiftId:shift.id,fromId:from.id,toId:to.id});
-        for(const u of [from,to])await notifyUser(u,'swap_approved',{fromName:from.name,toName:to.name,date:shift.date,start:shift.start,end:shift.end,swapId:swap.id},'/employee');
+        for(const u of [from,to])await notifyUser(u,'swap_approved',{fromName:from.name,toName:to.name,date:shift.date,start:shift.start,end:shift.end,job:shift.role,swapId:swap.id},'/employee');
         return {swap:publicSwap(swap),shift:publicShift(savedShift),eligibility:elig};
       }
       throw err('bad_decision');

@@ -50,3 +50,8 @@ label{display:block;font-weight:850;margin:14px 0 7px}input,select,textarea{widt
 /* v3 30-50 staff scalability */
 .hiddenCard{display:none!important}.scaleTools{display:grid;gap:10px;margin-bottom:12px}.listSearch{min-height:56px;font-size:16px}.jobFilterChips{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}.filterChip{flex:0 0 auto;min-height:46px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);padding:10px 15px;font-weight:900}.filterChip.selected{background:var(--green);color:#03231a;border-color:transparent}
 .matrix{font-size:12.5px}.matrix th,.matrix td{padding:8px}.matrix td:first-child,.matrix th:first-child{min-width:118px;max-width:150px}
+
+/* v3.1 notification banner below header */
+.notifBanner{top:calc(88px + env(safe-area-inset-top));padding:8px;gap:6px}.notifBannerMain{flex:1;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:var(--text);padding:8px 9px;min-width:0}.notifBannerMain>span:nth-child(2){flex:1;min-width:0}.notifBannerClose{flex:0 0 auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:24px;line-height:1}
+
+.colleagueCard:disabled{opacity:.78;cursor:not-allowed}.swapReason{margin-top:7px;font-weight:900;line-height:1.35}.swapReason.ok{color:#8ff0cf}.swapReason.bad{color:#ffb4b4}

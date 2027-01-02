@@ -1,4 +1,4 @@
-# SchichtKlar / ΒάρδιαΚαθαρά — server pilot v3
+# SchichtKlar / ΒάρδιαΚαθαρά — server pilot v3.1
 
 Real pilot for a few small businesses. Separate invite link per manager/employee; no role switching.
 Employee opens on current-month calendar. Availability before publication; published-shift swap with
