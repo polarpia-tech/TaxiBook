@@ -1,7 +1,7 @@
 // SchichtKlar pilot core: transport/storage independent business logic.
 // Storage adapter contract: list(prefix)->[{pathname}], read(path)->object|null,
 // write(path,value,{overwrite}) throws {code:'exists'} when overwrite=false and path exists.
-export const VERSION = 'v1';
+export const VERSION = 'v2';
 const enc = new TextEncoder();
 export const b64u = (buf) => { const b = new Uint8Array(buf); let s=''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 export const uid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -58,18 +58,22 @@ export function createCore({store,env={},notify=async()=>[]}) {
     const blobs=await store.list(prefix); const by=new Map();
     for(const b of blobs){
       const m=b.pathname.match(/\/([^/]+)\/(\d{6})\.json$/); if(!m)continue;
-      const cur=by.get(m[1]); if(!cur||Number(m[2])>cur.v)by.set(m[1],{v:Number(m[2]),path:b.pathname});
+      const cur=by.get(m[1]); if(!cur||Number(m[2])>cur.v)by.set(m[1],{v:Number(m[2]),path:b.pathname,value:b.value});
     }
-    const out=[]; for(const x of by.values()){ const v=await store.read(x.path); if(v)out.push(v); }
+    const out=[]; for(const x of by.values()){ const v=x.value!==undefined?x.value:await store.read(x.path); if(v)out.push(v); }
     return out;
   }
   async function writeVersion(kind,record){
     const version=(record.version||0)+1; const {shop:_shop,kind:_kind,...cleanRecord}=record; const next={...cleanRecord,version,updatedAt:now()};
     const claim=`sp1/claim/${kind}-${record.id}-${pad(version)}.json`;
-    try{ await store.write(claim,{id:record.id,version,at:now()},{overwrite:false}); }
-    catch(e){ if(e.code==='exists')throw err('conflict',409); throw e; }
     const base=record._path; if(!base)throw err('storage_path',500);
-    await store.write(`${base}/${pad(version)}.json`,next,{overwrite:false});
+    try{
+      if(store.writeVersionAtomic)await store.writeVersionAtomic(claim,{id:record.id,version,at:now()},`${base}/${pad(version)}.json`,next);
+      else{
+        await store.write(claim,{id:record.id,version,at:now()},{overwrite:false});
+        await store.write(`${base}/${pad(version)}.json`,next,{overwrite:false});
+      }
+    }catch(e){ if(e.code==='exists')throw err('conflict',409); throw e; }
     return next;
   }
   const paths={
@@ -95,14 +99,14 @@ export function createCore({store,env={},notify=async()=>[]}) {
   }
   async function auditList(shopId){
     const blobs=await store.list(`sp1/audit/${shopId}/`); blobs.sort((a,b)=>b.pathname.localeCompare(a.pathname));
-    const out=[]; for(const b of blobs.slice(0,60)){ const v=await store.read(b.pathname); if(v)out.push(v); } return out;
+    const out=[]; for(const b of blobs.slice(0,60)){ const v=b.value!==undefined?b.value:await store.read(b.pathname); if(v)out.push(v); } return out;
   }
   async function tokenIndex(hash,userId){ await store.write(`sp1/token/${hash}.json`,{userId,at:now()},{overwrite:true}); }
   async function auth(token){
     if(!token)throw err('unauthorized',401);
     if(env.ADMIN_TOKEN&&safeEq(token,env.ADMIN_TOKEN))return {kind:'admin',id:'admin',role:'admin',name:'Pavlos'};
     const hash=await sha256(token);
-    const idx=await store.read(`sp1/token/${hash}.json`).catch(()=>null);
+    const idx=await store.read(`sp1/token/${hash}.json`);
     let candidates=[];
     if(idx?.userId){
       for(const s of await shops()){ const u=(await users(s.id)).find(x=>x.id===idx.userId); if(u)candidates=[u]; }
@@ -379,7 +383,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
     const key=clean(b.idempotencyKey,100);
     if(!key)return action(actor,b);
     const hash=await sha256(actor.id+':'+key); const claim=`sp1/idem/${hash}/claim.json`, resultPath=`sp1/idem/${hash}/result.json`;
-    const existing=await store.read(resultPath).catch(()=>null);
+    const existing=await store.read(resultPath);
     if(existing)return {...existing,duplicate:true};
     try{ await store.write(claim,{actorId:actor.id,action:b.action,at:now()},{overwrite:false}); }
     catch(e){ if(e.code==='exists')throw err('request_in_progress',409); throw e; }

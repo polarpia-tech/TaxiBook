@@ -1,16 +1,13 @@
-// SchichtKlar pilot v1 — Vercel Functions + private Blob immutable records + Web Push.
-import { put,get,list } from '@vercel/blob';
+// SchichtKlar pilot v2 — Vercel Functions + Neon Postgres records + Web Push.
+import { createPostgresStore } from '../lib/postgres-store.js';
 import { createCore, VERSION, clean, sha256, b64u } from '../lib/core.js';
 const enc=new TextEncoder();
 const ICON_PNG_B64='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';
-const store={
-  async list(prefix){ const out=[]; let cursor; do{ const r=await list({prefix,cursor,limit:1000}); out.push(...r.blobs); cursor=r.hasMore?r.cursor:undefined; }while(cursor); return out; },
-  async read(path){ try{ const f=await get(path,{access:'private'}); if(!f?.stream)return null; const t=await new Response(f.stream).text(); return t?JSON.parse(t):null; }catch{ return null; } },
-  async write(path,value,{overwrite=false}={}){
-    try{ return await put(path,JSON.stringify(value),{access:'private',addRandomSuffix:false,allowOverwrite:overwrite,contentType:'application/json',cacheControlMaxAge:0}); }
-    catch(e){ if(!overwrite && /exist|already|overwrite|conflict/i.test(String(e?.message||e))) { const x=new Error('exists'); x.code='exists'; throw x; } throw e; }
-  }
-};
+let storeSingleton=null;
+function getStore(){
+  if(!storeSingleton)storeSingleton=createPostgresStore({databaseUrl:process.env.DATABASE_URL});
+  return storeSingleton;
+}
 const PUSH={
  el:{shift_published:['Νέα βάρδια','Πρόγραμμα ενημερώθηκε'],schedule_published:['Νέο πρόγραμμα','Δημοσιεύτηκε πρόγραμμα'],swap_request:['Αίτημα αλλαγής βάρδιας','Συνάδελφος ζητά αλλαγή'],swap_accepted:['Η αλλαγή έγινε δεκτή','Περιμένει προϊστάμενο'],swap_declined:['Η αλλαγή απορρίφθηκε','Συνάδελφος δεν μπορεί'],swap_manager_approval:['Έγκριση αλλαγής','Αλλαγή βάρδιας περιμένει έγκριση'],swap_approved:['Αλλαγή εγκρίθηκε','Πρόγραμμα ενημερώθηκε'],swap_rejected:['Αλλαγή απορρίφθηκε','Πρόγραμμα μένει ίδιο'],swap_cancelled:['Αλλαγή ακυρώθηκε','Αίτημα ακυρώθηκε'],test:['SchichtKlar','Δοκιμή ειδοποίησης']},
  de:{shift_published:['Neue Schicht','Dienstplan aktualisiert'],schedule_published:['Neuer Dienstplan','Dienstplan veröffentlicht'],swap_request:['Schichttausch-Anfrage','Kollege fragt Tausch an'],swap_accepted:['Tausch angenommen','Wartet auf Leitung'],swap_declined:['Tausch abgelehnt','Kollege kann nicht'],swap_manager_approval:['Tausch genehmigen','Schichttausch wartet'],swap_approved:['Tausch genehmigt','Dienstplan aktualisiert'],swap_rejected:['Tausch abgelehnt','Dienstplan bleibt gleich'],swap_cancelled:['Tausch storniert','Anfrage storniert'],test:['SchichtKlar','Testbenachrichtigung']},
@@ -20,11 +17,11 @@ const PUSH={
 const b64uDec=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;};
 const json=(o,st=200)=>new Response(JSON.stringify(o),{status:st,headers:{'content-type':'application/json','cache-control':'no-store'}});
 async function readSubs(userId){
-  const blobs=await store.list(`sp1/sub/${userId}/`); blobs.sort((a,b)=>a.pathname.localeCompare(b.pathname));
-  const by=new Map(); for(const b of blobs){const r=await store.read(b.pathname); if(r?.sub?.endpoint)by.set(r.sub.endpoint,r.deleted?null:r);}
+  const store=getStore(); const blobs=await store.list(`sp1/sub/${userId}/`); blobs.sort((a,b)=>a.pathname.localeCompare(b.pathname));
+  const by=new Map(); for(const b of blobs){const r=b.value!==undefined?b.value:await store.read(b.pathname); if(r?.sub?.endpoint)by.set(r.sub.endpoint,r.deleted?null:r);}
   return [...by.values()].filter(Boolean).slice(-8);
 }
-async function writeSub(userId,rec){ const h=await sha256(rec.sub.endpoint); await store.write(`sp1/sub/${userId}/${h}/${String(Date.now()).padStart(13,'0')}.json`,rec,{overwrite:false}); }
+async function writeSub(userId,rec){ const h=await sha256(rec.sub.endpoint); await getStore().write(`sp1/sub/${userId}/${h}/${String(Date.now()).padStart(13,'0')}.json`,rec,{overwrite:false}); }
 async function vapidJWT(env,endpoint){
   const head=b64u(enc.encode(JSON.stringify({typ:'JWT',alg:'ES256'})));
   const body=b64u(enc.encode(JSON.stringify({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+43200,sub:env.VAPID_SUBJECT||'mailto:polarpia@gmail.com'})));
@@ -70,10 +67,10 @@ function makeNotify(env){
 function validSub(sub){try{return sub&&typeof sub.endpoint==='string'&&sub.endpoint.length<1000&&new URL(sub.endpoint).protocol==='https:'&&b64uDec(sub.keys.p256dh).length===65&&b64uDec(sub.keys.auth).length>=16;}catch{return false;}}
 async function body(req){const t=await req.text();if(t.length>65536)throw Object.assign(new Error('too_large'),{code:'too_large',status:413});if(!t)return{};try{const b=JSON.parse(t);if(!b||typeof b!=='object'||Array.isArray(b))throw 0;return b;}catch{throw Object.assign(new Error('bad_json'),{code:'bad_json',status:400});}}
 async function handle(req){
-  const env=process.env, core=createCore({store,env,notify:makeNotify(env)}), u=new URL(req.url), path=u.pathname;
+  const env=process.env, store=getStore(), core=createCore({store,env,notify:makeNotify(env)}), u=new URL(req.url), path=u.pathname;
   try{
     if(path==='/api/icon')return new Response(Uint8Array.from(atob(ICON_PNG_B64),c=>c.charCodeAt(0)),{headers:{'content-type':'image/png','cache-control':'public,max-age=86400'}});
-    if(path==='/api/health')return json({ok:true,version:VERSION,service:'schichtklar'});
+    if(path==='/api/health'){await store.health();return json({ok:true,version:VERSION,service:'schichtklar',storage:'postgres',database:'ok'});}
     const token=req.headers.get('x-token')||u.searchParams.get('k')||'';
     core.rateLimit((req.headers.get('x-forwarded-for')||'ip')+':'+(await sha256(token)).slice(0,12));
     const actor=await core.auth(token);
@@ -93,7 +90,7 @@ async function handle(req){
     return json({error:'not_found'},404);
   }catch(e){
     const status=e.status||(e.code==='conflict'?409:503);
-    return json({error:e.code||'storage_unavailable'},status);
+    return json({error:e.code||'database_unavailable'},status);
   }
 }
 export const GET=handle; export const POST=handle;

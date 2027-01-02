@@ -1,1 +1,1 @@
-{"name":"schichtklar","private":true,"type":"module","dependencies":{"@vercel/blob":"3.0.1"}}
+{"name":"schichtklar","private":true,"type":"module","dependencies":{"@neondatabase/serverless":"1.2.2"}}
