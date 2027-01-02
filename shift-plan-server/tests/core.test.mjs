@@ -93,6 +93,26 @@ await assert.rejects(()=>core.action(otherManager,{action:'employeeLink',employe
 await assert.rejects(()=>core.action(otherManager,{action:'updateEmployee',employeeId:annaR.employee.id,job:'Kitchen'}),/not_found/);
 await core.action(manager,{action:'employeeLink',employeeId:elenaR.employee.id,mode:'revoke'});
 await assert.rejects(()=>core.auth(tokenOf(elenaR.employeePath)),/access_revoked/);
+// synthetic 50 staff / 350 shifts scalability sanity
+{
+  const t0=Date.now(); const core2=createCore({store:memoryStore(),env:{ADMIN_TOKEN:'admin2'}});
+  const a2=await core2.auth('admin2'); const c2=await core2.action(a2,{action:'createShop'});
+  let m2=await core2.auth(tokenOf(c2.managerPath));
+  await core2.action(m2,{action:'setupManager',shopName:'Big Café',managerName:'Boss',weeklyLimit:48,availabilityDeadlineDay:28});
+  m2=await core2.auth(tokenOf(c2.managerPath));
+  const staff=[];
+  for(let i=0;i<50;i++)staff.push(await core2.action(m2,{action:'addEmployee',name:'Staff '+String(i+1).padStart(2,'0'),job:i%3===0?'Kitchen':i%3===1?'Service':'Bar'}));
+  for(let i=0;i<50;i++)for(let d=0;d<7;d++){
+    const date=new Date(Date.now()+(10+d)*86400000).toISOString().slice(0,10);
+    await core2.action(m2,{action:'addShift',employeeId:staff[i].employee.id,date,start:'08:00',end:'12:00',role:staff[i].employee.job,status:'published'});
+  }
+  const first=await core2.auth(tokenOf(staff[1].employeePath));
+  const bigState=await core2.state(first);
+  assert.equal(bigState.employees.length,50); assert.equal(bigState.shifts.length,7);
+  assert.equal(Object.values(bigState.eligible)[0].length,49);
+  assert.ok(Date.now()-t0<10000,'50 staff sanity too slow');
+  console.log('50 staff / 350 shifts sanity passed', {ms:Date.now()-t0});
+}
 // idempotency duplicate returns stored result without token
 const dup=await core.action(admin,{action:'createShop',idempotencyKey:'create-1'});
 assert.equal(dup.duplicate,true); assert.equal(dup.managerPath,'');
@@ -106,5 +126,5 @@ function keys(lang){const order=['el','de','en','ru'];const start=app.indexOf('\
 const base=keys('el'); for(const l of ['de','en','ru'])assert.deepEqual(keys(l),base,l+' parity');
 assert.match(app,/history\.pushState/); assert.match(app,/popstate/); assert.match(app,/sheetOpen/);
 assert.match(css,/@media\(min-width:700px\)/); assert.match(css,/@media\(min-width:1024px\)/);
-assert.match(css,/prefers-reduced-motion/); assert.match(css,/aspect-ratio:1\/1/); assert.match(css,/\.calendarCard\{width:91%/); assert.match(app,/pollNotifications/); assert.match(app,/playNotifSound/); assert.match(app,/pushStatusHtml/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
+assert.match(css,/prefers-reduced-motion/); assert.match(css,/aspect-ratio:1\/1/); assert.match(css,/\.calendarCard\{width:91%/); assert.match(app,/pollNotifications/); assert.match(app,/playNotifSound/); assert.match(app,/pushStatusHtml/); assert.match(app,/filterEmployees/); assert.match(app,/data-team-job/); assert.match(app,/showMoreTeam/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
 console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});

@@ -94,13 +94,13 @@ export function createCore({store,env={},notify=async()=>[]}) {
   async function shifts(shopId){ return (await readLatest(`sp1/shift/${shopId}/`)).map(s=>({...s,_path:paths.shift(shopId,s.id)})); }
   async function swaps(shopId){ return (await readLatest(`sp1/swap/${shopId}/`)).map(s=>({...s,_path:paths.swap(shopId,s.id)})); }
   async function availability(shopId){ return (await readLatest(`sp1/avail/${shopId}/`)).map(a=>({...a,_path:paths.avail(shopId,a.userId,a.month)})); }
-  async function notifications(userId){ return (await readLatest(`sp1/notif/${userId}/`)).map(n=>({...n,_path:paths.notif(userId,n.id)})).sort((a,b)=>b.createdAt-a.createdAt).slice(0,80); }
+  async function notifications(userId){ return (await readLatest(`sp1/notif/${userId}/`)).map(n=>({...n,_path:paths.notif(userId,n.id)})).sort((a,b)=>b.createdAt-a.createdAt).slice(0,50); }
   async function audit(shopId,actorId,type,data={}){
     const id=uid(); await store.write(`sp1/audit/${shopId}/${pad(now(),13)}-${id}.json`,{id,shopId,actorId,type,data,at:now()},{overwrite:false});
   }
   async function auditList(shopId){
     const blobs=await store.list(`sp1/audit/${shopId}/`); blobs.sort((a,b)=>b.pathname.localeCompare(a.pathname));
-    const out=[]; for(const b of blobs.slice(0,60)){ const v=b.value!==undefined?b.value:await store.read(b.pathname); if(v)out.push(v); } return out;
+    const out=[]; for(const b of blobs.slice(0,30)){ const v=b.value!==undefined?b.value:await store.read(b.pathname); if(v)out.push(v); } return out;
   }
   async function tokenIndex(hash,userId){ await store.write(`sp1/token/${hash}.json`,{userId,at:now()},{overwrite:true}); }
   async function auth(token){
