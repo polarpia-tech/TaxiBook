@@ -136,7 +136,10 @@ for(const type of createdTypes){assert.ok(app.includes(type+':['),type+' app map
 assert.ok(app.includes("test:['ntTest','nbTest']"));assert.equal((api.match(/generic:\[/g)||[]).length,4);
 assert.doesNotMatch(app,/t\(n\.type\)\|\|n\.type/);assert.doesNotMatch(app,/t\(n\?\.type\)\|\|n\?\.type/);
 assert.match(app,/notificationText\(n\)/);assert.match(app,/notifBannerClose/);assert.match(app,/openNotification\(n\)/);assert.match(app,/6000/);
-assert.match(css,/\.notifBanner\{top:calc\(88px/);
+assert.match(app,/function notifBannerHtml/);assert.match(app,/bannerQueue/);assert.match(app,/dismissedNotifIds/);assert.match(app,/data-notif-close/);assert.match(app,/e\.stopPropagation\(\);dismissActiveBanner\(false\)/);assert.match(app,/enqueueNotifications\(\[\.\.\.news\]\.reverse\(\)\)/);
+assert.match(css,/v3\.2 in-flow notification banner/);assert.match(css,/\.notifBanner\{position:static/);assert.match(css,/transform:none;transition:none/);assert.match(css,/\.notifBannerClose\{[^}]*width:48px;height:48px/);
+assert.match(app,/sk-notif-mode-/);assert.match(app,/notifModeApp/);assert.match(app,/notifModeSystem/);assert.match(app,/\/api\/unsubscribe/);assert.match(app,/notifMode==='app'/);assert.match(api,/\/api\/unsubscribe/);assert.match(api,/deleted:true/);
+assert.match(app,/margin-bottom:11px/);assert.match(css,/\.nextLine\{margin-bottom:11px\}/);
 assert.ok(notifications.some(n=>n.type==='shift_published'&&n.data.job==='Service'));
 assert.ok(notifications.some(n=>n.type==='availability_saved'&&n.data.employeeName==='Anna'));
 assert.match(app,/eligibilityReason/);assert.match(app,/swapReasonOverlap/);assert.match(app,/swapReasonDifferentJob/);assert.match(app,/swapReasonRest/);assert.match(app,/swapReasonWeekly/);assert.match(app,/swapReasonInactive/);assert.match(app,/swapReasonRevoked/);assert.match(app,/Number\(b\.eligible\)-Number\(a\.eligible\)/);assert.match(css,/\.swapReason\.bad/);

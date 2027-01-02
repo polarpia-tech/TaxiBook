@@ -1,4 +1,4 @@
-// SchichtKlar pilot v3.1 — Vercel Functions + Neon Postgres records + Web Push.
+// SchichtKlar pilot v3.2 — Vercel Functions + Neon Postgres records + Web Push.
 import { createPostgresStore } from '../lib/postgres-store.js';
 import { createCore, VERSION, clean, sha256, b64u } from '../lib/core.js';
 const enc=new TextEncoder();
@@ -93,6 +93,14 @@ async function handle(req){
       if(actor.kind!=='user')return json({error:'forbidden'},403);
       const b=await body(req); if(!validSub(b.sub))return json({error:'bad_subscription'},400);
       await writeSub(actor.id,{sub:b.sub,lang:['de','el','ru','en'].includes(b.lang)?b.lang:actor.lang,at:Date.now()});
+      return json({ok:true});
+    }
+    if(path==='/api/unsubscribe'&&req.method==='POST'){
+      if(actor.kind!=='user')return json({error:'forbidden'},403);
+      const b=await body(req); const endpoint=typeof b.endpoint==='string'?b.endpoint:'';
+      let valid=false; try{valid=endpoint.length>0&&endpoint.length<1000&&new URL(endpoint).protocol==='https:';}catch{}
+      if(!valid)return json({error:'bad_subscription'},400);
+      await writeSub(actor.id,{sub:{endpoint},deleted:true,at:Date.now()});
       return json({ok:true});
     }
     if(path==='/api/test-push'&&req.method==='POST'){

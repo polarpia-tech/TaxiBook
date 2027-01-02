@@ -55,3 +55,14 @@ label{display:block;font-weight:850;margin:14px 0 7px}input,select,textarea{widt
 .notifBanner{top:calc(88px + env(safe-area-inset-top));padding:8px;gap:6px}.notifBannerMain{flex:1;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:var(--text);padding:8px 9px;min-width:0}.notifBannerMain>span:nth-child(2){flex:1;min-width:0}.notifBannerClose{flex:0 0 auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:24px;line-height:1}
 
 .colleagueCard:disabled{opacity:.78;cursor:not-allowed}.swapReason{margin-top:7px;font-weight:900;line-height:1.35}.swapReason.ok{color:#8ff0cf}.swapReason.bad{color:#ffb4b4}
+
+/* v3.2 in-flow notification banner + per-device mode + next-shift gap */
+.notifBanner{position:static;z-index:auto;left:auto;top:auto;transform:none;transition:none;width:auto;margin:0 0 12px;padding:8px;gap:6px}
+.notifBanner.show{transform:none}
+.notifBannerClose{flex:0 0 auto;width:48px;height:48px;min-width:48px;border-radius:14px;font-size:27px}
+.notifModeChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.notifModeChoice{min-height:92px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--text);text-align:left;padding:14px}
+.notifModeChoice b,.notifModeChoice small{display:block}.notifModeChoice small{color:var(--muted);line-height:1.4;margin-top:6px}
+.notifModeChoice.selected{background:linear-gradient(135deg,rgba(45,212,167,.28),rgba(45,212,167,.12));border-color:rgba(45,212,167,.75);box-shadow:inset 0 0 0 1px rgba(45,212,167,.35)}
+.nextLine{margin-bottom:11px}
+@media(max-width:560px){.notifModeChoices{grid-template-columns:1fr}.notifModeChoice{min-height:76px}}
