@@ -1,7 +1,7 @@
 // SchichtKlar pilot core: transport/storage independent business logic.
 // Storage adapter contract: list(prefix)->[{pathname}], read(path)->object|null,
 // write(path,value,{overwrite}) throws {code:'exists'} when overwrite=false and path exists.
-export const VERSION = 'v3.2';
+export const VERSION = 'v3.3';
 const enc = new TextEncoder();
 export const b64u = (buf) => { const b = new Uint8Array(buf); let s=''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 export const uid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));

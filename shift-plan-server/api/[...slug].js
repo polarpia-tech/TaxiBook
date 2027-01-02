@@ -1,4 +1,4 @@
-// SchichtKlar pilot v3.2 — Vercel Functions + Neon Postgres records + Web Push.
+// SchichtKlar pilot v3.3 — Vercel Functions + Neon Postgres records + Web Push.
 import { createPostgresStore } from '../lib/postgres-store.js';
 import { createCore, VERSION, clean, sha256, b64u } from '../lib/core.js';
 const enc=new TextEncoder();

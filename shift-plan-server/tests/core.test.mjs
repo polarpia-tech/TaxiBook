@@ -143,4 +143,13 @@ assert.match(app,/margin-bottom:11px/);assert.match(css,/\.nextLine\{margin-bott
 assert.ok(notifications.some(n=>n.type==='shift_published'&&n.data.job==='Service'));
 assert.ok(notifications.some(n=>n.type==='availability_saved'&&n.data.employeeName==='Anna'));
 assert.match(app,/eligibilityReason/);assert.match(app,/swapReasonOverlap/);assert.match(app,/swapReasonDifferentJob/);assert.match(app,/swapReasonRest/);assert.match(app,/swapReasonWeekly/);assert.match(app,/swapReasonInactive/);assert.match(app,/swapReasonRevoked/);assert.match(app,/Number\(b\.eligible\)-Number\(a\.eligible\)/);assert.match(css,/\.swapReason\.bad/);
-console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});
+// v3.3 ergonomics/alignment + truthful live indicator
+assert.match(app,/const VERSION='v3\.3'/);assert.match(coreSrc,/VERSION = 'v3\.3'/);
+assert.match(app,/live:'Ζωντανά'/);assert.match(app,/reconnecting:'Reconnecting…'/);assert.match(app,/offlineShort:'Нет сети'/);
+assert.match(app,/function liveStatus/);assert.match(app,/lastServerOkAt/);assert.match(app,/lastServerFailAt/);assert.match(app,/now-lastServerOkAt<=45000/);assert.match(app,/now-lastServerOkAt>120000/);assert.match(app,/navigator\.onLine/);assert.match(app,/markServerOk\(\)/);assert.match(app,/markServerFail\(\)/);assert.match(app,/addEventListener\('offline'/);assert.match(app,/addEventListener\('online'/);assert.match(app,/visibilitychange/);assert.match(app,/data-live-status/);
+assert.match(css,/v3\.3 ergonomics\/alignment/);assert.match(css,/\.liveDot/);assert.match(css,/@keyframes livePulse/);assert.match(css,/prefers-reduced-motion:reduce\)\{\.liveDot\{animation:none/);
+assert.match(app,/colleagueCard/);assert.match(app,/colleagueMain/);assert.match(app,/colleagueStatus/);assert.doesNotMatch(app,/swapReason \$\{x\.eligible/);assert.equal((app.match(/t\('eligible'\)/g)||[]).length,1);
+assert.match(css,/\.colleagueCard\{display:flex;align-items:center;[^}]*min-height:68px/);assert.match(css,/\.colleagueMain strong\{color:var\(--text\)/);assert.match(css,/\.colleagueStatus\.ok/);
+assert.match(app,/compactTimeRange/);assert.match(app,/replace\(\/:00\$\//);assert.match(css,/\.day\{aspect-ratio:1\/1;min-height:0;border-radius:13px/);assert.match(css,/\.day \.time\{[^}]*white-space:nowrap;overflow:visible;text-overflow:clip/);assert.match(css,/\.calHead\{display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px/);assert.match(css,/\.calHead h2\{[^}]*white-space:nowrap/);
+assert.match(app,/nextMain/);assert.match(app,/nextMeta/);assert.match(css,/\.nextLine\{display:flex;align-items:center;[^}]*margin-bottom:11px/);
+assert.match(app,/navLabel/);assert.match(css,/\.capsule button\{display:flex;flex-direction:column;[^}]*min-height:50px/);assert.match(css,/\.capsule button\.active\{background:rgba\(45,212,167,\.18\)/);console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});
