@@ -39,6 +39,31 @@ let st=await core.state(anna);
 assert.equal(st.shifts.length,1);
 assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===nikosR.employee.id).eligible,true);
 assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).eligible,false);
+// manager changes job; employee cannot; existing shift role/history unchanged; eligibility updates
+let elena=await core.auth(tokenOf(elenaR.employeePath));
+await assert.rejects(()=>core.action(elena,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Service'}),/forbidden/);
+const elenaShift=await core.action(manager,{action:'addShift',employeeId:elenaR.employee.id,date:new Date(Date.now()+8*86400000).toISOString().slice(0,10),start:'08:00',end:'16:00',role:'Kitchen',status:'published'});
+const jobChange=await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,name:'Elena',phone:'',job:'Service'});
+assert.equal(jobChange.oldJob,'Kitchen'); assert.equal(jobChange.newJob,'Service');
+const noop=await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,name:'Elena',phone:'',job:'Service'});
+assert.equal(noop.unchanged,true);
+st=await core.state(anna);
+assert.equal(st.eligible[shiftR.shift.id].find(x=>x.user.id===elenaR.employee.id).eligible,true);
+st=await core.state(manager);
+assert.equal(st.shifts.find(x=>x.id===elenaShift.shift.id).role,'Kitchen');
+assert.ok(st.audit.some(a=>a.type==='employee_job_changed'&&a.data.oldJob==='Kitchen'&&a.data.newJob==='Service'));
+assert.ok(notifications.some(n=>n.type==='employee_job_changed'&&n.userId===elenaR.employee.id));
+assert.ok(notifications.some(n=>n.type==='employee_job_changed'&&n.userId===st.manager.id));
+// pending swap revalidated at colleague accept and manager approve
+const pendingElena=await core.action(anna,{action:'requestSwap',shiftId:shiftR.shift.id,toId:elenaR.employee.id});
+await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Kitchen'});
+await assert.rejects(()=>core.action(elena,{action:'swapDecision',swapId:pendingElena.swap.id,decision:'accept'}),/colleague_ineligible/);
+await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Service'});
+await core.action(elena,{action:'swapDecision',swapId:pendingElena.swap.id,decision:'accept'});
+await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Kitchen'});
+await assert.rejects(()=>core.action(manager,{action:'swapDecision',swapId:pendingElena.swap.id,decision:'approve'}),/colleague_ineligible/);
+await core.action(manager,{action:'updateEmployee',employeeId:elenaR.employee.id,job:'Service'});
+await core.action(manager,{action:'swapDecision',swapId:pendingElena.swap.id,decision:'reject'});
 // availability next month
 const nm=new Date(); nm.setMonth(nm.getMonth()+1); const month=nm.toISOString().slice(0,7);
 await core.action(anna,{action:'saveAvailability',month,days:{[month+'-10']:'cannot',[month+'-11']:'want'}});
@@ -65,6 +90,7 @@ assert.ok(notifications.some(n=>n.type==='swap_approved'&&n.userId===nikosR.empl
 const other=await core.action(admin,{action:'createShop'});
 const otherManager=await core.auth(tokenOf(other.managerPath));
 await assert.rejects(()=>core.action(otherManager,{action:'employeeLink',employeeId:annaR.employee.id,mode:'revoke'}),/not_found/);
+await assert.rejects(()=>core.action(otherManager,{action:'updateEmployee',employeeId:annaR.employee.id,job:'Kitchen'}),/not_found/);
 await core.action(manager,{action:'employeeLink',employeeId:elenaR.employee.id,mode:'revoke'});
 await assert.rejects(()=>core.auth(tokenOf(elenaR.employeePath)),/access_revoked/);
 // idempotency duplicate returns stored result without token
@@ -80,5 +106,5 @@ function keys(lang){const order=['el','de','en','ru'];const start=app.indexOf('\
 const base=keys('el'); for(const l of ['de','en','ru'])assert.deepEqual(keys(l),base,l+' parity');
 assert.match(app,/history\.pushState/); assert.match(app,/popstate/); assert.match(app,/sheetOpen/);
 assert.match(css,/@media\(min-width:700px\)/); assert.match(css,/@media\(min-width:1024px\)/);
-assert.match(css,/prefers-reduced-motion/); assert.match(app,/sk-cache-/); assert.match(app,/calendar\(monthCursor,mine/);
+assert.match(css,/prefers-reduced-motion/); assert.match(app,/sk-cache-/); assert.match(app,/data-edit-employee/); assert.match(app,/data-job-chip/); assert.match(app,/t\('approvals'\)/); assert.match(app,/t\('team'\)/); assert.match(app,/calendar\(monthCursor,mine/);
 console.log('shift-plan core tests passed', {languages:base.length,notifications:notifications.length});

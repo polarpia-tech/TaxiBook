@@ -1,6 +1,6 @@
-// SchichtKlar pilot v2 service worker: push + offline shell (API always network; app shows stale cache truthfully)
-const CACHE='schichtklar-v2';
-const SHELL=['/admin','/manager','/employee','/app.html','/app.js?v=1','/styles.css?v=1','/api/icon','/manifest-admin.json','/manifest-manager.json','/manifest-employee.json'];
+// SchichtKlar pilot v3 service worker: push + offline shell (API always network; app shows stale cache truthfully)
+const CACHE='schichtklar-v3';
+const SHELL=['/admin','/manager','/employee','/app.html','/app.js?v=3','/styles.css?v=3','/api/icon','/manifest-admin.json','/manifest-manager.json','/manifest-employee.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()));});
 self.addEventListener('fetch',e=>{

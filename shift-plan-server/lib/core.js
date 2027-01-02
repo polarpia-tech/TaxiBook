@@ -1,7 +1,7 @@
 // SchichtKlar pilot core: transport/storage independent business logic.
 // Storage adapter contract: list(prefix)->[{pathname}], read(path)->object|null,
 // write(path,value,{overwrite}) throws {code:'exists'} when overwrite=false and path exists.
-export const VERSION = 'v2';
+export const VERSION = 'v3';
 const enc = new TextEncoder();
 export const b64u = (buf) => { const b = new Uint8Array(buf); let s=''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 export const uid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -37,7 +37,8 @@ function weeklyHours(employeeId,date,shifts,excludeId){
 }
 export function eligibility(shop,shift,from,to,shifts){
   const checks={sameJob:true,noOverlap:true,rest:true,weekly:true};
-  if(from.job&&to.job&&from.job.trim().toLowerCase()!==to.job.trim().toLowerCase())checks.sameJob=false;
+  const requiredJob=(shift.role||from.job||'').trim().toLowerCase();
+  if(requiredJob&&to.job&&requiredJob!==to.job.trim().toLowerCase())checks.sameJob=false;
   const mine=shifts.filter(s=>s.employeeId===to.id&&s.status==='published'&&s.id!==shift.id);
   checks.noOverlap=!mine.some(s=>overlaps(shift,s));
   checks.rest=restOk(shift,mine);
@@ -248,6 +249,27 @@ export function createCore({store,env={},notify=async()=>[]}) {
       const saved=await writeVersion('user',{...actor,lang:b.lang}); return {me:publicUser(saved)};
     }
     if(a==='addEmployee')return addEmployee(actor,b);
+    if(a==='updateEmployee'){
+      if(actor.role!=='manager')throw err('forbidden',403);
+      const us=await users(shop.id); const u=us.find(x=>x.id===b.employeeId&&x.role==='employee'); if(!u)throw err('not_found',404);
+      const name=b.name===undefined?u.name:clean(b.name,80);
+      const job=b.job===undefined?(u.job||''):clean(b.job,60);
+      const phone=b.phone===undefined?(u.phone||''):clean(b.phone,30);
+      if(name.length<2||job.length<2)throw err('bad_employee');
+      if(name===u.name&&job===(u.job||'')&&phone===(u.phone||''))return {employee:publicUser(u),unchanged:true};
+      const oldJob=u.job||'';
+      const saved=await writeVersion('user',{...u,name,job,phone});
+      if(job!==oldJob){
+        await audit(shop.id,actor.id,'employee_job_changed',{employeeId:u.id,employeeName:saved.name,oldJob,newJob:job});
+        const data={employeeId:u.id,employeeName:saved.name,oldJob,newJob:job};
+        await notifyUser(saved,'employee_job_changed',data,'/employee');
+        await notifyUser(actor,'employee_job_changed',data,'/manager?screen=employees');
+      }else{
+        await audit(shop.id,actor.id,'employee_updated',{employeeId:u.id});
+        await notifyUser(saved,'employee_updated',{employeeId:u.id,employeeName:saved.name},'/employee');
+      }
+      return {employee:publicUser(saved),unchanged:false,oldJob,newJob:job};
+    }
     if(a==='employeeLink'){
       if(actor.role!=='manager')throw err('forbidden',403);
       const us=await users(shop.id); let u=us.find(x=>x.id===b.employeeId&&x.role==='employee'); if(!u)throw err('not_found',404);
@@ -290,7 +312,7 @@ export function createCore({store,env={},notify=async()=>[]}) {
       if(actor.role!=='manager'||!isDate(b.weekStart))throw err('bad_week');
       const target=weekStart(b.weekStart), source=addDays(target,-7); const existing=await shifts(shop.id); let count=0,skipped=0;
       for(const s of existing.filter(x=>x.status!=='deleted'&&x.date>=source&&x.date<target)){
-        const date=addDays(s.date,7); const cand={...s,id:uid(),date,status:'draft',version:0,createdAt:now(),_path:null};
+        const date=addDays(s.date,7); const emp=(await users(shop.id)).find(u=>u.id===s.employeeId); const cand={...s,id:uid(),date,role:emp?.job||s.role,status:'draft',version:0,createdAt:now(),_path:null};
         if(existing.some(x=>x.employeeId===s.employeeId&&x.status!=='deleted'&&overlaps(cand,x))){skipped++;continue;}
         cand._path=paths.shift(shop.id,cand.id); const saved=await writeVersion('shift',cand); existing.push(saved); count++;
       }
@@ -333,6 +355,10 @@ export function createCore({store,env={},notify=async()=>[]}) {
       const us=await users(shop.id), from=us.find(u=>u.id===swap.fromId), to=us.find(u=>u.id===swap.toId), manager=us.find(u=>u.role==='manager');
       if(b.decision==='accept'||b.decision==='decline'){
         if(actor.id!==swap.toId||swap.status!=='pending_colleague')throw err('invalid_transition',409);
+        if(b.decision==='accept'){
+          if(!shift||shift.employeeId!==swap.fromId||shift.status!=='published'||!from||!to||to.status!=='active')throw err('swap_stale',409);
+          const elig=eligibility(shop,shift,from,to,sh); if(!elig.eligible)throw err('colleague_ineligible',409);
+        }
         swap=await writeVersion('swap',{...swap,status:b.decision==='accept'?'accepted_pending_manager':'declined'});
         await audit(shop.id,actor.id,'swap_'+b.decision,{swapId:swap.id});
         if(b.decision==='accept'&&manager)await notifyUser(manager,'swap_manager_approval',{fromName:from?.name,toName:to?.name,date:shift?.date,start:shift?.start,end:shift?.end,swapId:swap.id},`/manager?screen=requests&swap=${swap.id}`);
